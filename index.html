@@ -147,6 +147,24 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .stat-sub{font-size:12px;color:var(--text3);margin-top:4px}
 .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
 .proj-list{display:flex;flex-direction:column;gap:8px}
+.new-badge{display:inline-block;background:#16a34a;color:#fff;font-family:'Figtree',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:5px;vertical-align:middle;margin-left:6px;line-height:1.4;white-space:nowrap}
+.new-filter{display:inline-flex;align-items:center;gap:6px;margin-right:14px;padding-right:14px;border-right:1px solid var(--border)}
+.new-filter-label{font-size:12px;font-weight:700;color:var(--text2);white-space:nowrap}
+.new-pill{border:1px solid var(--border);background:#fff;color:var(--text2);border-radius:99px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Figtree',sans-serif;white-space:nowrap}
+.new-pill:hover{border-color:#16a34a;color:#16a34a}
+.new-pill.active{background:#16a34a;border-color:#16a34a;color:#fff}
+.new-tasks-panel{grid-column:1/-1;background:var(--surface);border:1px solid #bbf7d0;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:4px}
+.new-tasks-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#f0fdf4;border-bottom:1px solid #bbf7d0;font-size:13px;font-weight:700;color:#166534}
+.new-tasks-head span{font-weight:500;color:#15803d;font-size:12px}
+.new-tasks-list{max-height:320px;overflow-y:auto}
+.new-task-row{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--border);cursor:pointer;text-decoration:none;color:inherit}
+.new-task-row:last-child{border-bottom:none}
+.new-task-row:hover{background:var(--bg)}
+.new-task-main{flex:1;min-width:0}
+.new-task-name{font-size:13.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.new-task-where{font-size:11.5px;color:var(--text2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.new-task-date{font-size:11.5px;color:var(--text3);white-space:nowrap;flex-shrink:0}
+.new-tasks-empty{padding:18px;font-size:13px;color:var(--text3);text-align:center}
 .view-toggle-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;flex-shrink:0}
 .view-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Figtree',sans-serif;transition:all .15s}
 .view-toggle-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -875,6 +893,7 @@ let isFirstLoad=true,currentView='dashboard',currentProjectId=null;
 let editingProjectId=null,editingPhaseId=null,editingTaskId=null,editingPhaseForTask=null,editingGroupId=null;
 let filterPriority=null; // 'p1'|'p2'|'p3'|null
 let filterStatus=null;   // 'active'|'review'|'frozen'|'completed'|null
+let filterNewDays=null;  // 1|7|30|null — φίλτρο «Νέα» στο dashboard
 let selectedProjColor=PROJECT_COLORS[0],selectedPhaseColor=PHASE_COLORS[0];
 let notifications=[]; // local array
 let lastSeenTs=parseInt(localStorage.getItem('pf-last-seen')||'0');
@@ -1105,14 +1124,14 @@ function migrateTimestamps(){
   const today=Date.now();
   let changed=false;
   (appData.projects||[]).forEach(p=>{
-    if(!p.createdAt){p.createdAt=today;changed=true;}
+    if(!p.createdAt){p.createdAt=today;p.createdAtEstimated=true;changed=true;}
     if(!p.projectStatus){p.projectStatus='active';changed=true;}
     if(!p.priority||p.priority==='urgent'){p.priority='p1';changed=true;}
     else if(p.priority==='normal'){p.priority='p2';changed=true;}
     (p.phases||[]).forEach(ph=>{
-      if(!ph.createdAt){ph.createdAt=today;changed=true;}
+      if(!ph.createdAt){ph.createdAt=today;ph.createdAtEstimated=true;changed=true;}
       (ph.tasks||[]).forEach(t=>{
-        if(!t.createdAt){t.createdAt=today;changed=true;}
+        if(!t.createdAt){t.createdAt=today;t.createdAtEstimated=true;changed=true;}
       });
     });
   });
@@ -1282,7 +1301,45 @@ function changeProjectStatus(projId, newStatus){
 }
 function setFilterPriority(val){filterPriority=filterPriority===val?null:val;renderDashboard();}
 function setFilterStatus(val){filterStatus=filterStatus===val?null:val;renderDashboard();}
-function clearFilters(){filterPriority=null;filterStatus=null;renderDashboard();}
+function clearFilters(){filterPriority=null;filterStatus=null;filterNewDays=null;renderDashboard();}
+// ── «ΝΕΑ»: πρόσφατα projects και εργασίες ──
+// Η ημερομηνία createdAt που συμπλήρωσε εκ των υστέρων η migrateTimestamps (createdAtEstimated)
+// δεν είναι πραγματική ημερομηνία δημιουργίας, οπότε αυτές οι εγγραφές δεν μετρούν ποτέ ως «νέες».
+const NEW_BADGE_DAYS=7;
+function isCreatedWithin(item,days){
+  if(!item||!item.createdAt||item.createdAtEstimated)return false;
+  return (Date.now()-item.createdAt)<days*86400000;
+}
+function newBadgeHtml(item){
+  return isCreatedWithin(item,NEW_BADGE_DAYS)?'<span class="new-badge" title="Δημιουργήθηκε τις τελευταίες '+NEW_BADGE_DAYS+' ημέρες">ΝΕΟ</span>':'';
+}
+function setFilterNew(days){filterNewDays=filterNewDays===days?null:days;renderDashboard();}
+function collectNewTasks(days){
+  const out=[];
+  (appData.projects||[]).forEach(p=>(p.phases||[]).forEach(ph=>(ph.tasks||[]).forEach(t=>{
+    if(isCreatedWithin(t,days))out.push({t,p,ph});
+  })));
+  out.sort((a,b)=>b.t.createdAt-a.t.createdAt);
+  return out;
+}
+function newDaysLabel(days){return days===1?'τελευταίες 24 ώρες':'τελευταίες '+days+' ημέρες';}
+function renderNewFilterPills(){
+  const opts=[[1,'1 ημέρα'],[7,'7 ημέρες'],[30,'30 ημέρες']];
+  return '<span class="new-filter"><span class="new-filter-label">✨ Νέα:</span>'+opts.map(([d,l])=>`<button class="new-pill${filterNewDays===d?' active':''}" onclick="setFilterNew(${d})" title="Projects και εργασίες που δημιουργήθηκαν τις ${newDaysLabel(d)}">${l}</button>`).join('')+'</span>';
+}
+function renderNewTasksPanel(){
+  if(!filterNewDays)return'';
+  const rows=collectNewTasks(filterNewDays);
+  const list=rows.length?rows.map(({t,p,ph})=>{
+    const d=new Date(t.createdAt).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    return `<a class="new-task-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">
+      <span style="width:9px;height:9px;border-radius:50%;background:${p.color};flex-shrink:0"></span>
+      <div class="new-task-main"><div class="new-task-name">${escapeHtml(t.name||'')}</div><div class="new-task-where">📁 ${escapeHtml(p.name||'')} · ${escapeHtml(ph.name||'')}${t.assignee?' · 👤 '+escapeHtml(t.assignee):''}</div></div>
+      <span class="new-task-date">${d}</span>
+    </a>`;}).join(''):'<div class="new-tasks-empty">Καμία νέα εργασία σε αυτό το διάστημα.</div>';
+  return `<div class="new-tasks-panel"><div class="new-tasks-head">✨ Νέες εργασίες (${rows.length}) <span>${newDaysLabel(filterNewDays)} · όλα τα projects</span></div><div class="new-tasks-list">${list}</div></div>`;
+}
+function goToTask(projId,phId,taskId){navigateToNotifCtx({projId,phId,taskId});}
 function priorityBadgeHtml(proj,onclick){
   const pi=PRIORITY_INFO[proj.priority]||PRIORITY_INFO.p2;
   return '<button class="proj-priority-badge '+pi.cls+'" onclick="'+onclick+'" title="Κλικ → κυκλική αλλαγή P1/P2/P3">'+pi.label+'</button>';
@@ -1299,7 +1356,7 @@ function renderStatsOverview(projects){
   const sFrozen=projects.filter(p=>(p.projectStatus||'active')==='frozen').length;
   const sCompleted=projects.filter(p=>(p.projectStatus||'active')==='completed').length;
   const fp=filterPriority; const fs=filterStatus;
-  const anyFilter=fp||fs;
+  const anyFilter=fp||fs||filterNewDays;
   const chip=(cls,val,icon,count,label,isFP)=>{
     const isActive=isFP?(fp===val):(fs===val);
     const fn=isFP?`setFilterPriority('${val}')`:`setFilterStatus('${val}')`;
@@ -1343,7 +1400,7 @@ function buildListRowHtml(p){
     <span class="list-row-color" style="background:${p.color}"></span>
     <div class="list-row-left">
       <div class="list-row-name-line">
-        <span class="list-row-name">${p.name}</span>
+        <span class="list-row-name">${p.name}</span>${newBadgeHtml(p)}
         ${groupName?`<span class="list-row-group">· ${groupName}</span>`:''}
       </div>
       ${p.description?`<div class="list-row-desc">${p.description}</div>`:''}
@@ -1388,7 +1445,7 @@ function buildCardHtml(p){
         <div style="display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0">
           <span class="proj-card-color" style="background:${p.color};margin-top:3px"></span>
           <div style="flex:1;min-width:0">
-            <div class="proj-card-name">${p.name}</div>
+            <div class="proj-card-name">${p.name}${newBadgeHtml(p)}</div>
             <div class="proj-card-desc">${p.description||''}${groupName?` <span style="color:var(--accent);font-size:11px">· ${groupName}</span>`:''}</div>
           </div>
         </div>
@@ -1469,21 +1526,23 @@ function renderDashboard(){
   let projects=allProjects.slice();
   if(filterPriority) projects=projects.filter(p=>(p.priority||'p2')===filterPriority);
   if(filterStatus) projects=projects.filter(p=>(p.projectStatus||'active')===filterStatus);
+  if(filterNewDays) projects=projects.filter(p=>isCreatedWithin(p,filterNewDays));
+  const anyDashFilter=filterPriority||filterStatus||filterNewDays;
   const grid=document.getElementById('proj-grid');
   const dashView=localStorage.getItem('pf-dash-view')||'grid';
   // View toggle lives next to the "Επισκόπηση Projects" heading, not inside the grid
-  document.getElementById('view-toggle-row').innerHTML=`
+  document.getElementById('view-toggle-row').innerHTML=renderNewFilterPills()+`
     <button class="view-toggle-btn${dashView==='grid'?' active':''}" onclick="setDashboardView('grid')">▦ Κάρτες</button>
     <button class="view-toggle-btn${dashView==='list'?' active':''}" onclick="setDashboardView('list')">☰ Λίστα</button>`;
   // Build HTML: stats overview + filter bar
-  let html=renderStatsOverview(allProjects);
+  let html=renderNewTasksPanel()+renderStatsOverview(allProjects);
   if(!projects.length){
-    html+=`<div style="text-align:center;padding:40px 20px;color:var(--text2)"><div style="font-size:36px;margin-bottom:12px">🔍</div><div style="font-size:15px;font-weight:600;margin-bottom:6px">${(filterPriority||filterStatus)?'Δεν βρέθηκαν projects με αυτά τα φίλτρα':'Δεν υπάρχουν projects'}</div>${(filterPriority||filterStatus)?'<button class="btn btn-ghost" style="margin-top:12px" onclick="clearFilters()">Καθαρισμός φίλτρων</button>':''}</div>`;
+    html+=`<div style="text-align:center;padding:40px 20px;color:var(--text2)"><div style="font-size:36px;margin-bottom:12px">🔍</div><div style="font-size:15px;font-weight:600;margin-bottom:6px">${anyDashFilter?(filterNewDays&&!filterPriority&&!filterStatus?'Κανένα νέο project τις '+newDaysLabel(filterNewDays):'Δεν βρέθηκαν projects με αυτά τα φίλτρα'):'Δεν υπάρχουν projects'}</div>${anyDashFilter?'<button class="btn btn-ghost" style="margin-top:12px" onclick="clearFilters()">Καθαρισμός φίλτρων</button>':''}</div>`;
     grid.innerHTML=html;
     grid.className=dashView==='list'?'proj-list':'proj-grid';
     return;
   }
-  if(filterPriority||filterStatus) html+=`<div style="font-size:12.5px;color:var(--text2);margin-bottom:12px">Εμφανίζονται <strong>${projects.length}</strong> από ${allProjects.length} projects</div>`;
+  if(anyDashFilter) html+=`<div style="font-size:12.5px;color:var(--text2);margin-bottom:12px">Εμφανίζονται <strong>${projects.length}</strong> από ${allProjects.length} projects${filterNewDays?' · νέα τις '+newDaysLabel(filterNewDays):''}</div>`;
   grid.innerHTML=html;
   grid.className=dashView==='list'?'proj-list':'proj-grid';
   projects.forEach((p,i)=>{
@@ -1516,13 +1575,13 @@ function renderProject(projId){
   if(pfProjId===p.id&&document.getElementById('modal-projfiles-overlay').style.display==='flex')renderProjectFiles();
   const tasks=getAllTasks(p);const s=getStats(tasks);const pct=calcProgress(tasks);const col=progressColor(pct);
   const startFmt=p.startDate?new Date(p.startDate).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric'}):'—';
-  let html=`<div class="proj-header-card"><div class="proj-header-top"><div><div class="proj-title-row"><div style="display:flex;align-items:center;gap:12px"><span class="proj-color-dot" style="background:${p.color}"></span><span class="proj-title">${p.name}</span></div><button class="proj-priority-badge ${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).cls}" onclick="toggleProjectPriority('${p.id}',event)" title="Κλικ → P1/P2/P3">${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).label}</button></div>${p.description?`<div style="color:var(--text2);font-size:13.5px;margin-top:6px;margin-left:26px">${p.description}</div>`:''}${p.driveFolderPath?`<div class="proj-drivepath" onclick="copyDrivePath('${p.id}')" title="Κλικ για αντιγραφή"><span>📂</span><span class="proj-drivepath-text">${escapeHtmlAttr(p.driveFolderPath)}</span><span class="proj-drivepath-copy">⧉ Αντιγραφή</span></div>`:''}<div class="proj-meta-row" style="margin-left:26px">${p.startDate?`<div class="proj-meta-item">📅 Έναρξη: <span>${startFmt}</span></div>`:''} ${p.totalWeeks?`<div class="proj-meta-item">⏱ Εβδομάδες: <span>${p.totalWeeks}</span></div>`:''}<div class="proj-meta-item">📁 Φάσεις: <span>${(p.phases||[]).length}</span></div><div class="proj-meta-item">📋 Εργασίες: <span>${tasks.length}</span></div></div></div><div style="display:flex;align-items:center;gap:10px"><select class="proj-status-select ${PROJ_STATUS_CLASS[p.projectStatus||'active']||'pss-active'}" onchange="changeProjectStatus('${p.id}',this.value);this.className='proj-status-select '+(PROJ_STATUS_CLASS[this.value]||'pss-active')"><option value="active" ${(p.projectStatus||'active')==='active'?'selected':''}>✅ Ενεργό</option><option value="review" ${(p.projectStatus||'active')==='review'?'selected':''}>🔍 Προς Αξιολόγηση</option><option value="frozen" ${(p.projectStatus||'active')==='frozen'?'selected':''}>❄️ Παγωμένο</option><option value="completed" ${(p.projectStatus||'active')==='completed'?'selected':''}>🏁 Ολοκληρώθηκε</option></select><button class="btn btn-danger" onclick="confirmDeleteProject('${p.id}')">🗑 Διαγραφή</button></div></div><div class="proj-overall-progress"><div class="prog-label-row"><span>Συνολική Πρόοδος</span><strong style="color:${col}">${pct}%</strong></div><div class="progress-bar-lg"><div class="progress-fill" style="width:${pct}%;background:${col}"></div></div><div class="proj-status-summary"><span class="pss-item"><span style="color:#10b981;font-size:16px">●</span> Ολοκληρωμένα: <strong>${s.done}</strong></span><span class="pss-item"><span style="color:#3b82f6;font-size:16px">●</span> Σε εξέλιξη: <strong>${s.prog}</strong></span><span class="pss-item"><span style="color:#ef4444;font-size:16px">●</span> Καθυστέρηση: <strong>${s.late}</strong></span><span class="pss-item"><span style="color:#9ca3af;font-size:16px">●</span> Εκκρεμείς: <strong>${s.none}</strong></span></div></div></div>`;
+  let html=`<div class="proj-header-card"><div class="proj-header-top"><div><div class="proj-title-row"><div style="display:flex;align-items:center;gap:12px"><span class="proj-color-dot" style="background:${p.color}"></span><span class="proj-title">${p.name}</span>${newBadgeHtml(p)}</div><button class="proj-priority-badge ${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).cls}" onclick="toggleProjectPriority('${p.id}',event)" title="Κλικ → P1/P2/P3">${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).label}</button></div>${p.description?`<div style="color:var(--text2);font-size:13.5px;margin-top:6px;margin-left:26px">${p.description}</div>`:''}${p.driveFolderPath?`<div class="proj-drivepath" onclick="copyDrivePath('${p.id}')" title="Κλικ για αντιγραφή"><span>📂</span><span class="proj-drivepath-text">${escapeHtmlAttr(p.driveFolderPath)}</span><span class="proj-drivepath-copy">⧉ Αντιγραφή</span></div>`:''}<div class="proj-meta-row" style="margin-left:26px">${p.startDate?`<div class="proj-meta-item">📅 Έναρξη: <span>${startFmt}</span></div>`:''} ${p.totalWeeks?`<div class="proj-meta-item">⏱ Εβδομάδες: <span>${p.totalWeeks}</span></div>`:''}<div class="proj-meta-item">📁 Φάσεις: <span>${(p.phases||[]).length}</span></div><div class="proj-meta-item">📋 Εργασίες: <span>${tasks.length}</span></div></div></div><div style="display:flex;align-items:center;gap:10px"><select class="proj-status-select ${PROJ_STATUS_CLASS[p.projectStatus||'active']||'pss-active'}" onchange="changeProjectStatus('${p.id}',this.value);this.className='proj-status-select '+(PROJ_STATUS_CLASS[this.value]||'pss-active')"><option value="active" ${(p.projectStatus||'active')==='active'?'selected':''}>✅ Ενεργό</option><option value="review" ${(p.projectStatus||'active')==='review'?'selected':''}>🔍 Προς Αξιολόγηση</option><option value="frozen" ${(p.projectStatus||'active')==='frozen'?'selected':''}>❄️ Παγωμένο</option><option value="completed" ${(p.projectStatus||'active')==='completed'?'selected':''}>🏁 Ολοκληρώθηκε</option></select><button class="btn btn-danger" onclick="confirmDeleteProject('${p.id}')">🗑 Διαγραφή</button></div></div><div class="proj-overall-progress"><div class="prog-label-row"><span>Συνολική Πρόοδος</span><strong style="color:${col}">${pct}%</strong></div><div class="progress-bar-lg"><div class="progress-fill" style="width:${pct}%;background:${col}"></div></div><div class="proj-status-summary"><span class="pss-item"><span style="color:#10b981;font-size:16px">●</span> Ολοκληρωμένα: <strong>${s.done}</strong></span><span class="pss-item"><span style="color:#3b82f6;font-size:16px">●</span> Σε εξέλιξη: <strong>${s.prog}</strong></span><span class="pss-item"><span style="color:#ef4444;font-size:16px">●</span> Καθυστέρηση: <strong>${s.late}</strong></span><span class="pss-item"><span style="color:#9ca3af;font-size:16px">●</span> Εκκρεμείς: <strong>${s.none}</strong></span></div></div></div>`;
   (p.phases||[]).forEach((ph,pi)=>{
     const ppct=calcProgress(ph.tasks||[]);const pcol=progressColor(ppct);const isOpen=ph._open!==false;
     html+=`<div class="phase-block" id="ph-block-${ph.id}" style="animation-delay:${pi*.06}s"><div class="phase-header" onclick="togglePhase('${p.id}','${ph.id}')"><div class="phase-header-left"><div class="phase-color-bar" style="background:${ph.color}"></div><span class="phase-name">${ph.name}</span><span class="phase-task-count">${(ph.tasks||[]).length} tasks</span></div><div class="phase-header-right"><div style="display:flex;gap:6px;align-items:center"><div style="width:80px;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="width:${ppct}%;height:100%;background:${pcol};border-radius:99px"></div></div><span class="phase-prog-mini" style="color:${pcol}">${ppct}%</span></div><button class="task-action-btn" onclick="event.stopPropagation();editPhase('${p.id}','${ph.id}')">✎</button><button class="task-action-btn del" onclick="event.stopPropagation();confirmDeletePhase('${p.id}','${ph.id}')">🗑</button><span class="phase-chevron ${isOpen?'open':''}">▾</span></div></div><div class="phase-body" id="ph-body-${ph.id}" style="${isOpen?'':'display:none'}"><table class="task-table"><thead><tr><th style="width:36%">Εργασία</th><th>Υπεύθυνος</th><th>Προτεραιότητα</th><th>Status</th><th>Εβδομάδες</th><th style="width:60px"></th></tr></thead><tbody>`;
     if(!(ph.tasks||[]).length){html+=`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px;font-style:italic">Καμία εργασία ακόμα</td></tr>`;}
     else{(ph.tasks||[]).forEach((t,ti)=>{const tlen=(ph.tasks||[]).length;const tsTask=t.createdAt?'<div class="ts-label">🕐 '+new Date(t.createdAt).toLocaleDateString('el-GR',{day:'numeric',month:'short'})+'</div>':'';
-    html+=`<tr data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span></div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td><span class="assignee-tag ${assigneeClass(t.assignee)}">${t.assignee||'—'}</span></td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
+    html+=`<tr data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span></div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td><span class="assignee-tag ${assigneeClass(t.assignee)}">${t.assignee||'—'}</span></td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
     html+=`</tbody></table><button class="phase-add-task" onclick="openTaskModal('${p.id}','${ph.id}')">＋ Προσθήκη Εργασίας</button></div></div>`;
   });
   html+=`<button class="add-phase-btn" onclick="openPhaseModal('${p.id}')">＋ Νέα Φάση</button>`;
