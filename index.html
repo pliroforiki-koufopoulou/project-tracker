@@ -474,6 +474,47 @@ a.pf-src:hover{text-decoration:underline}
 .pf-player-box{width:min(900px,94vw)}
 .pf-player-box iframe,.pf-player-box video{width:100%;height:min(506px,70vh);border:none;border-radius:10px;background:#000;display:block}
 .pf-player-box audio{width:100%}
+.hist-modal{background:var(--surface);border-radius:16px;width:100%;max-width:720px;height:82vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden}
+.hist-sub{font-size:12px;color:var(--text3);padding:0 24px 12px;border-bottom:1px solid var(--border);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-body{flex:1;overflow-y:auto;padding:4px 24px 22px}
+.hist-day{font-size:11.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px}
+.hist-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.5}
+.hist-time{color:var(--text3);font-size:12px;width:42px;flex-shrink:0;padding-top:1px}
+.hist-icon{flex-shrink:0;width:20px;text-align:center}
+.hist-text{flex:1;min-width:0;color:var(--text);overflow-wrap:anywhere}
+.hist-old{background:#fef2f2;color:#b91c1c;padding:1px 6px;border-radius:5px;text-decoration:line-through}
+.hist-new{background:#f0fdf4;color:#15803d;padding:1px 6px;border-radius:5px;font-weight:600}
+.hist-quote{color:var(--text2);font-style:italic}
+.hist-link{color:var(--accent);text-decoration:none;font-weight:600}
+.hist-link:hover{text-decoration:underline}
+.hist-empty{text-align:center;color:var(--text3);font-size:13.5px;padding:60px 20px;line-height:1.8}
+.task-hist-badge{display:inline-flex;align-items:center;font-size:12px;color:var(--text2);cursor:pointer;padding:4px 7px;border-radius:8px;border:1px solid var(--border);background:var(--bg)}
+.task-hist-badge:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-l)}
+.chat-drawer-hist{background:none;border:1px solid var(--border);border-radius:8px;font-size:12px;cursor:pointer;color:var(--text2);padding:5px 9px;flex-shrink:0;font-family:'Figtree',sans-serif;white-space:nowrap}
+.chat-drawer-hist:hover{border-color:var(--accent);color:var(--accent)}
+.sb-group-name{cursor:pointer}
+.sb-group-name:hover{color:#fff;text-decoration:underline}
+.sb-group-header.active .sb-group-name{color:#fff}
+.sb-group-chevron{cursor:pointer;padding:4px}
+.proj-bygroup{display:block}
+.bygroup-section{margin-bottom:28px}
+.bygroup-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border)}
+.bygroup-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.bygroup-title:hover{color:var(--accent)}
+.bygroup-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.bygroup-count{font-size:12px;color:var(--text3);font-weight:600}
+.bygroup-open{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;white-space:nowrap}
+.bygroup-open:hover{text-decoration:underline}
+.bygroup-empty{font-size:13px;color:var(--text3);padding:6px 0 0}
+.group-tasks-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-top:24px}
+.group-tasks-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--border);font-size:13.5px;font-weight:700;color:var(--text)}
+.group-tasks-filters{display:flex;gap:8px;flex-wrap:wrap}
+.group-tasks-select{border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12.5px;font-family:'Figtree',sans-serif;background:#fff;color:var(--text);cursor:pointer}
+.group-tasks-list{max-height:460px;overflow-y:auto}
+.group-task-status{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;flex-shrink:0;background:var(--s-none-bg);color:var(--text2)}
+.group-task-status.s-in_progress{background:var(--s-prog-bg);color:var(--s-prog)}
+.group-task-status.s-completed{background:var(--s-done-bg);color:var(--s-done)}
+.group-task-status.s-delayed{background:var(--s-late-bg);color:var(--s-late)}
 .chat-thread{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
 .chat-empty{text-align:center;color:var(--text3);font-size:13px;padding:40px 20px;font-style:italic}
 .chat-msg{display:flex;flex-direction:column;max-width:88%}
@@ -647,7 +688,7 @@ a.pf-src:hover{text-decoration:underline}
   <!-- DASHBOARD -->
   <div id="view-dashboard" class="view">
     <div class="topbar">
-      <div class="topbar-breadcrumb"><span class="current">📊 Dashboard</span></div>
+      <div class="topbar-breadcrumb" id="dash-breadcrumb"><span class="current">📊 Dashboard</span></div>
       <div class="topbar-actions">
         <div class="sync-badge" id="sync-badge"><div class="sync-dot"></div><span id="sync-label">Συγχρονισμένο</span></div>
         <!-- BELL -->
@@ -670,13 +711,14 @@ a.pf-src:hover{text-decoration:underline}
     <div class="dash-wrap">
       <div class="dash-title-row">
         <div>
-          <div class="dash-title">Επισκόπηση Projects</div>
+          <div class="dash-title" id="dash-title">Επισκόπηση Projects</div>
           <div class="dash-sub" id="dash-date"></div>
         </div>
         <div class="view-toggle-row" id="view-toggle-row"></div>
       </div>
       <div class="stats-row" id="stats-row"></div>
       <div class="proj-grid" id="proj-grid"></div>
+      <div id="group-tasks-wrap"></div>
     </div>
   </div>
 
@@ -685,6 +727,8 @@ a.pf-src:hover{text-decoration:underline}
     <div class="topbar">
       <div class="topbar-breadcrumb">
         <a href="#" onclick="navigate('dashboard');return false">Dashboard</a>
+        <span class="sep">›</span>
+        <a href="#" id="proj-bc-group" onclick="openGroupPage(this.dataset.gid);return false"></a>
         <span class="sep">›</span>
         <span class="current" id="proj-breadcrumb">Project</span>
       </div>
@@ -704,6 +748,7 @@ a.pf-src:hover{text-decoration:underline}
             <div class="notif-panel-foot"><button class="notif-clear" onclick="clearAllNotifs()">🗑 Διαγραφή όλων</button></div>
           </div>
         </div>
+        <button class="btn btn-ghost" onclick="openHistory(currentProjectId)">🕘 Ιστορικό</button>
         <button class="btn btn-ghost" id="proj-files-btn" onclick="openProjectFilesModal()">📎 Αρχεία project</button>
         <button class="btn btn-ghost" onclick="editCurrentProject()">✎ Επεξεργασία</button>
         <button class="btn btn-primary" onclick="openPhaseModal()">＋ Νέα Φάση</button>
@@ -883,12 +928,13 @@ const PROJ_STATUS_CLASS={active:'pss-active',review:'pss-review',frozen:'pss-fro
 const PRIORITY_INFO={p1:{label:'🔴 P1 — Επείγον',cls:'p1',short:'🔴 P1'},p2:{label:'🟡 P2 — Κανονική',cls:'p2',short:'🟡 P2'},p3:{label:'⚪ P3 — Χαμηλή',cls:'p3',short:'⚪ P3'}};
 const NOTIF_PATH='tracker-notifications';
 const GROUPS_PATH='tracker-groups';
+const HISTORY_PATH='tracker-history';
 
 const DEFAULT_DATA={projects:[{id:'proj-1',name:'ΚΑΜΠΑΝΙΑ VIDEO TESTIMONIALS',description:'Κέντρο Εκμάθησης Η/Υ & Αγγλικών',color:'#4f46e5',startDate:'2026-04-22',totalWeeks:10,phases:[{id:'ph-1',name:'Φάση 1: Προετοιμασία',color:'#8b5cf6',tasks:[{id:'t-1',name:'Σύνταξη consent / release form (νομικός)',assignee:'Διευθυντής',priority:'critical',status:'not_started',weekStart:1,weekEnd:2,notes:'Να καλύπτει GDPR, εικόνα, φωνή, social/web'},{id:'t-2',name:'Επιλογή κινήτρου & ανταμοιβής',assignee:'Διευθυντής',priority:'critical',status:'not_started',weekStart:1,weekEnd:1,notes:'Δωροκάρτα / έκπτωση / κλήρωση'},{id:'t-3',name:'Segmentation: επιλογή αποφοίτων 6-12 μηνών',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:1,weekEnd:2,notes:'Φιλτράρισμα από CRM/λίστες'},{id:'t-4',name:'Δημιουργία Video Brief / Οδηγού',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:2,weekEnd:2,notes:'Τεχνικές προδιαγραφές + script guide'},{id:'t-5',name:'Ορισμός διαδικασίας υποβολής βίντεο',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:2,weekEnd:2,notes:'WeTransfer / Google Drive / email'}]},{id:'ph-2',name:'Φάση 2: Δημιουργία Υλικού',color:'#3b82f6',tasks:[{id:'t-6',name:'Συγγραφή email sequence',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'critical',status:'not_started',weekStart:2,weekEnd:3,notes:'Ζεστός τόνος, προσωπικός'},{id:'t-7',name:'Ψηφιοποίηση consent form',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'critical',status:'not_started',weekStart:2,weekEnd:3,notes:'Google Forms ή PDF με υπογραφή'},{id:'t-8',name:'Ορισμός κριτηρίων αποδοχής βίντεο',assignee:'Διευθυντής',priority:'important',status:'not_started',weekStart:3,weekEnd:3,notes:'Ποιότητα, διάρκεια, περιεχόμενο'},{id:'t-9',name:'Δημιουργία branded template',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'normal',status:'not_started',weekStart:3,weekEnd:4,notes:'Λογότυπο, χρώματα, font'}]},{id:'ph-3',name:'Φάση 3: Εκτέλεση',color:'#f59e0b',tasks:[{id:'t-10',name:'Αποστολή email #1 — Πρόσκληση',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'critical',status:'not_started',weekStart:4,weekEnd:4,notes:'Συνημμένα: οδηγός + consent form'},{id:'t-11',name:'Reminder #1 — Viber/SMS',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:5,weekEnd:5,notes:'Σύντομο, φιλικό μήνυμα'},{id:'t-12',name:'Reminder #2 — Email',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:6,weekEnd:6,notes:'Έμφαση στην ανταμοιβή & λήξη προθεσμίας'},{id:'t-13',name:'Παρακολούθηση & καταγραφή υποβολών',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:4,weekEnd:7,notes:'Spreadsheet παρακολούθησης'}]},{id:'ph-4',name:'Φάση 4: Παραγωγή',color:'#ef4444',tasks:[{id:'t-14',name:'Έλεγχος & αξιολόγηση βίντεο',assignee:'Διευθυντής',priority:'critical',status:'not_started',weekStart:5,weekEnd:7,notes:'Σε ποιον στέλνουμε feedback;'},{id:'t-15',name:'Editing / branding βίντεο',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'critical',status:'not_started',weekStart:6,weekEnd:7,notes:'Κόψιμο, color, lower third'},{id:'t-16',name:'Προσθήκη υπότιτλων',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:7,weekEnd:7,notes:'+40% engagement'},{id:'t-17',name:'Εκδοχές ανά πλατφόρμα',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:7,weekEnd:8,notes:'9:16 και 16:9'}]},{id:'ph-5',name:'Φάση 5: Δημοσίευση',color:'#10b981',tasks:[{id:'t-18',name:'Δημοσίευση βίντεο στα social media',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'critical',status:'not_started',weekStart:8,weekEnd:9,notes:'Σταδιακή δημοσίευση'},{id:'t-19',name:'Embed βίντεο στο website',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:8,weekEnd:9,notes:'Dedicated testimonials section'},{id:'t-20',name:'Αποστολή ανταμοιβών',assignee:'Διευθυντής',priority:'critical',status:'not_started',weekStart:8,weekEnd:8,notes:'Άμεσα μετά δημοσίευση'},{id:'t-21',name:'Μέτρηση KPIs',assignee:'Υπεύθυνος Μάρκετινγκ',priority:'important',status:'not_started',weekStart:9,weekEnd:10,notes:'UTM links για tracking'},{id:'t-22',name:'Αναφορά αποτελεσμάτων',assignee:'Διευθυντής',priority:'normal',status:'not_started',weekStart:10,weekEnd:10,notes:'Τι πήγε καλά, τι να βελτιώσουμε'}]}]}]};
 
 // ── STATE ──
 let groupsLoaded=false; // true μόλις φορτωθούν οι ομάδες από το Firebase
-let appData=null,groupsData=[],db=null,dbRef=null,notifRef=null,groupsRef=null;
+let appData=null,groupsData=[],db=null,dbRef=null,notifRef=null,groupsRef=null,historyRef=null;
 let isFirstLoad=true,currentView='dashboard',currentProjectId=null;
 let editingProjectId=null,editingPhaseId=null,editingTaskId=null,editingPhaseForTask=null,editingGroupId=null;
 let filterPriority=null; // 'p1'|'p2'|'p3'|null
@@ -1159,12 +1205,20 @@ function progressColor(p){return p>=100?'#10b981':p>=60?'#3b82f6':p>=30?'#f59e0b
 
 // ── NAVIGATION ──
 function navigate(view,projId){
+  if(view==='group'){
+    // projId εδώ είναι το id της ομάδας (ή NO_GROUP)
+    if(!groupInfo(projId)){view='dashboard';projId=null;}
+    else{currentGroupId=projId;projId=null;}
+  }
   currentView=view;currentProjectId=projId||null;
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.querySelectorAll('.sb-nav-item,.sb-proj-item').forEach(n=>n.classList.remove('active'));
   if(view==='dashboard'){
     document.getElementById('view-dashboard').classList.add('active');
     document.getElementById('nav-dash').classList.add('active');
+    renderDashboard();
+  }else if(view==='group'){
+    document.getElementById('view-dashboard').classList.add('active');
     renderDashboard();
   }else if(view==='project'&&projId){
     document.getElementById('view-project').classList.add('active');
@@ -1175,7 +1229,7 @@ function navigate(view,projId){
   renderSidebar();
 }
 function renderCurrentView(){
-  if(currentView==='dashboard')renderDashboard();
+  if(currentView==='dashboard'||currentView==='group')renderDashboard();
   else if(currentView==='project'&&currentProjectId)renderProject(currentProjectId);
   renderSidebar();
 }
@@ -1206,11 +1260,11 @@ function renderSidebar(){
     const div=document.createElement('div');
     div.className='sb-group';
     div.setAttribute('data-gid',g.id);
-    div.innerHTML=`<div class="sb-group-header">
+    div.innerHTML=`<div class="sb-group-header${currentView==='group'&&currentGroupId===g.id?' active':''}">
       <div class="sb-group-left">
-        <span class="sb-group-chevron ${isOpen?'open':''}">▶</span>
+        <span class="sb-group-chevron ${isOpen?'open':''}" title="Άνοιγμα/κλείσιμο λίστας">▶</span>
         <span class="sb-group-icon" style="color:${g.color||'#6366f1'}">🗂</span>
-        <span class="sb-group-name">${g.name}</span>
+        <span class="sb-group-name" title="Άνοιγμα σελίδας ομάδας">${g.name}</span>
       </div>
       <div class="sb-group-actions">
         <button class="sb-group-action" title="Επεξεργασία" onclick="event.stopPropagation();openGroupModal('${g.id}')">✎</button>
@@ -1218,7 +1272,8 @@ function renderSidebar(){
       </div>
     </div>`;
     // toggle open/close
-    div.querySelector('.sb-group-header').addEventListener('click',()=>toggleGroup(g.id));
+    // κλικ στο όνομα → σελίδα ομάδας · κλικ στο βελάκι/υπόλοιπη γραμμή → άνοιγμα/κλείσιμο λίστας
+    div.querySelector('.sb-group-header').addEventListener('click',e=>{if(e.target.closest('.sb-group-name'))openGroupPage(g.id);else toggleGroup(g.id);});
     // drag-over to move project into group
     div.addEventListener('dragover',e=>{e.preventDefault();div.classList.add('drag-over');});
     div.addEventListener('dragleave',()=>div.classList.remove('drag-over'));
@@ -1240,8 +1295,9 @@ function renderSidebar(){
     const sec=document.createElement('div');
     sec.className='sb-group';
     sec.setAttribute('data-gid','__none__');
-    sec.innerHTML=`<div class="sb-group-header"><div class="sb-group-left"><span class="sb-group-chevron open">▶</span><span class="sb-group-icon" style="color:#9ca3af">📋</span><span class="sb-group-name">Χωρίς Ομάδα</span></div></div>`;
-    sec.querySelector('.sb-group-header').addEventListener('click',()=>{
+    sec.innerHTML=`<div class="sb-group-header${currentView==='group'&&currentGroupId===NO_GROUP?' active':''}"><div class="sb-group-left"><span class="sb-group-chevron open" title="Άνοιγμα/κλείσιμο λίστας">▶</span><span class="sb-group-icon" style="color:#9ca3af">📋</span><span class="sb-group-name" title="Άνοιγμα σελίδας ομάδας">Χωρίς Ομάδα</span></div></div>`;
+    sec.querySelector('.sb-group-header').addEventListener('click',e=>{
+      if(e.target.closest('.sb-group-name')){openGroupPage(NO_GROUP);return;}
       const body=sec.querySelector('.sb-group-projects');
       const chev=sec.querySelector('.sb-group-chevron');
       const collapsed=body.classList.toggle('collapsed');
@@ -1269,8 +1325,10 @@ function toggleGroup(gid){
 function moveProjectToGroup(projId,groupId){
   const proj=(appData.projects||[]).find(p=>p.id===projId);if(!proj)return;
   if(proj.groupId===groupId)return;
+  const _oldG=proj.groupId||null;
   proj.groupId=groupId||null;
-  saveData();renderSidebar();
+  logHistoryDiff('project',histCtx(proj),{groupId:_oldG},proj,[['groupId',histGroupName]]);
+  saveData();renderCurrentView();
   showToast('📁 Project μετακινήθηκε');
 }
 
@@ -1280,11 +1338,11 @@ function toggleProjectPriority(projId, event){
   const proj=(appData.projects||[]).find(p=>p.id===projId);
   if(!proj)return;
   const cycle={p1:'p2',p2:'p3',p3:'p1'};
+  const _oldPrio=proj.priority;
   proj.priority=cycle[proj.priority]||'p2';
+  logHistoryDiff('project',histCtx(proj),{priority:_oldPrio},proj,[['priority',histProjPrio]]);
   saveData();
-  renderDashboard();
-  renderSidebar();
-  if(currentView==='project'&&currentProjectId===projId)renderProject(projId);
+  renderCurrentView();
   const pi=PRIORITY_INFO[proj.priority]||PRIORITY_INFO.p2;
   showToast(pi.label);
   logNotif('project',pi.short,'Προτεραιότητα','"'+proj.name+'" → '+pi.label,{projId:proj.id});
@@ -1292,9 +1350,11 @@ function toggleProjectPriority(projId, event){
 function changeProjectStatus(projId, newStatus){
   const proj=(appData.projects||[]).find(p=>p.id===projId);
   if(!proj||proj.projectStatus===newStatus)return;
+  const _oldSt=proj.projectStatus||'active';
   proj.projectStatus=newStatus;
+  logHistoryDiff('project',histCtx(proj),{projectStatus:_oldSt},proj,[['projectStatus',histProjStatus]]);
   saveData();
-  renderDashboard();
+  if(currentView!=='project')renderCurrentView();
   const lbl=PROJ_STATUS_LABEL[newStatus]||newStatus;
   showToast(lbl);
   logNotif('project','📋','Status project','"'+proj.name+'" → '+lbl,{projId:proj.id});
@@ -1498,7 +1558,14 @@ function renderFilterBar(){
 function renderDashboard(){
   if(!appData)return;
   document.getElementById('dash-date').textContent=new Date().toLocaleDateString('el-GR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  const allProjects=appData.projects||[];
+  // Η ίδια οθόνη εξυπηρετεί και τη σελίδα ομάδας: τότε όλα υπολογίζονται μόνο για τα projects της ομάδας
+  const scope=currentView==='group'?currentGroupId:null;
+  const scopeInfo=scope?groupInfo(scope):null;
+  if(scope&&!scopeInfo){navigate('dashboard');return;} // η ομάδα διαγράφηκε
+  const allProjects=scope?projectsOfGroup(scope):(appData.projects||[]);
+  document.getElementById('dash-title').innerHTML=scope?`<span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${scopeInfo.color};margin-right:10px"></span>${escapeHtml(scopeInfo.name)}`:'Επισκόπηση Projects';
+  document.getElementById('dash-breadcrumb').innerHTML=scope?`<a href="#" onclick="navigate('dashboard');return false">Dashboard</a><span class="sep">›</span><span class="current">🗂 ${escapeHtml(scopeInfo.name)}</span>`:'<span class="current">📊 Dashboard</span>';
+  renderGroupTasks();
   const allTasks=allProjects.flatMap(p=>getAllTasks(p));
   const gs=getStats(allTasks);
   document.getElementById('stats-row').innerHTML=`
@@ -1529,35 +1596,48 @@ function renderDashboard(){
   if(filterNewDays) projects=projects.filter(p=>isCreatedWithin(p,filterNewDays));
   const anyDashFilter=filterPriority||filterStatus||filterNewDays;
   const grid=document.getElementById('proj-grid');
-  const dashView=localStorage.getItem('pf-dash-view')||'grid';
+  let dashView=localStorage.getItem('pf-dash-view')||'grid';
+  if(scope&&dashView==='bygroup')dashView='grid'; // μέσα σε ομάδα δεν έχει νόημα η προβολή ανά ομάδα
   // View toggle lives next to the "Επισκόπηση Projects" heading, not inside the grid
   document.getElementById('view-toggle-row').innerHTML=renderNewFilterPills()+`
     <button class="view-toggle-btn${dashView==='grid'?' active':''}" onclick="setDashboardView('grid')">▦ Κάρτες</button>
-    <button class="view-toggle-btn${dashView==='list'?' active':''}" onclick="setDashboardView('list')">☰ Λίστα</button>`;
+    <button class="view-toggle-btn${dashView==='list'?' active':''}" onclick="setDashboardView('list')">☰ Λίστα</button>`+(scope?'':`
+    <button class="view-toggle-btn${dashView==='bygroup'?' active':''}" onclick="setDashboardView('bygroup')">🗂 Ανά ομάδα</button>`);
+  const gridCls=dashView==='list'?'proj-list':dashView==='bygroup'?'proj-bygroup':'proj-grid';
   // Build HTML: stats overview + filter bar
   let html=renderNewTasksPanel()+renderStatsOverview(allProjects);
   if(!projects.length){
     html+=`<div style="text-align:center;padding:40px 20px;color:var(--text2)"><div style="font-size:36px;margin-bottom:12px">🔍</div><div style="font-size:15px;font-weight:600;margin-bottom:6px">${anyDashFilter?(filterNewDays&&!filterPriority&&!filterStatus?'Κανένα νέο project τις '+newDaysLabel(filterNewDays):'Δεν βρέθηκαν projects με αυτά τα φίλτρα'):'Δεν υπάρχουν projects'}</div>${anyDashFilter?'<button class="btn btn-ghost" style="margin-top:12px" onclick="clearFilters()">Καθαρισμός φίλτρων</button>':''}</div>`;
     grid.innerHTML=html;
-    grid.className=dashView==='list'?'proj-list':'proj-grid';
+    grid.className=gridCls;
     return;
   }
   if(anyDashFilter) html+=`<div style="font-size:12.5px;color:var(--text2);margin-bottom:12px">Εμφανίζονται <strong>${projects.length}</strong> από ${allProjects.length} projects${filterNewDays?' · νέα τις '+newDaysLabel(filterNewDays):''}</div>`;
   grid.innerHTML=html;
-  grid.className=dashView==='list'?'proj-list':'proj-grid';
-  projects.forEach((p,i)=>{
-    const card=document.createElement('a');
-    card.className=dashView==='list'?'list-row':'proj-card';
-    card.href='#';
-    card.style.animationDelay=(i*.06)+'s';
-    card.onclick=e=>{
-      if(e.target.closest('.proj-priority-badge,.proj-status-select'))return;
-      e.preventDefault();
-      navigate('project',p.id);
-    };
-    card.innerHTML=dashView==='list'?buildListRowHtml(p):buildCardHtml(p);
-    grid.appendChild(card);
-  });
+  grid.className=gridCls;
+  if(dashView==='bygroup'){
+    // Μία ενότητα ανά ομάδα, με τη σειρά της πλαϊνής μπάρας· «Χωρίς ομάδα» στο τέλος
+    const gids=groupsData.map(g=>g.id).concat([NO_GROUP]);
+    let n=0;
+    gids.forEach(gid=>{
+      const gi=groupInfo(gid);if(!gi)return;
+      const gp=projects.filter(p=>projectGroupId(p)===gid);
+      if(!gp.length&&(anyDashFilter||gid===NO_GROUP))return; // με φίλτρα κρύβουμε τις άδειες ομάδες
+      const sec=document.createElement('div');
+      sec.className='bygroup-section';
+      sec.innerHTML=`<div class="bygroup-head"><a href="#" class="bygroup-title" onclick="openGroupPage('${gid}');return false" title="Άνοιγμα σελίδας ομάδας"><span class="bygroup-dot" style="background:${gi.color}"></span>${escapeHtml(gi.name)}</a><span class="bygroup-count">${gp.length} project${gp.length===1?'':'s'}</span><a href="#" class="bygroup-open" onclick="openGroupPage('${gid}');return false">Άνοιγμα ομάδας →</a></div>`;
+      if(gp.length){
+        const inner=document.createElement('div');inner.className='proj-grid';
+        gp.forEach(p=>inner.appendChild(makeProjCard(p,n++,'grid')));
+        sec.appendChild(inner);
+      }else{
+        sec.insertAdjacentHTML('beforeend','<div class="bygroup-empty">Κανένα project σε αυτή την ομάδα.</div>');
+      }
+      grid.appendChild(sec);
+    });
+    return;
+  }
+  projects.forEach((p,i)=>grid.appendChild(makeProjCard(p,i,dashView)));
 }
 
 function setDashboardView(v){
@@ -1571,6 +1651,8 @@ function renderProject(projId){
   const p=(appData.projects||[]).find(x=>x.id===projId);
   if(!p){navigate('dashboard');return;}
   document.getElementById('proj-breadcrumb').textContent=p.name;
+  const _bcg=document.getElementById('proj-bc-group');const _gi=groupInfo(projectGroupId(p));
+  _bcg.textContent=_gi.name;_bcg.dataset.gid=_gi.id;
   updateProjFilesBtn(p);
   if(pfProjId===p.id&&document.getElementById('modal-projfiles-overlay').style.display==='flex')renderProjectFiles();
   const tasks=getAllTasks(p);const s=getStats(tasks);const pct=calcProgress(tasks);const col=progressColor(pct);
@@ -1581,7 +1663,7 @@ function renderProject(projId){
     html+=`<div class="phase-block" id="ph-block-${ph.id}" style="animation-delay:${pi*.06}s"><div class="phase-header" onclick="togglePhase('${p.id}','${ph.id}')"><div class="phase-header-left"><div class="phase-color-bar" style="background:${ph.color}"></div><span class="phase-name">${ph.name}</span><span class="phase-task-count">${(ph.tasks||[]).length} tasks</span></div><div class="phase-header-right"><div style="display:flex;gap:6px;align-items:center"><div style="width:80px;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="width:${ppct}%;height:100%;background:${pcol};border-radius:99px"></div></div><span class="phase-prog-mini" style="color:${pcol}">${ppct}%</span></div><button class="task-action-btn" onclick="event.stopPropagation();editPhase('${p.id}','${ph.id}')">✎</button><button class="task-action-btn del" onclick="event.stopPropagation();confirmDeletePhase('${p.id}','${ph.id}')">🗑</button><span class="phase-chevron ${isOpen?'open':''}">▾</span></div></div><div class="phase-body" id="ph-body-${ph.id}" style="${isOpen?'':'display:none'}"><table class="task-table"><thead><tr><th style="width:36%">Εργασία</th><th>Υπεύθυνος</th><th>Προτεραιότητα</th><th>Status</th><th>Εβδομάδες</th><th style="width:60px"></th></tr></thead><tbody>`;
     if(!(ph.tasks||[]).length){html+=`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px;font-style:italic">Καμία εργασία ακόμα</td></tr>`;}
     else{(ph.tasks||[]).forEach((t,ti)=>{const tlen=(ph.tasks||[]).length;const tsTask=t.createdAt?'<div class="ts-label">🕐 '+new Date(t.createdAt).toLocaleDateString('el-GR',{day:'numeric',month:'short'})+'</div>':'';
-    html+=`<tr data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span></div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td><span class="assignee-tag ${assigneeClass(t.assignee)}">${t.assignee||'—'}</span></td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
+    html+=`<tr data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span></div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td><span class="assignee-tag ${assigneeClass(t.assignee)}">${t.assignee||'—'}</span></td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
     html+=`</tbody></table><button class="phase-add-task" onclick="openTaskModal('${p.id}','${ph.id}')">＋ Προσθήκη Εργασίας</button></div></div>`;
   });
   html+=`<button class="add-phase-btn" onclick="openPhaseModal('${p.id}')">＋ Νέα Φάση</button>`;
@@ -1623,6 +1705,7 @@ function changeStatus(projId,phId,taskId,newStatus,taskName,phaseName){
   if(!task)return;
   const oldStatus=task.status;
   task.status=newStatus;
+  logHistoryDiff('task',histCtx(proj,phase,task),{status:oldStatus},task,[['status',histTaskStatus]]);
   const sel=document.querySelector(`select[onchange*="'${taskId}'"]`);
   if(sel)sel.className='status-select s-'+newStatus;
   saveData();
@@ -1703,7 +1786,7 @@ function openProjectModal(projId){
   groupsData.forEach(g=>{
     const opt=document.createElement('option');
     opt.value=g.id;opt.textContent=g.name;
-    if(p&&p.groupId===g.id)opt.selected=true;
+    if((p&&p.groupId===g.id)||(!p&&currentView==='group'&&currentGroupId===g.id))opt.selected=true;
     gSel.appendChild(opt);
   });
   const pFileSection=document.getElementById('proj-file-section');
@@ -1727,16 +1810,18 @@ function saveProject(){
   const isNew=!editingProjectId;
   if(editingProjectId){
     const p=appData.projects.find(x=>x.id===editingProjectId);
+    const _before=p?Object.assign({},p):null;
     if(p){p.name=name;p.description=document.getElementById('inp-proj-desc').value.trim();p.driveFolderPath=document.getElementById('inp-proj-drivepath').value.trim();p.startDate=document.getElementById('inp-proj-start').value;p.totalWeeks=parseInt(document.getElementById('inp-proj-weeks').value)||0;p.color=selectedProjColor;p.groupId=document.getElementById('inp-proj-group').value||null;p.priority=document.getElementById('inp-proj-priority').value||'p2';p.projectStatus=document.getElementById('inp-proj-status').value||'active';}
+    if(p&&_before)logHistoryDiff('project',histCtx(p),_before,p,PROJECT_HISTORY_FIELDS);
     logNotif('project','✏️',`Project ενημερώθηκε`,`"${name}" τροποποιήθηκε`,{projId:editingProjectId});
   }else{
     const newId=uid();
     appData.projects.push({id:newId,name,description:document.getElementById('inp-proj-desc').value.trim(),driveFolderPath:document.getElementById('inp-proj-drivepath').value.trim(),color:selectedProjColor,startDate:document.getElementById('inp-proj-start').value,totalWeeks:parseInt(document.getElementById('inp-proj-weeks').value)||0,phases:[],groupId:document.getElementById('inp-proj-group').value||null,createdAt:Date.now(),priority:document.getElementById('inp-proj-priority').value||'p2',projectStatus:document.getElementById('inp-proj-status').value||'active'});
+    logHistory({target:'project',action:'create',projId:newId,projName:name});
     logNotif('project','🆕',`Νέο Project προστέθηκε`,`"${name}" δημιουργήθηκε`,{projId:newId});
   }
   saveData();closeAllModals();
-  if(currentView==='dashboard')renderDashboard();else renderProject(currentProjectId);
-  renderSidebar();
+  renderCurrentView();
 }
 
 // ── PHASE MODAL ──
@@ -1760,11 +1845,12 @@ function savePhase(){
   if(!proj.phases)proj.phases=[];
   if(editingPhaseId){
     const ph=proj.phases.find(x=>x.id===editingPhaseId);
-    if(ph){ph.name=name;ph.color=selectedPhaseColor;}
+    if(ph){const _oldName=ph.name;ph.name=name;ph.color=selectedPhaseColor;if(_oldName!==name)logHistory(Object.assign({target:'phase',action:'rename',field:'name',from:_oldName,to:name},histCtx(proj,ph)));}
     logNotif('phase','✏️',`Φάση ενημερώθηκε`,`"${name}" τροποποιήθηκε`,{projId:proj.id,phId:editingPhaseId});
   }else{
     const newPhId=uid();
     proj.phases.push({id:newPhId,name,color:selectedPhaseColor,tasks:[],createdAt:Date.now()});
+    logHistory({target:'phase',action:'create',projId:proj.id,projName:proj.name,phId:newPhId,phName:name});
     logNotif('phase','📁',`Νέα Φάση προστέθηκε`,`"${name}" στο project "${proj.name}"`,{projId:proj.id,phId:newPhId});
   }
   saveData();closeAllModals();renderProject(editingProjectId);
@@ -1825,11 +1911,12 @@ function saveTask(){
   if(!phase.tasks)phase.tasks=[];
   const td={name,assignee:document.getElementById('inp-task-assignee').value.trim(),priority:document.getElementById('inp-task-priority').value,status:document.getElementById('inp-task-status').value,weekStart:parseInt(document.getElementById('inp-task-wstart').value)||null,weekEnd:parseInt(document.getElementById('inp-task-wend').value)||null,notes:document.getElementById('inp-task-notes').value.trim()};
   if(editingTaskId){
-    const t=phase.tasks.find(x=>x.id===editingTaskId);if(t)Object.assign(t,td);
+    const t=phase.tasks.find(x=>x.id===editingTaskId);if(t){const _before=Object.assign({},t);Object.assign(t,td);logHistoryDiff('task',histCtx(proj,phase,t),_before,t,TASK_HISTORY_FIELDS);}
     logNotif('task','✏️',`Εργασία ενημερώθηκε`,`"${name}" στη φάση "${phase.name}"`,{projId:proj.id,phId:phase.id,taskId:editingTaskId});
   }else{
     const newTaskId=uid();
     phase.tasks.push({id:newTaskId,...td,createdAt:Date.now()});
+    logHistory({target:'task',action:'create',projId:proj.id,projName:proj.name,phId:phase.id,phName:phase.name,taskId:newTaskId,taskName:name});
     logNotif('task','✅',`Νέα Εργασία προστέθηκε`,`"${name}" στη φάση "${phase.name}"`,{projId:proj.id,phId:phase.id,taskId:newTaskId});
   }
   saveData();closeAllModals();renderProject(editingProjectId);renderSidebar();
@@ -1843,6 +1930,7 @@ function confirmDeleteProject(projId){
   document.getElementById('confirm-ok-btn').onclick=()=>{
     const name=p?.name||'';
     appData.projects=appData.projects.filter(x=>x.id!==projId);
+    logHistory({target:'project',action:'delete',projId:projId,projName:name});
     saveData();
     logNotif('delete','🗑️',`Project διαγράφηκε`,`"${name}" αφαιρέθηκε`);
     closeAllModals();navigate('dashboard');renderSidebar();
@@ -1856,6 +1944,7 @@ function confirmDeletePhase(projId,phId){
   document.getElementById('confirm-ok-btn').onclick=()=>{
     const name=ph?.name||'';
     if(proj)proj.phases=proj.phases.filter(x=>x.id!==phId);
+    if(proj)logHistory({target:'phase',action:'delete',projId:projId,projName:proj.name,phId:phId,phName:name});
     saveData();
     logNotif('delete','🗑️',`Φάση διαγράφηκε`,`"${name}" αφαιρέθηκε`,{projId:projId});
     closeAllModals();renderProject(projId);renderSidebar();
@@ -1870,6 +1959,7 @@ function confirmDeleteTask(projId,phId,taskId){
     const task=(ph?.tasks||[]).find(x=>x.id===taskId);
     const name=task?.name||'';
     if(ph)ph.tasks=ph.tasks.filter(x=>x.id!==taskId);
+    if(proj&&ph&&task)logHistory({target:'task',action:'delete',projId:projId,projName:proj.name,phId:phId,phName:ph.name,taskId:taskId,taskName:name});
     saveData();
     logNotif('delete','🗑️',`Εργασία διαγράφηκε`,`"${name}" αφαιρέθηκε`,{projId:projId,phId:phId});
     closeAllModals();renderProject(projId);renderSidebar();
@@ -1891,6 +1981,7 @@ function closeAllModals(){
   const gdo=document.getElementById('modal-gdrive-overlay');
   if(gdo)gdo.style.display='none';
   closeProjectFilesModal();
+  closeHistory();
   ['modal-project','modal-phase','modal-task','modal-confirm','modal-group'].forEach(mid=>{
     const el=document.getElementById(mid);
     if(el)el.style.display='none';
@@ -1932,10 +2023,11 @@ function restoreGroupsFromBackup(groups){
 }
 
 // ── JSON EXPORT ──
-function exportJSON(){
+async function exportJSON(){
   if(!appData){showToast('❌ Δεν υπάρχουν δεδομένα');return;}
   try{
     const payload=buildBackupPayload();
+    payload.history=await fetchAllHistory(); // αντίγραφο ιστορικού για αρχειοθέτηση (δεν επαναφέρεται με το Import)
     const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
@@ -2297,6 +2389,7 @@ function addFileToEntity(entityType,entityId,fileObj){
   if(!entity)return;
   if(!entity.files)entity.files=[];
   entity.files.push(fileObj);
+  logFileHistory(entityType,entityId,'file_add',fileObj&&fileObj.name);
   saveData();
   renderFileList(entityType,entityId);
   if(entityType==='task'&&currentView==='project')renderProject(currentProjectId);
@@ -2318,7 +2411,9 @@ async function removeFileFromEntity(entityType,entityId,fileId){
     }
   }
   if(!entity)return;
+  const _removed=(entity.files||[]).find(f=>f.id===fileId);
   entity.files=(entity.files||[]).filter(f=>f.id!==fileId);
+  logFileHistory(entityType,entityId,'file_remove',_removed&&_removed.name);
   saveData();
   renderFileList(entityType,entityId);
   if(entityType==='task'&&currentView==='project')renderProject(currentProjectId);
@@ -2412,7 +2507,7 @@ function setLastBackupDownloadTime(){
 }
 
 // Auto-download backup every 24 hours
-function autoDownloadBackup(){
+async function autoDownloadBackup(){
   if(!appData||(appData.projects||[]).length===0)return;
   const lastDownload=getLastBackupDownloadTime();
   const now=Date.now();
@@ -2425,6 +2520,7 @@ function autoDownloadBackup(){
   
   try{
     const backup=buildBackupPayload();
+    backup.history=await fetchAllHistory();
     const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a');
@@ -2647,6 +2743,215 @@ function pfGoToSource(i){
   setTimeout(()=>openTaskChat(projId,it.phId,it.taskId),450);
 }
 
+// ── ΙΣΤΟΡΙΚΟ (tracker-history) ──
+// Ξεχωριστό path, μία εγγραφή ανά κίνηση (push). Δεν γράφεται ποτέ μέσα στο tracker-data
+// και η εφαρμογή δεν το σβήνει ούτε το τροποποιεί πουθενά.
+// Εγγραφή: {ts, by, target:'project'|'phase'|'task', action, projId, projName, phId?, phName?, taskId?, taskName?, field?, from?, to?, detail?}
+const HISTORY_FIELD_LABEL={name:'Όνομα',description:'Περιγραφή',driveFolderPath:'Διαδρομή φακέλου Drive',startDate:'Ημ/νία έναρξης',totalWeeks:'Εβδομάδες',groupId:'Ομάδα',priority:'Προτεραιότητα',projectStatus:'Status',status:'Status',assignee:'Υπεύθυνος',weekStart:'Εβδομάδα έναρξης',weekEnd:'Εβδομάδα λήξης',notes:'Σημειώσεις'};
+function histClip(v){
+  if(v===undefined||v===null)return '';
+  v=String(v);
+  return v.length>500?v.slice(0,500)+'…':v;
+}
+function logHistory(e){
+  if(!historyRef||!e||!e.projId)return;
+  const rec={ts:Date.now(),by:(currentUser&&currentUser.email)||null};
+  Object.keys(e).forEach(k=>{
+    const v=e[k];
+    if(v===undefined||v===null)return; // το Firebase απορρίπτει undefined
+    rec[k]=(typeof v==='string')?histClip(v):v;
+  });
+  try{historyRef.push(rec).catch(err=>console.warn('History write:',err&&err.code));}catch(err){console.warn('History write:',err);}
+}
+function histCtx(p,ph,t){
+  const c={projId:p.id,projName:p.name||''};
+  if(ph){c.phId=ph.id;c.phName=ph.name||'';}
+  if(t){c.taskId=t.id;c.taskName=t.name||'';}
+  return c;
+}
+// Συγκρίνει δύο στιγμιότυπα και γράφει μία εγγραφή ανά πεδίο που άλλαξε.
+// fields: [[κλειδί, συνάρτηση εμφάνισης τιμής], ...]
+function logHistoryDiff(target,ctx,before,after,fields){
+  fields.forEach(([key,fmt])=>{
+    const a=before[key],b=after[key];
+    const na=(a===undefined||a===null)?'':a, nb=(b===undefined||b===null)?'':b;
+    const show=fmt||(v=>v);
+    const sa=histClip(show(na)),sb=histClip(show(nb));
+    if(String(na)===String(nb)||sa===sb)return; // π.χ. κενό → 0 δεν είναι πραγματική αλλαγή
+    logHistory(Object.assign({target,action:key==='name'?'rename':'change',field:key,from:sa,to:sb},ctx));
+  });
+}
+function histGroupName(gid){
+  if(!gid)return 'Χωρίς ομάδα';
+  const g=groupsData.find(x=>x.id===gid);
+  return g?g.name:'Χωρίς ομάδα';
+}
+const histProjPrio=v=>v?((PRIORITY_INFO[v]||{}).short||v):'';
+const histProjStatus=v=>v?(PROJ_STATUS_LABEL[v]||v):'';
+const histTaskPrio=v=>v?(PRIORITY_LABEL[v]||v):'';
+const histTaskStatus=v=>v?(STATUS_LABEL[v]||v):'';
+const PROJECT_HISTORY_FIELDS=[['name'],['description'],['driveFolderPath'],['startDate'],['totalWeeks',v=>v?String(v):''],['groupId',histGroupName],['priority',histProjPrio],['projectStatus',histProjStatus]];
+const TASK_HISTORY_FIELDS=[['name'],['assignee'],['priority',histTaskPrio],['status',histTaskStatus],['weekStart',v=>v?String(v):''],['weekEnd',v=>v?String(v):''],['notes']];
+function logFileHistory(entityType,entityId,action,fileName){
+  if(entityType==='project'){
+    const p=(appData.projects||[]).find(x=>x.id===entityId);
+    if(p)logHistory(Object.assign({target:'project',action,detail:fileName||'Αρχείο'},histCtx(p)));
+  }else{
+    const c=findTaskCtx(entityId);
+    if(c)logHistory(Object.assign({target:'task',action,detail:fileName||'Αρχείο'},histCtx(c.p,c.ph,c.t)));
+  }
+}
+function logChatHistory(action,detail){
+  if(!chatCtx)return;
+  const c=findTaskCtx(chatCtx.taskId);
+  if(c)logHistory(Object.assign({target:'task',action,detail:detail||''},histCtx(c.p,c.ph,c.t)));
+}
+function findTaskCtx(taskId){
+  for(const p of (appData.projects||[])){
+    for(const ph of (p.phases||[])){
+      const t=(ph.tasks||[]).find(x=>x.id===taskId);
+      if(t)return{p,ph,t};
+    }
+  }
+  return null;
+}
+function fetchAllHistory(){
+  if(!historyRef)return Promise.resolve(null);
+  return Promise.race([
+    historyRef.once('value').then(s=>s.val()||{}),
+    new Promise(res=>setTimeout(()=>res(null),6000))
+  ]).catch(()=>null);
+}
+
+let histScope=null; // {projId, taskId|null}
+function openHistory(projId,taskId){
+  const p=(appData.projects||[]).find(x=>x.id===projId);
+  if(!p)return;
+  histScope={projId,taskId:taskId||null};
+  const tc=taskId?findTaskCtx(taskId):null;
+  document.getElementById('hist-title').textContent='🕘 Ιστορικό — '+(tc?tc.t.name:p.name);
+  document.getElementById('hist-sub').textContent=tc?(p.name+' · '+tc.ph.name):'Όλες οι κινήσεις του project και των εργασιών του';
+  const body=document.getElementById('hist-body');
+  body.innerHTML='<div class="hist-empty">⏳ Φόρτωση ιστορικού…</div>';
+  document.getElementById('modal-history-overlay').style.display='flex';
+  if(!historyRef){body.innerHTML='<div class="hist-empty">Δεν υπάρχει σύνδεση με τη βάση.</div>';return;}
+  const scope=histScope;
+  historyRef.orderByChild('projId').equalTo(projId).once('value').then(snap=>{
+    if(histScope!==scope)return; // άνοιξε άλλο ιστορικό στο μεταξύ
+    const list=[];
+    snap.forEach(c=>{const v=c.val();if(v&&v.projId===projId&&(!scope.taskId||v.taskId===scope.taskId))list.push(v);});
+    list.sort((a,b)=>(b.ts||0)-(a.ts||0));
+    renderHistoryList(list,!!scope.taskId);
+  }).catch(err=>{
+    console.warn('History read:',err);
+    body.innerHTML='<div class="hist-empty">⚠️ Το ιστορικό δεν μπόρεσε να φορτωθεί ('+escapeHtml(String((err&&err.code)||err))+').</div>';
+  });
+}
+function closeHistory(){
+  const o=document.getElementById('modal-history-overlay');
+  if(o)o.style.display='none';
+  histScope=null;
+}
+function histQ(s){return '«'+escapeHtml(s||'')+'»';}
+function histSentence(e,inTask){
+  const tgt=e.target==='task'?'την εργασία':e.target==='phase'?'τη φάση':'το project';
+  const nm=e.target==='task'?e.taskName:e.target==='phase'?e.phName:e.projName;
+  const taskStillThere=e.taskId&&findTaskCtx(e.taskId);
+  const taskRef=e.taskId?(inTask?'':' στην εργασία '+(taskStillThere?`<a href="#" class="hist-link" onclick="event.preventDefault();histGoToTask('${e.projId}','${e.phId||''}','${e.taskId}')">${histQ(e.taskName)}</a>`:histQ(e.taskName))):(e.target==='project'&&e.action.indexOf('file')===0?' στο project':'');
+  const arrow=`<span class="hist-old">${escapeHtml(e.from||'—')}</span> → <span class="hist-new">${escapeHtml(e.to||'—')}</span>`;
+  switch(e.action){
+    case 'create':return 'δημιούργησε '+tgt+' '+histQ(nm)+(e.target==='task'&&e.phName?' στη φάση '+histQ(e.phName):'');
+    case 'delete':return 'διέγραψε '+tgt+' '+histQ(nm);
+    case 'rename':return 'μετονόμασε '+tgt+': '+arrow;
+    case 'change':return 'άλλαξε <b>'+escapeHtml(HISTORY_FIELD_LABEL[e.field]||e.field||'πεδίο')+'</b>'+(e.target==='task'?(inTask?'':taskRef):e.target==='phase'?' στη φάση '+histQ(e.phName):'')+': '+arrow;
+    case 'file_add':return 'ανέβασε το αρχείο '+histQ(e.detail)+taskRef;
+    case 'file_remove':return 'αφαίρεσε το αρχείο '+histQ(e.detail)+taskRef;
+    case 'comment':return 'έγραψε σχόλιο'+taskRef+(e.detail?': <span class="hist-quote">'+escapeHtml(e.detail)+'</span>':'');
+    case 'comment_delete':return 'διέγραψε σχόλιο'+taskRef+(e.detail?': <span class="hist-quote">'+escapeHtml(e.detail)+'</span>':'');
+    default:return escapeHtml(e.action||'');
+  }
+}
+const HIST_ICON={create:'🆕',delete:'🗑️',rename:'✏️',change:'🔄',file_add:'📎',file_remove:'📎',comment:'💬',comment_delete:'💬'};
+function renderHistoryList(list,inTask){
+  const body=document.getElementById('hist-body');
+  if(!list.length){
+    body.innerHTML='<div class="hist-empty">📭 Δεν υπάρχουν καταγεγραμμένες κινήσεις ακόμα.<br><small>Το ιστορικό καταγράφει ό,τι γίνεται από εδώ και πέρα.</small></div>';
+    return;
+  }
+  let html='',lastDay='';
+  list.forEach(e=>{
+    const d=new Date(e.ts||0);
+    const day=d.toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    if(day!==lastDay){html+=`<div class="hist-day">${day}</div>`;lastDay=day;}
+    const time=d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hour12:false});
+    html+=`<div class="hist-row"><span class="hist-time">${time}</span><span class="hist-icon">${HIST_ICON[e.action]||'•'}</span><div class="hist-text"><b>${escapeHtml(e.by?getDisplayName(e.by):'Άγνωστος')}</b> ${histSentence(e,inTask)}</div></div>`;
+  });
+  body.innerHTML=html;
+}
+function histGoToTask(projId,phId,taskId){
+  closeHistory();closeTaskChat();
+  navigateToNotifCtx({projId,phId:phId||null,taskId});
+}
+
+// ── ΟΜΑΔΕΣ: σελίδα ομάδας, προβολή ανά ομάδα, εργασίες ομάδας ──
+const NO_GROUP='__none__';
+let currentGroupId=null;
+let groupTaskStatus='',groupTaskAssignee='';
+function projectGroupId(p){return(p.groupId&&groupsData.find(g=>g.id===p.groupId))?p.groupId:NO_GROUP;}
+function groupInfo(gid){
+  if(gid===NO_GROUP)return{id:NO_GROUP,name:'Χωρίς ομάδα',color:'#9ca3af'};
+  const g=groupsData.find(x=>x.id===gid);
+  return g?{id:g.id,name:g.name,color:g.color||'#6366f1'}:null;
+}
+function projectsOfGroup(gid){return(appData.projects||[]).filter(p=>projectGroupId(p)===gid);}
+function openGroupPage(gid){
+  if(currentGroupId!==gid){groupTaskStatus='';groupTaskAssignee='';}
+  navigate('group',gid);
+}
+function makeProjCard(p,i,dashView){
+  const card=document.createElement('a');
+  card.className=dashView==='list'?'list-row':'proj-card';
+  card.href='#';
+  card.style.animationDelay=(i*.06)+'s';
+  card.onclick=e=>{
+    if(e.target.closest('.proj-priority-badge,.proj-status-select'))return;
+    e.preventDefault();
+    navigate('project',p.id);
+  };
+  card.innerHTML=dashView==='list'?buildListRowHtml(p):buildCardHtml(p);
+  return card;
+}
+function setGroupTaskFilter(kind,val){
+  if(kind==='status')groupTaskStatus=val;else groupTaskAssignee=val;
+  renderGroupTasks();
+}
+function renderGroupTasks(){
+  const wrap=document.getElementById('group-tasks-wrap');
+  if(!wrap)return;
+  if(currentView!=='group'||!currentGroupId){wrap.innerHTML='';return;}
+  const all=[];
+  projectsOfGroup(currentGroupId).forEach(p=>(p.phases||[]).forEach(ph=>(ph.tasks||[]).forEach(t=>all.push({t,p,ph}))));
+  const assignees=[...new Set(all.map(x=>(x.t.assignee||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'el'));
+  if(groupTaskAssignee&&groupTaskAssignee!==NO_GROUP&&!assignees.includes(groupTaskAssignee))groupTaskAssignee='';
+  let rows=all;
+  if(groupTaskStatus)rows=rows.filter(x=>(x.t.status||'not_started')===groupTaskStatus);
+  if(groupTaskAssignee===NO_GROUP)rows=rows.filter(x=>!(x.t.assignee||'').trim());
+  else if(groupTaskAssignee)rows=rows.filter(x=>(x.t.assignee||'').trim()===groupTaskAssignee);
+  const stOpts=['<option value="">Όλα τα status</option>'].concat(Object.keys(STATUS_LABEL).map(k=>`<option value="${k}"${groupTaskStatus===k?' selected':''}>${STATUS_LABEL[k]}</option>`)).join('');
+  const asOpts=['<option value="">Όλοι οι υπεύθυνοι</option>',`<option value="${NO_GROUP}"${groupTaskAssignee===NO_GROUP?' selected':''}>— Χωρίς υπεύθυνο —</option>`].concat(assignees.map(a=>`<option value="${escapeHtmlAttr(a)}"${groupTaskAssignee===a?' selected':''}>${escapeHtml(a)}</option>`)).join('');
+  const list=rows.length?rows.map(({t,p,ph})=>`<a class="new-task-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">
+      <span style="width:9px;height:9px;border-radius:50%;background:${p.color};flex-shrink:0"></span>
+      <div class="new-task-main"><div class="new-task-name">${escapeHtml(t.name||'')}${newBadgeHtml(t)}</div><div class="new-task-where">📁 ${escapeHtml(p.name||'')} · ${escapeHtml(ph.name||'')}</div></div>
+      <span class="assignee-tag ${assigneeClass(t.assignee)}">${escapeHtml(t.assignee||'—')}</span>
+      <span class="group-task-status s-${t.status||'not_started'}">${STATUS_LABEL[t.status]||STATUS_LABEL.not_started}</span>
+    </a>`).join(''):'<div class="new-tasks-empty">Καμία εργασία με αυτά τα φίλτρα.</div>';
+  wrap.innerHTML=`<div class="group-tasks-panel">
+    <div class="group-tasks-head"><span>📋 Εργασίες ομάδας (${rows.length}${rows.length!==all.length?' από '+all.length:''})</span>
+      <div class="group-tasks-filters"><select class="group-tasks-select" onchange="setGroupTaskFilter('status',this.value)">${stOpts}</select><select class="group-tasks-select" onchange="setGroupTaskFilter('assignee',this.value)">${asOpts}</select></div>
+    </div>
+    <div class="group-tasks-list">${list}</div></div>`;
+}
+
 // ── TASK COMMENTS (DRAWER CHAT) ──
 const USER_DISPLAY_NAMES={
   'grammateiaapotheke@gmail.com':'Πέτρος Σέρβος',
@@ -2849,6 +3154,7 @@ async function deleteComment(commentId){
   }
   const snippet=c?(c.fileAttachment?'αρχείο: '+c.fileAttachment.name:(c.imageData&&!c.text?'εικόνα 📷':(c.text||'').slice(0,60)+((c.text||'').length>60?'…':''))):'';
   task.comments=(task.comments||[]).filter(x=>x.id!==commentId);
+  if(c)logChatHistory(c.fileAttachment?'file_remove':'comment_delete',c.fileAttachment?c.fileAttachment.name:snippet);
   saveData();
   renderTaskChat();
   const name=getDisplayName(currentUser?currentUser.email:null);
@@ -2904,6 +3210,7 @@ function sendTaskComment(){
   };
   if(pendingImageData)commentObj.imageData=pendingImageData;
   task.comments.push(commentObj);
+  logChatHistory('comment',text?text.slice(0,200)+(text.length>200?'…':''):'(εικόνα)');
   input.value='';
   clearImagePreview();
   saveData();
@@ -2959,6 +3266,7 @@ async function sendChatFileAttachment(file,token){
       fileAttachment:{...uploaded,uploadedBy:currentUser?currentUser.email:'unknown'}
     };
     task.comments.push(commentObj);
+    logChatHistory('file_add',uploaded.name);
     saveData();
     renderTaskChat();
     const name=getDisplayName(currentUser?currentUser.email:null);
@@ -3152,6 +3460,7 @@ function startAppAfterAuth(){
     dbRef=db.ref(DB_PATH);
     notifRef=db.ref(NOTIF_PATH);
     groupsRef=db.ref(GROUPS_PATH);
+    historyRef=db.ref(HISTORY_PATH);
 
     db.ref('.info/connected').on('value',snap=>{
       const c=snap.val()===true;
@@ -3308,6 +3617,16 @@ firebase.auth().onAuthStateChanged(function(user){
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <!-- TASK COMMENTS DRAWER -->
+<div class="modal-overlay" id="modal-history-overlay" style="display:none;z-index:250">
+  <div class="hist-modal">
+    <div class="pf-head">
+      <div class="pf-head-title" id="hist-title">🕘 Ιστορικό</div>
+      <button class="pf-close" onclick="closeHistory()" title="Κλείσιμο">✕</button>
+    </div>
+    <div class="hist-sub" id="hist-sub"></div>
+    <div class="hist-body" id="hist-body"></div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-projfiles-overlay" style="display:none">
   <div class="pf-modal">
     <div class="pf-head">
@@ -3329,7 +3648,7 @@ firebase.auth().onAuthStateChanged(function(user){
       <div class="chat-drawer-title" id="chat-drawer-title">Εργασία</div>
       <div class="chat-drawer-sub" id="chat-drawer-sub"></div>
     </div>
-    <button class="chat-drawer-close" onclick="closeTaskChat()">✕</button>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0"><button class="chat-drawer-hist" onclick="if(chatCtx)openHistory(chatCtx.projId,chatCtx.taskId)" title="Ιστορικό εργασίας">🕘 Ιστορικό</button><button class="chat-drawer-close" onclick="closeTaskChat()">✕</button></div>
   </div>
   <div class="chat-task-files" id="chat-task-files"></div>
   <div class="chat-thread" id="chat-thread"></div>
