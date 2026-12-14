@@ -409,6 +409,53 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .chat-drawer-sub{font-size:12px;color:var(--text3);margin-top:3px}
 .chat-drawer-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--text3);padding:4px;line-height:1;flex-shrink:0}
 .chat-drawer-close:hover{color:var(--text1)}
+.chat-task-files{display:none;padding:12px 20px;border-bottom:1px solid var(--border);background:#f8fafc;max-height:34vh;overflow-y:auto;flex-shrink:0}
+.chat-task-files-title{font-size:11.5px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.chat-task-files .file-chip{margin-bottom:6px;background:#fff}
+.chat-task-files .file-chip:last-child{margin-bottom:0}
+.pf-modal{background:var(--surface);border-radius:16px;width:100%;max-width:940px;height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden}
+.pf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 12px}
+.pf-head-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--text3);padding:4px 8px;border-radius:6px;flex-shrink:0}
+.pf-close:hover{background:var(--bg);color:var(--text)}
+.pf-filters{display:flex;gap:8px;flex-wrap:wrap;padding:0 24px 14px;border-bottom:1px solid var(--border)}
+.pf-filter{border:1px solid var(--border);background:#fff;color:var(--text2);border-radius:99px;padding:6px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:'Figtree',sans-serif}
+.pf-filter span{opacity:.65;margin-left:3px;font-weight:500}
+.pf-filter:hover{border-color:var(--accent);color:var(--accent)}
+.pf-filter.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pf-body{flex:1;overflow-y:auto;padding:6px 24px 24px}
+.pf-section-title{font-size:11.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 10px}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.pf-tile{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:#fff;min-width:0}
+.pf-thumb{height:120px;background:var(--bg);cursor:zoom-in;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pf-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-thumb-broken{flex-direction:column;gap:4px;color:var(--text3);font-size:26px}
+.pf-thumb-broken small{font-size:10.5px}
+.pf-tile-info{padding:8px 10px;min-width:0}
+.pf-list{display:flex;flex-direction:column;gap:8px}
+.pf-row{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#fff}
+.pf-row-info{flex:1;min-width:0}
+.pf-name{font-size:13px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.pf-name-link{text-decoration:none}
+.pf-name-link:hover{color:var(--accent);text-decoration:underline}
+.pf-src{display:block;font-size:11.5px;color:var(--accent);text-decoration:none;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.pf-src:hover{text-decoration:underline}
+.pf-src-plain{color:var(--text2)}
+.pf-meta{font-size:11px;color:var(--text3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-doc-icon{font-size:22px;flex-shrink:0}
+.pf-play{width:38px;height:38px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:14px;cursor:pointer;flex-shrink:0;padding-left:3px}
+.pf-play:hover{background:#4338ca}
+.pf-dl{font-size:12px;font-weight:600;color:var(--text2);text-decoration:none;border:1px solid var(--border);border-radius:8px;padding:6px 10px;white-space:nowrap;flex-shrink:0}
+.pf-dl:hover{border-color:var(--accent);color:var(--accent)}
+.pf-empty{text-align:center;color:var(--text3);font-size:13.5px;padding:60px 20px}
+.pf-player-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px}
+.pf-player-overlay.open{display:flex}
+.pf-player-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;width:min(900px,94vw);color:#fff;font-size:13.5px;font-weight:600}
+.pf-player-bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-player-bar button{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px;flex-shrink:0}
+.pf-player-box{width:min(900px,94vw)}
+.pf-player-box iframe,.pf-player-box video{width:100%;height:min(506px,70vh);border:none;border-radius:10px;background:#000;display:block}
+.pf-player-box audio{width:100%}
 .chat-thread{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
 .chat-empty{text-align:center;color:var(--text3);font-size:13px;padding:40px 20px;font-style:italic}
 .chat-msg{display:flex;flex-direction:column;max-width:88%}
@@ -639,6 +686,7 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
             <div class="notif-panel-foot"><button class="notif-clear" onclick="clearAllNotifs()">🗑 Διαγραφή όλων</button></div>
           </div>
         </div>
+        <button class="btn btn-ghost" id="proj-files-btn" onclick="openProjectFilesModal()">📎 Αρχεία project</button>
         <button class="btn btn-ghost" onclick="editCurrentProject()">✎ Επεξεργασία</button>
         <button class="btn btn-primary" onclick="openPhaseModal()">＋ Νέα Φάση</button>
       </div>
@@ -895,7 +943,7 @@ function saveData(){
 // ── LOG NOTIFICATION TO FIREBASE ──
 function logNotif(type,icon,title,body,ctx){
   if(!notifRef)return;
-  notifRef.push({type,icon,title,body,ts:Date.now(),sessionId:mySessionId,ctx:ctx||null});
+  notifRef.push({type,icon,title,body,ts:Date.now(),sessionId:mySessionId,ctx:ctx||null,by:(currentUser&&currentUser.email)||null});
 }
 
 // ── BROWSER NOTIFICATIONS ──
@@ -1077,7 +1125,7 @@ function migrateTimestamps(){
 // ── HELPERS ──
 function uid(){return 'id-'+Math.random().toString(36).slice(2,9);}
 function countTaskFiles(t){
-  return (t.files||[]).length+(t.comments||[]).filter(c=>c.fileAttachment).length;
+  return asList(t.files).length+asList(t.comments).filter(c=>c.fileAttachment).length;
 }
 
 function countTaskComments(t){
@@ -1464,6 +1512,8 @@ function renderProject(projId){
   const p=(appData.projects||[]).find(x=>x.id===projId);
   if(!p){navigate('dashboard');return;}
   document.getElementById('proj-breadcrumb').textContent=p.name;
+  updateProjFilesBtn(p);
+  if(pfProjId===p.id&&document.getElementById('modal-projfiles-overlay').style.display==='flex')renderProjectFiles();
   const tasks=getAllTasks(p);const s=getStats(tasks);const pct=calcProgress(tasks);const col=progressColor(pct);
   const startFmt=p.startDate?new Date(p.startDate).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric'}):'—';
   let html=`<div class="proj-header-card"><div class="proj-header-top"><div><div class="proj-title-row"><div style="display:flex;align-items:center;gap:12px"><span class="proj-color-dot" style="background:${p.color}"></span><span class="proj-title">${p.name}</span></div><button class="proj-priority-badge ${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).cls}" onclick="toggleProjectPriority('${p.id}',event)" title="Κλικ → P1/P2/P3">${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).label}</button></div>${p.description?`<div style="color:var(--text2);font-size:13.5px;margin-top:6px;margin-left:26px">${p.description}</div>`:''}${p.driveFolderPath?`<div class="proj-drivepath" onclick="copyDrivePath('${p.id}')" title="Κλικ για αντιγραφή"><span>📂</span><span class="proj-drivepath-text">${escapeHtmlAttr(p.driveFolderPath)}</span><span class="proj-drivepath-copy">⧉ Αντιγραφή</span></div>`:''}<div class="proj-meta-row" style="margin-left:26px">${p.startDate?`<div class="proj-meta-item">📅 Έναρξη: <span>${startFmt}</span></div>`:''} ${p.totalWeeks?`<div class="proj-meta-item">⏱ Εβδομάδες: <span>${p.totalWeeks}</span></div>`:''}<div class="proj-meta-item">📁 Φάσεις: <span>${(p.phases||[]).length}</span></div><div class="proj-meta-item">📋 Εργασίες: <span>${tasks.length}</span></div></div></div><div style="display:flex;align-items:center;gap:10px"><select class="proj-status-select ${PROJ_STATUS_CLASS[p.projectStatus||'active']||'pss-active'}" onchange="changeProjectStatus('${p.id}',this.value);this.className='proj-status-select '+(PROJ_STATUS_CLASS[this.value]||'pss-active')"><option value="active" ${(p.projectStatus||'active')==='active'?'selected':''}>✅ Ενεργό</option><option value="review" ${(p.projectStatus||'active')==='review'?'selected':''}>🔍 Προς Αξιολόγηση</option><option value="frozen" ${(p.projectStatus||'active')==='frozen'?'selected':''}>❄️ Παγωμένο</option><option value="completed" ${(p.projectStatus||'active')==='completed'?'selected':''}>🏁 Ολοκληρώθηκε</option></select><button class="btn btn-danger" onclick="confirmDeleteProject('${p.id}')">🗑 Διαγραφή</button></div></div><div class="proj-overall-progress"><div class="prog-label-row"><span>Συνολική Πρόοδος</span><strong style="color:${col}">${pct}%</strong></div><div class="progress-bar-lg"><div class="progress-fill" style="width:${pct}%;background:${col}"></div></div><div class="proj-status-summary"><span class="pss-item"><span style="color:#10b981;font-size:16px">●</span> Ολοκληρωμένα: <strong>${s.done}</strong></span><span class="pss-item"><span style="color:#3b82f6;font-size:16px">●</span> Σε εξέλιξη: <strong>${s.prog}</strong></span><span class="pss-item"><span style="color:#ef4444;font-size:16px">●</span> Καθυστέρηση: <strong>${s.late}</strong></span><span class="pss-item"><span style="color:#9ca3af;font-size:16px">●</span> Εκκρεμείς: <strong>${s.none}</strong></span></div></div></div>`;
@@ -1781,6 +1831,7 @@ function closeAllModals(){
   if(ro)ro.style.display='none';
   const gdo=document.getElementById('modal-gdrive-overlay');
   if(gdo)gdo.style.display='none';
+  closeProjectFilesModal();
   ['modal-project','modal-phase','modal-task','modal-confirm','modal-group'].forEach(mid=>{
     const el=document.getElementById(mid);
     if(el)el.style.display='none';
@@ -2346,6 +2397,197 @@ function copyGdriveJson(){
   }catch(e){alert('Σφάλμα: '+e.message);}
 }
 
+// ── ΑΡΧΕΙΑ: κοινά βοηθητικά (ανάγνωση μόνο) ──
+// Το Firebase μπορεί να επιστρέψει πίνακα ως αντικείμενο αν λείπουν θέσεις — τα φέρνουμε πάντα σε πίνακα.
+function asList(x){
+  if(!x)return[];
+  return(Array.isArray(x)?x:Object.values(x)).filter(v=>v&&typeof v==='object');
+}
+function driveIdOf(f){
+  if(!f)return'';
+  const u=String(f.url||'');
+  const m=u.match(/\/d\/([A-Za-z0-9_-]{10,})/)||u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  if(m)return m[1];
+  if(/(drive|docs)\.google\.com/.test(u)||!u)return /^[A-Za-z0-9_-]{10,}$/.test(String(f.id||''))?String(f.id):'';
+  return'';
+}
+function fileKindOf(mimeType,name){
+  const m=String(mimeType||'').toLowerCase();
+  const ext=(String(name||'').toLowerCase().match(/\.([a-z0-9]+)$/)||[])[1]||'';
+  if(m.startsWith('image/')||['jpg','jpeg','png','gif','webp','heic','heif','bmp','svg'].includes(ext))return'image';
+  if(m.startsWith('video/')||['mp4','mov','avi','mkv','webm','m4v','3gp'].includes(ext))return'video';
+  if(m.startsWith('audio/')||['mp3','wav','m4a','ogg','aac','opus'].includes(ext))return'audio';
+  return'doc';
+}
+function safeUrl(u){u=String(u||'');return /^https?:\/\//i.test(u)?u:'#';}
+function fileDateStr(ts){
+  if(!ts)return'';
+  return new Date(ts).toLocaleDateString('el-GR',{day:'numeric',month:'short',year:'numeric'});
+}
+
+// Συνημμένα της εργασίας μέσα στο συρτάρι σχολίων (το 📎 της γραμμής ανοίγει το συρτάρι)
+function renderChatTaskFiles(task){
+  const box=document.getElementById('chat-task-files');
+  if(!box)return;
+  const files=asList(task&&task.files);
+  if(!files.length){box.style.display='none';box.innerHTML='';return;}
+  box.style.display='block';
+  box.innerHTML='<div class="chat-task-files-title">📎 Συνημμένα εργασίας ('+files.length+')</div>'+files.map(f=>{
+    const meta=[formatFileSize(f.size),f.uploadedBy?getDisplayName(f.uploadedBy):'',fileDateStr(f.ts)].filter(Boolean).join(' · ');
+    return `<div class="file-chip">
+      <span class="file-chip-icon">${fileIconFor(f.mimeType,f.name)}</span>
+      <div class="file-chip-info">
+        <a class="file-chip-name" href="${escapeHtmlAttr(safeUrl(f.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.name||'Αρχείο')}</a>
+        ${meta?`<div class="file-chip-meta">${escapeHtml(meta)}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── ΑΡΧΕΙΑ PROJECT (συγκεντρωτική προβολή, μόνο ανάγνωση) ──
+let pfItems=[],pfFilter='all',pfProjId=null;
+
+function collectProjectFiles(p){
+  const items=[];
+  const add=(f,src,extra)=>{
+    if(!f)return;
+    const driveId=driveIdOf(f);
+    items.push(Object.assign({
+      name:f.name||'Αρχείο',url:f.url||'',driveId,mimeType:f.mimeType||'',size:f.size||0,
+      by:f.uploadedBy||'',ts:f.ts||0,kind:fileKindOf(f.mimeType,f.name),dataUrl:''
+    },src,extra||{}));
+  };
+  asList(p.files).forEach(f=>add(f,{phId:null,taskId:null,srcLabel:'Αρχείο του project',from:'project'}));
+  asList(p.phases).forEach(ph=>{
+    asList(ph.tasks).forEach(t=>{
+      const src={phId:ph.id,taskId:t.id,srcLabel:(t.name||'Εργασία')+' · '+(ph.name||'Φάση')};
+      asList(t.files).forEach(f=>add(f,Object.assign({from:'task'},src)));
+      asList(t.comments).forEach(c=>{
+        if(c.fileAttachment)add(c.fileAttachment,Object.assign({from:'chat'},src),{by:c.fileAttachment.uploadedBy||c.authorEmail||'',ts:c.fileAttachment.ts||c.ts||0});
+        if(c.imageData)items.push(Object.assign({name:'Εικόνα από σχόλιο',url:'',driveId:'',mimeType:'image/jpeg',size:0,by:c.authorEmail||'',ts:c.ts||0,kind:'image',dataUrl:c.imageData,from:'chat'},src));
+      });
+    });
+  });
+  items.sort((a,b)=>(b.ts||0)-(a.ts||0)); // πιο πρόσφατο πρώτα· όσα δεν έχουν ημερομηνία πάνε στο τέλος
+  return items;
+}
+function countProjectFiles(p){return collectProjectFiles(p).length;}
+function updateProjFilesBtn(p){
+  const b=document.getElementById('proj-files-btn');
+  if(b)b.textContent='📎 Αρχεία project ('+countProjectFiles(p)+')';
+}
+function openProjectFilesModal(){
+  const p=(appData.projects||[]).find(x=>x.id===currentProjectId);
+  if(!p)return;
+  pfProjId=p.id;pfFilter='all';
+  document.getElementById('pf-title').textContent='📎 Αρχεία project — '+p.name;
+  renderProjectFiles();
+  document.getElementById('modal-projfiles-overlay').style.display='flex';
+}
+function closeProjectFilesModal(){
+  const o=document.getElementById('modal-projfiles-overlay');
+  if(o)o.style.display='none';
+}
+function setProjFilesFilter(f){pfFilter=f;renderProjectFiles();}
+
+function pfThumbSrc(it,w){
+  if(it.dataUrl)return it.dataUrl;
+  if(it.driveId)return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(it.driveId)+'&sz=w'+w;
+  return safeUrl(it.url);
+}
+function pfDownloadUrl(it){
+  if(it.dataUrl)return it.dataUrl;
+  if(it.driveId)return 'https://drive.google.com/uc?export=download&id='+encodeURIComponent(it.driveId);
+  return safeUrl(it.url);
+}
+function pfMetaHtml(it,i){
+  const who=it.by?getDisplayName(it.by):'';
+  const meta=[who,fileDateStr(it.ts),formatFileSize(it.size)].filter(Boolean).join(' · ');
+  const srcIcon=it.from==='chat'?'💬 ':it.from==='project'?'📁 ':'📋 ';
+  const src=it.taskId
+    ?`<a class="pf-src" href="#" onclick="event.preventDefault();pfGoToSource(${i})" title="Μετάβαση: ${escapeHtmlAttr(it.srcLabel)}">${srcIcon}${escapeHtml(it.srcLabel)}</a>`
+    :`<span class="pf-src pf-src-plain">${srcIcon}${escapeHtml(it.srcLabel)}</span>`;
+  return src+(meta?`<div class="pf-meta">${escapeHtml(meta)}</div>`:'');
+}
+function renderProjectFiles(){
+  const p=(appData.projects||[]).find(x=>x.id===pfProjId);
+  const body=document.getElementById('pf-body');
+  if(!p||!body)return;
+  pfItems=collectProjectFiles(p);
+  const n={all:pfItems.length,image:0,media:0,doc:0};
+  pfItems.forEach(it=>{if(it.kind==='image')n.image++;else if(it.kind==='doc')n.doc++;else n.media++;});
+  const filters=[['all','Όλα'],['image','Φωτογραφίες'],['media','Βίντεο'],['doc','Έγγραφα']];
+  document.getElementById('pf-filters').innerHTML=filters.map(([k,l])=>`<button type="button" class="pf-filter${pfFilter===k?' active':''}" onclick="setProjFilesFilter('${k}')">${l} <span>${n[k]}</span></button>`).join('');
+  if(!pfItems.length){body.innerHTML='<div class="pf-empty">📭 Δεν υπάρχουν αρχεία σε αυτό το project ακόμα.</div>';return;}
+  const idx=pfItems.map((it,i)=>i);
+  const imgs=idx.filter(i=>pfItems[i].kind==='image');
+  const media=idx.filter(i=>pfItems[i].kind==='video'||pfItems[i].kind==='audio');
+  const docs=idx.filter(i=>pfItems[i].kind==='doc');
+  let html='';
+  const show=k=>pfFilter==='all'||pfFilter===k;
+  if(show('image')&&imgs.length){
+    html+=`<div class="pf-section-title">Φωτογραφίες (${imgs.length})</div><div class="pf-grid">`+imgs.map(i=>{
+      const it=pfItems[i];
+      return `<div class="pf-tile">
+        <div class="pf-thumb" onclick="pfOpenImage(${i})" title="Μεγάλη προβολή"><img src="${escapeHtmlAttr(pfThumbSrc(it,400))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="pfThumbError(this)"></div>
+        <div class="pf-tile-info"><div class="pf-name" title="${escapeHtmlAttr(it.name)}">${escapeHtml(it.name)}</div>${pfMetaHtml(it,i)}</div>
+      </div>`;}).join('')+'</div>';
+  }
+  if(show('media')&&media.length){
+    html+=`<div class="pf-section-title">Βίντεο και ήχος (${media.length})</div><div class="pf-list">`+media.map(i=>{
+      const it=pfItems[i];
+      return `<div class="pf-row">
+        <button type="button" class="pf-play" onclick="pfPlayMedia(${i})" title="Αναπαραγωγή">▶</button>
+        <div class="pf-row-info"><div class="pf-name" title="${escapeHtmlAttr(it.name)}">${it.kind==='audio'?'🎵 ':'🎬 '}${escapeHtml(it.name)}</div>${pfMetaHtml(it,i)}</div>
+        <a class="pf-dl" href="${escapeHtmlAttr(pfDownloadUrl(it))}" target="_blank" rel="noopener noreferrer">⬇ Λήψη</a>
+      </div>`;}).join('')+'</div>';
+  }
+  if(show('doc')&&docs.length){
+    html+=`<div class="pf-section-title">Έγγραφα (${docs.length})</div><div class="pf-list">`+docs.map(i=>{
+      const it=pfItems[i];
+      return `<div class="pf-row">
+        <span class="pf-doc-icon">${fileIconFor(it.mimeType,it.name)}</span>
+        <div class="pf-row-info"><a class="pf-name pf-name-link" href="${escapeHtmlAttr(safeUrl(it.url))}" target="_blank" rel="noopener noreferrer" title="${escapeHtmlAttr(it.name)}">${escapeHtml(it.name)}</a>${pfMetaHtml(it,i)}</div>
+        <a class="pf-dl" href="${escapeHtmlAttr(pfDownloadUrl(it))}" target="_blank" rel="noopener noreferrer">⬇ Λήψη</a>
+      </div>`;}).join('')+'</div>';
+  }
+  body.innerHTML=html||'<div class="pf-empty">Κανένα αρχείο σε αυτή την κατηγορία.</div>';
+}
+function pfThumbError(img){
+  const box=img.parentNode;if(!box)return;
+  box.classList.add('pf-thumb-broken');
+  box.innerHTML='<span>🖼️</span><small>Χωρίς προεπισκόπηση</small>';
+}
+function pfOpenImage(i){
+  const it=pfItems[i];if(!it)return;
+  document.getElementById('lightbox-img').src=pfThumbSrc(it,2000);
+  document.getElementById('img-lightbox-overlay').classList.add('open');
+}
+function pfPlayMedia(i){
+  const it=pfItems[i];if(!it)return;
+  const box=document.getElementById('pf-player-box');
+  if(it.driveId){
+    box.innerHTML=`<iframe src="https://drive.google.com/file/d/${encodeURIComponent(it.driveId)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+  }else if(it.kind==='audio'){
+    box.innerHTML=`<audio controls autoplay src="${escapeHtmlAttr(safeUrl(it.url))}"></audio>`;
+  }else{
+    box.innerHTML=`<video controls autoplay src="${escapeHtmlAttr(safeUrl(it.url))}"></video>`;
+  }
+  document.getElementById('pf-player-title').textContent=it.name;
+  document.getElementById('pf-player-overlay').classList.add('open');
+}
+function pfClosePlayer(){
+  document.getElementById('pf-player-overlay').classList.remove('open');
+  document.getElementById('pf-player-box').innerHTML=''; // σταματά την αναπαραγωγή
+}
+function pfGoToSource(i){
+  const it=pfItems[i];if(!it||!it.taskId)return;
+  const projId=pfProjId;
+  closeProjectFilesModal();
+  navigateToNotifCtx({projId,phId:it.phId,taskId:it.taskId});
+  setTimeout(()=>openTaskChat(projId,it.phId,it.taskId),450);
+}
+
 // ── TASK COMMENTS (DRAWER CHAT) ──
 const USER_DISPLAY_NAMES={
   'grammateiaapotheke@gmail.com':'Πέτρος Σέρβος',
@@ -2456,6 +2698,7 @@ function getChatTask(){
 function renderTaskChat(){
   const task=getChatTask();
   const thread=document.getElementById('chat-thread');
+  renderChatTaskFiles(task);
   if(!task){thread.innerHTML='';return;}
   const comments=task.comments||[];
   if(!comments.length){
@@ -3006,6 +3249,20 @@ firebase.auth().onAuthStateChanged(function(user){
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <!-- TASK COMMENTS DRAWER -->
+<div class="modal-overlay" id="modal-projfiles-overlay" style="display:none">
+  <div class="pf-modal">
+    <div class="pf-head">
+      <div class="pf-head-title" id="pf-title">📎 Αρχεία project</div>
+      <button class="pf-close" onclick="closeProjectFilesModal()" title="Κλείσιμο">✕</button>
+    </div>
+    <div class="pf-filters" id="pf-filters"></div>
+    <div class="pf-body" id="pf-body"></div>
+  </div>
+</div>
+<div class="pf-player-overlay" id="pf-player-overlay">
+  <div class="pf-player-bar"><span id="pf-player-title"></span><button onclick="pfClosePlayer()">✕ Κλείσιμο</button></div>
+  <div class="pf-player-box" id="pf-player-box"></div>
+</div>
 <div class="chat-overlay" id="chat-overlay"></div>
 <div class="chat-drawer" id="chat-drawer">
   <div class="chat-drawer-header">
@@ -3015,6 +3272,7 @@ firebase.auth().onAuthStateChanged(function(user){
     </div>
     <button class="chat-drawer-close" onclick="closeTaskChat()">✕</button>
   </div>
+  <div class="chat-task-files" id="chat-task-files"></div>
   <div class="chat-thread" id="chat-thread"></div>
   <div class="chat-drawer-footer">
     <div class="chat-image-preview" id="chat-image-preview"></div>
