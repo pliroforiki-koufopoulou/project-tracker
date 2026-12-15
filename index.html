@@ -212,6 +212,37 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .proj-phases-mini{display:flex;gap:6px;flex-wrap:wrap}
 .phase-pill-mini{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:500}
 .proj-wrap{padding:32px}
+.gantt-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:24px;overflow:hidden}
+.gantt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;cursor:pointer;user-select:none}
+.gantt-head:hover{background:#fafbff}
+.gantt-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:10px}
+.gantt-title small{font-family:'Figtree',sans-serif;font-size:12px;font-weight:500;color:var(--text3)}
+.gantt-toggle{font-size:12.5px;font-weight:600;color:var(--accent);border:1px solid var(--border);border-radius:8px;padding:6px 12px;background:#fff;white-space:nowrap}
+.gantt-body{border-top:1px solid var(--border);padding:16px 22px 18px;overflow-x:auto}
+.gantt-grid{display:grid;min-width:860px;position:relative;font-size:12px}
+.gantt-wk{text-align:center;font-weight:700;color:var(--text2);padding:6px 0 2px;border-left:1px solid var(--border)}
+.gantt-wk small{display:block;font-weight:500;color:var(--text3);font-size:10.5px;padding-bottom:6px}
+.gantt-wk.now{color:var(--accent);background:var(--accent-l)}
+.gantt-corner{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding:8px 0}
+.gantt-phase{grid-column:1/-1;font-weight:700;font-size:12.5px;padding:9px 10px;margin-top:6px;border-radius:7px;display:flex;align-items:center;gap:8px}
+.gantt-label{padding:7px 10px 7px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);border-top:1px solid #f1f3f8;display:flex;align-items:center;gap:6px;min-width:0}
+.gantt-label span.n{overflow:hidden;text-overflow:ellipsis}
+.gantt-track{grid-column:2/-1;display:grid;border-top:1px solid #f1f3f8;position:relative;align-items:center;cursor:pointer}
+.gantt-track:hover{background:#fafbff}
+.gantt-cell{border-left:1px solid var(--border);height:100%;min-height:30px}
+.gantt-cell.now{background:rgba(79,70,229,.06)}
+.gantt-bar{grid-row:1;height:18px;border-radius:6px;margin:0 3px;display:flex;align-items:center;padding:0 7px;font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;z-index:1}
+.gantt-bar.s-not_started{background:#cbd5e1 !important;color:#475569 !important}
+.gantt-bar.s-in_progress{background:#3b82f6 !important;color:#fff !important}
+.gantt-bar.s-completed{background:#10b981 !important;color:#fff !important}
+.gantt-bar.s-delayed{background:#ef4444 !important;color:#fff !important}
+.gantt-nodate{grid-row:1;grid-column:1/-1;font-size:11px;color:var(--text3);font-style:italic;padding-left:10px}
+.gantt-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:11.5px;color:var(--text2);align-items:center}
+.gantt-legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+
+.gantt-hint{font-size:13px;color:var(--text2);background:var(--bg);border:1px dashed var(--border);border-radius:9px;padding:14px 16px;line-height:1.6}
+.gantt-note{font-size:11.5px;color:var(--text3);margin-top:8px}
+
 .proj-header-card{background:var(--surface);border-radius:var(--radius);padding:24px 28px;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:24px}
 .proj-header-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
 .proj-title-row{display:flex;align-items:center;gap:12px;justify-content:space-between}
@@ -1645,6 +1676,55 @@ function setDashboardView(v){
   renderDashboard();
 }
 
+
+// ── GANTT (χρονοδιάγραμμα ανά project, μόνο ανάγνωση) ──
+// Διαβάζει τα υπάρχοντα πεδία: task.weekStart/weekEnd και project.startDate/totalWeeks.
+// Η επιλογή εμφάνισης/απόκρυψης είναι ανά χρήστη (localStorage 'pf-gantt-open').
+const GANTT_MAX_WEEKS=104;
+function ganttOpen(){try{return localStorage.getItem('pf-gantt-open')!=='0';}catch(e){return true;}}
+function toggleGantt(){try{localStorage.setItem('pf-gantt-open',ganttOpen()?'0':'1');}catch(e){}if(currentProjectId)renderProject(currentProjectId);}
+function ganttRange(t){
+  let a=parseInt(t.weekStart)||0,b=parseInt(t.weekEnd)||0;
+  if(a<1&&b<1)return null;
+  if(a<1)a=b;if(b<1)b=a;
+  if(b<a){const x=a;a=b;b=x;} // λήξη πριν την έναρξη: τα αντιστρέφουμε για την εμφάνιση
+  return{a:Math.min(a,GANTT_MAX_WEEKS),b:Math.min(b,GANTT_MAX_WEEKS)};
+}
+function renderGanttSection(p){
+  const phases=p.phases||[];
+  const tasks=phases.flatMap(ph=>ph.tasks||[]);
+  const ranges=tasks.map(ganttRange);
+  const dated=ranges.filter(Boolean).length;
+  const weeks=Math.min(GANTT_MAX_WEEKS,Math.max(parseInt(p.totalWeeks)||0,...ranges.map(r=>r?r.b:0),1));
+  const open=ganttOpen();
+  const start=p.startDate?new Date(p.startDate):null;
+  const validStart=start&&!isNaN(start.getTime());
+  const nowWk=validStart?Math.floor((Date.now()-start.getTime())/(7*86400000))+1:0;
+  const head=`<div class="gantt-head" onclick="toggleGantt()" title="${open?'Απόκρυψη':'Εμφάνιση'} χρονοδιαγράμματος"><div class="gantt-title">📊 Χρονοδιάγραμμα (Gantt) <small>${dated?weeks+' εβδομάδες · ':''}${dated} από ${tasks.length} εργασίες με εβδομάδες</small></div><span class="gantt-toggle">${open?'▲ Απόκρυψη':'▼ Εμφάνιση'}</span></div>`;
+  if(!open)return `<div class="gantt-card">${head}</div>`;
+  if(!tasks.length)return `<div class="gantt-card">${head}<div class="gantt-body"><div class="gantt-hint">Το project δεν έχει εργασίες ακόμα.</div></div></div>`;
+  if(!dated)return `<div class="gantt-card">${head}<div class="gantt-body"><div class="gantt-hint">Καμία εργασία δεν έχει εβδομάδες, οπότε δεν υπάρχει κάτι να σχεδιαστεί.<br>Άνοιξε μια εργασία (✎) και συμπλήρωσε <b>Εβδομάδα έναρξης</b> και <b>Εβδομάδα λήξης</b> για να εμφανιστεί εδώ.</div></div></div>`;
+  const cols=`230px repeat(${weeks},minmax(52px,1fr))`;
+  const wkDate=i=>{if(!validStart)return'';const d=new Date(start.getTime()+(i-1)*7*86400000);return d.toLocaleDateString('el-GR',{day:'numeric',month:'short'});};
+  let g=`<div class="gantt-grid" style="grid-template-columns:${cols};min-width:${230+weeks*52}px"><div class="gantt-corner">Εργασία</div>`;
+  for(let i=1;i<=weeks;i++)g+=`<div class="gantt-wk${i===nowWk?' now':''}">Εβδ. ${i}<small>${wkDate(i)}${i===nowWk?' · τώρα':''}</small></div>`;
+  phases.forEach(ph=>{
+    if(!(ph.tasks||[]).length)return;
+    const col=ph.color||'#6366f1';
+    g+=`<div class="gantt-phase" style="background:${col}14;color:${col}"><span style="width:4px;height:14px;border-radius:2px;background:${col}"></span>${escapeHtml(ph.name||'')}</div>`;
+    (ph.tasks||[]).forEach(t=>{
+      const r=ganttRange(t);
+      let cells='';for(let i=1;i<=weeks;i++)cells+=`<div class="gantt-cell${i===nowWk?' now':''}" style="grid-row:1;grid-column:${i}"></div>`;
+      const bar=r?`<div class="gantt-bar s-${t.status||'not_started'}" style="grid-column:${r.a}/${r.b+1}" title="${escapeHtmlAttr((t.name||'')+' · Εβδ. '+r.a+(r.b>r.a?'–'+r.b:'')+' · '+(STATUS_LABEL[t.status]||STATUS_LABEL.not_started)+(t.assignee?' · '+t.assignee:''))}">${escapeHtml(t.assignee||'')}</div>`:`<div class="gantt-nodate">χωρίς εβδομάδες</div>`;
+      g+=`<div class="gantt-label" title="${escapeHtmlAttr(t.name||'')}"><span class="n">${escapeHtml(t.name||'')}</span></div><div class="gantt-track" style="grid-template-columns:repeat(${weeks},minmax(52px,1fr))" onclick="goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">${cells}${bar}</div>`;
+    });
+  });
+  g+='</div>';
+  const legend=`<div class="gantt-legend"><span><i style="background:#cbd5e1"></i>Δεν έχει ξεκινήσει</span><span><i style="background:#3b82f6"></i>Σε εξέλιξη</span><span><i style="background:#10b981"></i>Ολοκληρώθηκε</span><span><i style="background:#ef4444"></i>Καθυστέρηση</span><span style="margin-left:auto;color:var(--text3)">Κλικ σε γραμμή → μετάβαση στην εργασία</span></div>`;
+  const note=validStart?'':'<div class="gantt-note">Το project δεν έχει ημερομηνία έναρξης, οπότε δεν εμφανίζονται ημερομηνίες ούτε η τρέχουσα εβδομάδα. Συμπληρώνεται από το «✎ Επεξεργασία».</div>';
+  return `<div class="gantt-card">${head}<div class="gantt-body">${g}${legend}${note}</div></div>`;
+}
+
 // ── PROJECT VIEW ──
 function renderProject(projId){
   if(!appData)return;
@@ -1658,6 +1738,7 @@ function renderProject(projId){
   const tasks=getAllTasks(p);const s=getStats(tasks);const pct=calcProgress(tasks);const col=progressColor(pct);
   const startFmt=p.startDate?new Date(p.startDate).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric'}):'—';
   let html=`<div class="proj-header-card"><div class="proj-header-top"><div><div class="proj-title-row"><div style="display:flex;align-items:center;gap:12px"><span class="proj-color-dot" style="background:${p.color}"></span><span class="proj-title">${p.name}</span>${newBadgeHtml(p)}</div><button class="proj-priority-badge ${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).cls}" onclick="toggleProjectPriority('${p.id}',event)" title="Κλικ → P1/P2/P3">${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).label}</button></div>${p.description?`<div style="color:var(--text2);font-size:13.5px;margin-top:6px;margin-left:26px">${p.description}</div>`:''}${p.driveFolderPath?`<div class="proj-drivepath" onclick="copyDrivePath('${p.id}')" title="Κλικ για αντιγραφή"><span>📂</span><span class="proj-drivepath-text">${escapeHtmlAttr(p.driveFolderPath)}</span><span class="proj-drivepath-copy">⧉ Αντιγραφή</span></div>`:''}<div class="proj-meta-row" style="margin-left:26px">${p.startDate?`<div class="proj-meta-item">📅 Έναρξη: <span>${startFmt}</span></div>`:''} ${p.totalWeeks?`<div class="proj-meta-item">⏱ Εβδομάδες: <span>${p.totalWeeks}</span></div>`:''}<div class="proj-meta-item">📁 Φάσεις: <span>${(p.phases||[]).length}</span></div><div class="proj-meta-item">📋 Εργασίες: <span>${tasks.length}</span></div></div></div><div style="display:flex;align-items:center;gap:10px"><select class="proj-status-select ${PROJ_STATUS_CLASS[p.projectStatus||'active']||'pss-active'}" onchange="changeProjectStatus('${p.id}',this.value);this.className='proj-status-select '+(PROJ_STATUS_CLASS[this.value]||'pss-active')"><option value="active" ${(p.projectStatus||'active')==='active'?'selected':''}>✅ Ενεργό</option><option value="review" ${(p.projectStatus||'active')==='review'?'selected':''}>🔍 Προς Αξιολόγηση</option><option value="frozen" ${(p.projectStatus||'active')==='frozen'?'selected':''}>❄️ Παγωμένο</option><option value="completed" ${(p.projectStatus||'active')==='completed'?'selected':''}>🏁 Ολοκληρώθηκε</option></select><button class="btn btn-danger" onclick="confirmDeleteProject('${p.id}')">🗑 Διαγραφή</button></div></div><div class="proj-overall-progress"><div class="prog-label-row"><span>Συνολική Πρόοδος</span><strong style="color:${col}">${pct}%</strong></div><div class="progress-bar-lg"><div class="progress-fill" style="width:${pct}%;background:${col}"></div></div><div class="proj-status-summary"><span class="pss-item"><span style="color:#10b981;font-size:16px">●</span> Ολοκληρωμένα: <strong>${s.done}</strong></span><span class="pss-item"><span style="color:#3b82f6;font-size:16px">●</span> Σε εξέλιξη: <strong>${s.prog}</strong></span><span class="pss-item"><span style="color:#ef4444;font-size:16px">●</span> Καθυστέρηση: <strong>${s.late}</strong></span><span class="pss-item"><span style="color:#9ca3af;font-size:16px">●</span> Εκκρεμείς: <strong>${s.none}</strong></span></div></div></div>`;
+  html+=renderGanttSection(p);
   (p.phases||[]).forEach((ph,pi)=>{
     const ppct=calcProgress(ph.tasks||[]);const pcol=progressColor(ppct);const isOpen=ph._open!==false;
     html+=`<div class="phase-block" id="ph-block-${ph.id}" style="animation-delay:${pi*.06}s"><div class="phase-header" onclick="togglePhase('${p.id}','${ph.id}')"><div class="phase-header-left"><div class="phase-color-bar" style="background:${ph.color}"></div><span class="phase-name">${ph.name}</span><span class="phase-task-count">${(ph.tasks||[]).length} tasks</span></div><div class="phase-header-right"><div style="display:flex;gap:6px;align-items:center"><div style="width:80px;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="width:${ppct}%;height:100%;background:${pcol};border-radius:99px"></div></div><span class="phase-prog-mini" style="color:${pcol}">${ppct}%</span></div><button class="task-action-btn" onclick="event.stopPropagation();editPhase('${p.id}','${ph.id}')">✎</button><button class="task-action-btn del" onclick="event.stopPropagation();confirmDeletePhase('${p.id}','${ph.id}')">🗑</button><span class="phase-chevron ${isOpen?'open':''}">▾</span></div></div><div class="phase-body" id="ph-body-${ph.id}" style="${isOpen?'':'display:none'}"><table class="task-table"><thead><tr><th style="width:36%">Εργασία</th><th>Υπεύθυνος</th><th>Προτεραιότητα</th><th>Status</th><th>Εβδομάδες</th><th style="width:60px"></th></tr></thead><tbody>`;
