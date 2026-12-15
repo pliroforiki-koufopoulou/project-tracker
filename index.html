@@ -546,6 +546,24 @@ a.pf-src:hover{text-decoration:underline}
 .group-task-status.s-in_progress{background:var(--s-prog-bg);color:var(--s-prog)}
 .group-task-status.s-completed{background:var(--s-done-bg);color:var(--s-done)}
 .group-task-status.s-delayed{background:var(--s-late-bg);color:var(--s-late)}
+.appr-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;cursor:pointer;white-space:nowrap;border:1px solid transparent}
+.appr-badge.ap-pending,.appr-state.ap-pending{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.appr-badge.ap-approved,.appr-state.ap-approved{background:#dcfce7;color:#166534;border-color:#86efac}
+.appr-badge.ap-changes,.appr-state.ap-changes{background:#ffe4e6;color:#9f1239;border-color:#fda4af}
+.appr-badge:hover{filter:brightness(.96)}
+.appr-modal{background:var(--surface);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);padding:24px 26px}
+.appr-modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text)}
+.appr-modal-sub{font-size:12.5px;color:var(--text2);margin:4px 0 16px;overflow-wrap:anywhere}
+.appr-state{border:1px solid;border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.5;margin-bottom:12px}
+.appr-state small{opacity:.8}
+.appr-note{background:var(--bg);border-left:3px solid var(--border);border-radius:6px;padding:9px 12px;font-size:13px;color:var(--text);margin-bottom:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.appr-hint{font-size:12px;color:var(--text3);margin-bottom:4px}
+.appr-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.appr-btn-ok{background:#16a34a;color:#fff}.appr-btn-ok:hover{background:#15803d}
+.appr-btn-changes{background:#fff;color:#be123c;border:1px solid #fda4af}.appr-btn-changes:hover{background:#fff1f2}
+.appr-panel{grid-column:1/-1;background:var(--surface);border:1px solid #fcd34d;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.appr-panel-head{padding:12px 18px;background:#fffbeb;border-bottom:1px solid #fde68a;font-size:13px;font-weight:700;color:#92400e}
+.appr-panel-head2{background:var(--bg);color:var(--text2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
 .chat-thread{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
 .chat-empty{text-align:center;color:var(--text3);font-size:13px;padding:40px 20px;font-style:italic}
 .chat-msg{display:flex;flex-direction:column;max-width:88%}
@@ -696,6 +714,9 @@ a.pf-src:hover{text-decoration:underline}
     </button>
     <button class="sb-backup-btn" onclick="exportExcel()" title="Εξαγωγή σε Excel">
       <span class="sb-backup-icon">📊</span> Export Excel
+    </button>
+    <button class="sb-backup-btn" onclick="openSlackSettings()" title="Ειδοποιήσεις έγκρισης στο Slack">
+      <span class="sb-backup-icon">🔔</span> Ρυθμίσεις Slack
     </button>
     <div class="sb-section-divider" style="margin-top:10px"></div>
     <div id="sb-user-email" style="font-size:11px;color:rgba(255,255,255,.4);padding:8px 4px 4px;word-break:break-all"></div>
@@ -1248,6 +1269,7 @@ function navigate(view,projId){
     document.getElementById('view-dashboard').classList.add('active');
     document.getElementById('nav-dash').classList.add('active');
     renderDashboard();
+    consumeDeepLink();
   }else if(view==='group'){
     document.getElementById('view-dashboard').classList.add('active');
     renderDashboard();
@@ -1260,6 +1282,7 @@ function navigate(view,projId){
   renderSidebar();
 }
 function renderCurrentView(){
+  consumeDeepLink();
   if(currentView==='dashboard'||currentView==='group')renderDashboard();
   else if(currentView==='project'&&currentProjectId)renderProject(currentProjectId);
   renderSidebar();
@@ -1636,7 +1659,7 @@ function renderDashboard(){
     <button class="view-toggle-btn${dashView==='bygroup'?' active':''}" onclick="setDashboardView('bygroup')">🗂 Ανά ομάδα</button>`);
   const gridCls=dashView==='list'?'proj-list':dashView==='bygroup'?'proj-bygroup':'proj-grid';
   // Build HTML: stats overview + filter bar
-  let html=renderNewTasksPanel()+renderStatsOverview(allProjects);
+  let html=(scope?'':renderApprovalsPanel())+renderNewTasksPanel()+renderStatsOverview(allProjects);
   if(!projects.length){
     html+=`<div style="text-align:center;padding:40px 20px;color:var(--text2)"><div style="font-size:36px;margin-bottom:12px">🔍</div><div style="font-size:15px;font-weight:600;margin-bottom:6px">${anyDashFilter?(filterNewDays&&!filterPriority&&!filterStatus?'Κανένα νέο project τις '+newDaysLabel(filterNewDays):'Δεν βρέθηκαν projects με αυτά τα φίλτρα'):'Δεν υπάρχουν projects'}</div>${anyDashFilter?'<button class="btn btn-ghost" style="margin-top:12px" onclick="clearFilters()">Καθαρισμός φίλτρων</button>':''}</div>`;
     grid.innerHTML=html;
@@ -1741,10 +1764,10 @@ function renderProject(projId){
   html+=renderGanttSection(p);
   (p.phases||[]).forEach((ph,pi)=>{
     const ppct=calcProgress(ph.tasks||[]);const pcol=progressColor(ppct);const isOpen=ph._open!==false;
-    html+=`<div class="phase-block" id="ph-block-${ph.id}" style="animation-delay:${pi*.06}s"><div class="phase-header" onclick="togglePhase('${p.id}','${ph.id}')"><div class="phase-header-left"><div class="phase-color-bar" style="background:${ph.color}"></div><span class="phase-name">${ph.name}</span><span class="phase-task-count">${(ph.tasks||[]).length} tasks</span></div><div class="phase-header-right"><div style="display:flex;gap:6px;align-items:center"><div style="width:80px;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="width:${ppct}%;height:100%;background:${pcol};border-radius:99px"></div></div><span class="phase-prog-mini" style="color:${pcol}">${ppct}%</span></div><button class="task-action-btn" onclick="event.stopPropagation();editPhase('${p.id}','${ph.id}')">✎</button><button class="task-action-btn del" onclick="event.stopPropagation();confirmDeletePhase('${p.id}','${ph.id}')">🗑</button><span class="phase-chevron ${isOpen?'open':''}">▾</span></div></div><div class="phase-body" id="ph-body-${ph.id}" style="${isOpen?'':'display:none'}"><table class="task-table"><thead><tr><th style="width:36%">Εργασία</th><th>Υπεύθυνος</th><th>Προτεραιότητα</th><th>Status</th><th>Εβδομάδες</th><th style="width:60px"></th></tr></thead><tbody>`;
+    html+=`<div class="phase-block" id="ph-block-${ph.id}" style="animation-delay:${pi*.06}s"><div class="phase-header" onclick="togglePhase('${p.id}','${ph.id}')"><div class="phase-header-left"><div class="phase-color-bar" style="background:${ph.color}"></div><span class="phase-name">${ph.name}</span><span class="phase-task-count">${(ph.tasks||[]).length} tasks</span>${approvalBadgeHtml(ph,`openApproval('phase','${p.id}','${ph.id}')`)}</div><div class="phase-header-right"><div style="display:flex;gap:6px;align-items:center"><div style="width:80px;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="width:${ppct}%;height:100%;background:${pcol};border-radius:99px"></div></div><span class="phase-prog-mini" style="color:${pcol}">${ppct}%</span></div><button class="task-action-btn" title="Έγκριση φάσης" onclick="event.stopPropagation();openApproval('phase','${p.id}','${ph.id}')">✋</button><button class="task-action-btn" onclick="event.stopPropagation();editPhase('${p.id}','${ph.id}')">✎</button><button class="task-action-btn del" onclick="event.stopPropagation();confirmDeletePhase('${p.id}','${ph.id}')">🗑</button><span class="phase-chevron ${isOpen?'open':''}">▾</span></div></div><div class="phase-body" id="ph-body-${ph.id}" style="${isOpen?'':'display:none'}"><table class="task-table"><thead><tr><th style="width:36%">Εργασία</th><th>Υπεύθυνος</th><th>Προτεραιότητα</th><th>Status</th><th>Εβδομάδες</th><th style="width:60px"></th></tr></thead><tbody>`;
     if(!(ph.tasks||[]).length){html+=`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px;font-style:italic">Καμία εργασία ακόμα</td></tr>`;}
     else{(ph.tasks||[]).forEach((t,ti)=>{const tlen=(ph.tasks||[]).length;const tsTask=t.createdAt?'<div class="ts-label">🕐 '+new Date(t.createdAt).toLocaleDateString('el-GR',{day:'numeric',month:'short'})+'</div>':'';
-    html+=`<tr data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span></div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td><span class="assignee-tag ${assigneeClass(t.assignee)}">${t.assignee||'—'}</span></td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
+    html+=`<tr data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span>${approvalBadgeHtml(t,`openApproval('task','${p.id}','${ph.id}','${t.id}')`)}</div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td><span class="assignee-tag ${assigneeClass(t.assignee)}">${t.assignee||'—'}</span></td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" title="Έγκριση εργασίας" onclick="openApproval('task','${p.id}','${ph.id}','${t.id}')">✋</button><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
     html+=`</tbody></table><button class="phase-add-task" onclick="openTaskModal('${p.id}','${ph.id}')">＋ Προσθήκη Εργασίας</button></div></div>`;
   });
   html+=`<button class="add-phase-btn" onclick="openPhaseModal('${p.id}')">＋ Νέα Φάση</button>`;
@@ -2062,7 +2085,7 @@ function closeAllModals(){
   const gdo=document.getElementById('modal-gdrive-overlay');
   if(gdo)gdo.style.display='none';
   closeProjectFilesModal();
-  closeHistory();
+  closeHistory();closeApproval();closeSlackSettings();
   ['modal-project','modal-phase','modal-task','modal-confirm','modal-group'].forEach(mid=>{
     const el=document.getElementById(mid);
     if(el)el.style.display='none';
@@ -2949,10 +2972,14 @@ function histSentence(e,inTask){
     case 'file_remove':return 'αφαίρεσε το αρχείο '+histQ(e.detail)+taskRef;
     case 'comment':return 'έγραψε σχόλιο'+taskRef+(e.detail?': <span class="hist-quote">'+escapeHtml(e.detail)+'</span>':'');
     case 'comment_delete':return 'διέγραψε σχόλιο'+taskRef+(e.detail?': <span class="hist-quote">'+escapeHtml(e.detail)+'</span>':'');
+    case 'approval_request':return 'ζήτησε έγκριση'+(e.target==='task'?taskRef:' για τη φάση '+histQ(e.phName))+(e.detail?' από <b>'+escapeHtml(e.detail)+'</b>':'');
+    case 'approval_approved':return 'ενέκρινε'+(e.target==='task'?(inTask?' την εργασία':taskRef.replace(' στην εργασία',' την εργασία')):' τη φάση '+histQ(e.phName))+(e.detail?': <span class="hist-quote">'+escapeHtml(e.detail)+'</span>':'');
+    case 'approval_changes':return 'ζήτησε αλλαγές'+(e.target==='task'?taskRef:' στη φάση '+histQ(e.phName))+(e.detail?': <span class="hist-quote">'+escapeHtml(e.detail)+'</span>':'');
+    case 'approval_cancel':return 'αφαίρεσε την έγκριση'+(e.target==='task'?taskRef.replace(' στην εργασία',' από την εργασία'):' από τη φάση '+histQ(e.phName));
     default:return escapeHtml(e.action||'');
   }
 }
-const HIST_ICON={create:'🆕',delete:'🗑️',rename:'✏️',change:'🔄',file_add:'📎',file_remove:'📎',comment:'💬',comment_delete:'💬'};
+const HIST_ICON={create:'🆕',delete:'🗑️',rename:'✏️',change:'🔄',file_add:'📎',file_remove:'📎',comment:'💬',comment_delete:'💬',approval_request:'✋',approval_approved:'✅',approval_changes:'🔁',approval_cancel:'✋'};
 function renderHistoryList(list,inTask){
   const body=document.getElementById('hist-body');
   if(!list.length){
@@ -3031,6 +3058,237 @@ function renderGroupTasks(){
       <div class="group-tasks-filters"><select class="group-tasks-select" onchange="setGroupTaskFilter('status',this.value)">${stOpts}</select><select class="group-tasks-select" onchange="setGroupTaskFilter('assignee',this.value)">${asOpts}</select></div>
     </div>
     <div class="group-tasks-list">${list}</div></div>`;
+}
+
+// ── ΕΓΚΡΙΣΕΙΣ (ανά εργασία ή φάση, προαιρετικές) + ΕΙΔΟΠΟΙΗΣΗ SLACK ──
+// Δεδομένα: entity.approval={status:'pending'|'approved'|'changes',approver,requestedBy,requestedAt,note,decidedBy,decidedAt,decisionNote}
+// Ρυθμίσεις: tracker-settings/slackWebhooks/<email με , αντί για .> = Incoming Webhook URL του παραλήπτη.
+// Το webhook ΔΕΝ μπαίνει στον κώδικα (δημόσιο αποθετήριο) — διαβάζεται από το Firebase, μόνο από συνδεδεμένους χρήστες.
+const SETTINGS_PATH='tracker-settings';
+let settingsRef=null,settingsData={};
+const APPROVAL_INFO={pending:{label:'Προς έγκριση',icon:'✋',cls:'ap-pending'},approved:{label:'Εγκρίθηκε',icon:'✅',cls:'ap-approved'},changes:{label:'Θέλει αλλαγές',icon:'🔁',cls:'ap-changes'}};
+let apprCtx=null; // {kind:'task'|'phase',projId,phId,taskId}
+function emailKey(email){return String(email||'').toLowerCase().replace(/\./g,',');}
+function myEmail(){return(currentUser&&currentUser.email)||'';}
+function slackWebhookFor(email){
+  const u=((settingsData&&settingsData.slackWebhooks)||{})[emailKey(email)];
+  return(typeof u==='string'&&/^https:\/\/hooks\.slack\.com\//.test(u))?u:'';
+}
+function slackEsc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+// Αποστολή σε Slack. Με no-cors ο browser δεν μας επιστρέφει απάντηση, άρα ξέρουμε μόνο ότι το αίτημα έφυγε.
+function sendSlack(toEmail,text){
+  const url=slackWebhookFor(toEmail);
+  if(!url)return Promise.resolve(false);
+  return fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'payload='+encodeURIComponent(JSON.stringify({text}))})
+    .then(()=>true).catch(e=>{console.warn('Slack:',e);return false;});
+}
+function deepLinkFor(ctx){
+  let h='#p='+encodeURIComponent(ctx.projId);
+  if(ctx.phId)h+='&ph='+encodeURIComponent(ctx.phId);
+  if(ctx.taskId)h+='&t='+encodeURIComponent(ctx.taskId);
+  return location.origin+location.pathname+h;
+}
+// Σύνδεσμοι τύπου …/project-tracker/#p=<project>&ph=<φάση>&t=<εργασία> ανοίγουν απευθείας το σημείο
+function parseDeepLink(){
+  const m=/^#p=/.test(location.hash)?new URLSearchParams(location.hash.slice(1)):null;
+  if(!m||!m.get('p'))return null;
+  return{projId:m.get('p'),phId:m.get('ph')||null,taskId:m.get('t')||null};
+}
+let pendingDeepLink=parseDeepLink();
+function consumeDeepLink(){
+  if(!pendingDeepLink||!appData)return;
+  const ctx=pendingDeepLink;
+  if(!(appData.projects||[]).find(p=>p.id===ctx.projId))return; // τα δεδομένα μπορεί να μην έχουν φορτώσει ακόμα
+  pendingDeepLink=null;
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  setTimeout(()=>navigateToNotifCtx(ctx),60);
+}
+window.addEventListener('hashchange',()=>{const c=parseDeepLink();if(c){pendingDeepLink=c;consumeDeepLink();}});
+
+function apprEntity(ctx){
+  const p=(appData.projects||[]).find(x=>x.id===ctx.projId);
+  const ph=p?(p.phases||[]).find(x=>x.id===ctx.phId):null;
+  const t=(ph&&ctx.kind==='task')?(ph.tasks||[]).find(x=>x.id===ctx.taskId):null;
+  const e=ctx.kind==='task'?t:ph;
+  return e?{p,ph,t,e}:null;
+}
+function approvalBadgeHtml(entity,onclick){
+  const a=entity&&entity.approval;
+  if(!a||!APPROVAL_INFO[a.status])return'';
+  const i=APPROVAL_INFO[a.status];
+  const who=a.status==='pending'?' · '+getDisplayName(a.approver).split(' ')[0]:'';
+  return `<span class="appr-badge ${i.cls}" onclick="event.stopPropagation();${onclick}" title="Έγκριση: ${i.label}">${i.icon} ${i.label}${escapeHtml(who)}</span>`;
+}
+function openApproval(kind,projId,phId,taskId){
+  apprCtx={kind,projId,phId,taskId:taskId||null};
+  renderApprovalModal();
+  document.getElementById('modal-approval-overlay').style.display='flex';
+}
+function closeApproval(){
+  const o=document.getElementById('modal-approval-overlay');
+  if(o)o.style.display='none';
+  apprCtx=null;
+}
+function renderApprovalModal(){
+  const x=apprCtx?apprEntity(apprCtx):null;
+  const body=document.getElementById('appr-body');
+  if(!x){closeApproval();return;}
+  const isTask=apprCtx.kind==='task';
+  document.getElementById('appr-title').textContent='✋ Έγκριση '+(isTask?'εργασίας':'φάσης');
+  document.getElementById('appr-sub').textContent=x.e.name+' — '+x.p.name+(isTask?' · '+x.ph.name:'');
+  const a=x.e.approval;
+  const fmt=ts=>ts?new Date(ts).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+  let html='';
+  if(a&&a.status==='pending'){
+    const iAmApprover=a.approver===myEmail();
+    html+=`<div class="appr-state ap-pending">✋ <b>Προς έγκριση</b> από ${escapeHtml(getDisplayName(a.approver))}<br><small>Ζητήθηκε από ${escapeHtml(getDisplayName(a.requestedBy))} · ${fmt(a.requestedAt)}</small></div>`;
+    if(a.note)html+=`<div class="appr-note">${escapeHtml(a.note)}</div>`;
+    if(iAmApprover){
+      html+=`<div class="form-group"><label class="form-label">Σχόλιο απόφασης (προαιρετικό)</label><textarea class="form-input" id="appr-decision-note" rows="3" placeholder="π.χ. τι χρειάζεται αλλαγή..."></textarea></div>
+      <div class="appr-actions"><button class="btn btn-ghost" onclick="closeApproval()">Κλείσιμο</button><button class="btn appr-btn-changes" onclick="decideApproval('changes')">🔁 Θέλει αλλαγές</button><button class="btn appr-btn-ok" onclick="decideApproval('approved')">✅ Έγκριση</button></div>`;
+    }else{
+      html+=`<div class="appr-hint">Την απόφαση την παίρνει ${escapeHtml(getDisplayName(a.approver))}.</div>
+      <div class="appr-actions"><button class="btn btn-ghost" onclick="closeApproval()">Κλείσιμο</button><button class="btn btn-ghost" onclick="cancelApproval()">Ακύρωση αιτήματος</button><button class="btn btn-primary" onclick="remindApproval()">🔔 Υπενθύμιση στο Slack</button></div>`;
+    }
+  }else{
+    if(a&&APPROVAL_INFO[a.status]){
+      const i=APPROVAL_INFO[a.status];
+      html+=`<div class="appr-state ${i.cls}">${i.icon} <b>${i.label}</b> από ${escapeHtml(getDisplayName(a.decidedBy))}<br><small>${fmt(a.decidedAt)}</small></div>`;
+      if(a.decisionNote)html+=`<div class="appr-note">${escapeHtml(a.decisionNote)}</div>`;
+    }
+    const others=Object.keys(USER_DISPLAY_NAMES).filter(e=>e!==myEmail());
+    const users=(others.length?others:Object.keys(USER_DISPLAY_NAMES));
+    const def=(a&&a.approver&&users.includes(a.approver))?a.approver:users[0];
+    const opts=users.map(e=>`<option value="${escapeHtmlAttr(e)}"${e===def?' selected':''}>${escapeHtml(getDisplayName(e))}${slackWebhookFor(e)?'':' (χωρίς Slack)'}</option>`).join('');
+    html+=`<div class="form-group"><label class="form-label">${a?'Νέο αίτημα — ποιος εγκρίνει':'Ποιος εγκρίνει'}</label><select class="form-select" id="appr-approver">${opts}</select></div>
+    <div class="form-group"><label class="form-label">Μήνυμα (προαιρετικό)</label><textarea class="form-input" id="appr-note" rows="3" placeholder="Τι θέλεις να δει / να εγκρίνει..."></textarea></div>
+    <div class="appr-hint">Ο εγκρίνων ειδοποιείται με προσωπικό μήνυμα στο Slack και βλέπει το αίτημα στο dashboard.</div>
+    <div class="appr-actions"><button class="btn btn-ghost" onclick="closeApproval()">Άκυρο</button>${a?'<button class="btn btn-ghost" onclick="cancelApproval()">Αφαίρεση έγκρισης</button>':''}<button class="btn btn-primary" onclick="requestApproval()">✋ Αποστολή για έγκριση</button></div>`;
+  }
+  body.innerHTML=html;
+}
+function apprLabels(x){
+  const isTask=apprCtx.kind==='task';
+  return{what:isTask?'Εργασία':'Φάση',where:x.p.name+(isTask?' › '+x.ph.name:''),ctx:{projId:x.p.id,phId:x.ph.id,taskId:isTask?x.t.id:null}};
+}
+function apprSlackText(head,x,note){
+  const L=apprLabels(x);
+  return head+'\n*'+L.what+':* '+slackEsc(x.e.name)+'\n*Project:* '+slackEsc(L.where)+(note?'\n> '+slackEsc(note).replace(/\n/g,'\n> '):'')+'\n<'+deepLinkFor(L.ctx)+'|Άνοιγμα στο ProjectFlow>';
+}
+function apprHist(x,action,detail){
+  logHistory(Object.assign({target:apprCtx.kind,action,detail:detail||''},histCtx(x.p,x.ph,x.t||null)));
+}
+function apprAfterChange(){
+  saveData();
+  closeApproval();
+  renderCurrentView();
+}
+function requestApproval(){
+  const x=apprCtx?apprEntity(apprCtx):null;if(!x)return;
+  const approver=document.getElementById('appr-approver').value;
+  const note=document.getElementById('appr-note').value.trim();
+  if(!approver)return;
+  x.e.approval={status:'pending',approver,requestedBy:myEmail(),requestedAt:Date.now(),note};
+  const L=apprLabels(x),me=getDisplayName(myEmail());
+  apprHist(x,'approval_request',getDisplayName(approver)+(note?' — '+note:''));
+  logNotif('status','✋','Αίτημα έγκρισης: '+x.e.name,me+' ζητά έγκριση από '+getDisplayName(approver),L.ctx);
+  const text=apprSlackText('✋ *Αίτημα έγκρισης* από '+slackEsc(me),x,note);
+  const hasHook=!!slackWebhookFor(approver);
+  sendSlack(approver,text).then(ok=>{
+    showToast(!hasHook?'✋ Το αίτημα καταχωρήθηκε — δεν έχει οριστεί Slack για τον εγκρίνοντα':ok?'✋ Στάλθηκε για έγκριση + μήνυμα στο Slack':'⚠️ Το αίτημα καταχωρήθηκε, αλλά το μήνυμα Slack δεν έφυγε');
+  });
+  apprAfterChange();
+}
+function decideApproval(status){
+  const x=apprCtx?apprEntity(apprCtx):null;if(!x||!x.e.approval)return;
+  const a=x.e.approval;
+  if(a.status!=='pending'||a.approver!==myEmail())return;
+  const dn=(document.getElementById('appr-decision-note')||{}).value||'';
+  a.status=status;a.decidedBy=myEmail();a.decidedAt=Date.now();a.decisionNote=dn.trim();
+  const i=APPROVAL_INFO[status],L=apprLabels(x),me=getDisplayName(myEmail());
+  apprHist(x,status==='approved'?'approval_approved':'approval_changes',a.decisionNote);
+  logNotif('status',i.icon,i.label+': '+x.e.name,me+(status==='approved'?' ενέκρινε':' ζήτησε αλλαγές'),L.ctx);
+  if(a.requestedBy&&a.requestedBy!==myEmail())sendSlack(a.requestedBy,apprSlackText(i.icon+' *'+i.label+'* από '+slackEsc(me),x,a.decisionNote));
+  showToast(i.icon+' '+i.label);
+  apprAfterChange();
+}
+function cancelApproval(){
+  const x=apprCtx?apprEntity(apprCtx):null;if(!x||!x.e.approval)return;
+  const was=x.e.approval.status;
+  delete x.e.approval;
+  apprHist(x,'approval_cancel',was==='pending'?'ακυρώθηκε το αίτημα':'αφαιρέθηκε η έγκριση');
+  showToast('Η έγκριση αφαιρέθηκε');
+  apprAfterChange();
+}
+function remindApproval(){
+  const x=apprCtx?apprEntity(apprCtx):null;if(!x||!x.e.approval||x.e.approval.status!=='pending')return;
+  const a=x.e.approval;
+  if(!slackWebhookFor(a.approver)){showToast('⚠️ Δεν έχει οριστεί Slack για τον εγκρίνοντα');return;}
+  sendSlack(a.approver,apprSlackText('🔔 *Υπενθύμιση έγκρισης* από '+slackEsc(getDisplayName(myEmail())),x,a.note)).then(ok=>showToast(ok?'🔔 Στάλθηκε υπενθύμιση στο Slack':'⚠️ Η υπενθύμιση δεν έφυγε'));
+}
+function collectPendingApprovals(){
+  const out=[];
+  (appData.projects||[]).forEach(p=>(p.phases||[]).forEach(ph=>{
+    if(ph.approval&&ph.approval.status==='pending')out.push({kind:'phase',p,ph,e:ph});
+    (ph.tasks||[]).forEach(t=>{if(t.approval&&t.approval.status==='pending')out.push({kind:'task',p,ph,t,e:t});});
+  }));
+  out.sort((a,b)=>(b.e.approval.requestedAt||0)-(a.e.approval.requestedAt||0));
+  return out;
+}
+function renderApprovalsPanel(){
+  if(!appData)return'';
+  const me=myEmail();
+  const all=collectPendingApprovals();
+  const mine=all.filter(x=>x.e.approval.approver===me);
+  const asked=all.filter(x=>x.e.approval.requestedBy===me&&x.e.approval.approver!==me);
+  if(!mine.length&&!asked.length)return'';
+  const row=(x,forMe)=>{
+    const a=x.e.approval;
+    const d=new Date(a.requestedAt||0).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
+    return `<a class="new-task-row" href="#" onclick="event.preventDefault();openApproval('${x.kind}','${x.p.id}','${x.ph.id}','${x.t?x.t.id:''}')">
+      <span style="width:9px;height:9px;border-radius:50%;background:${x.p.color};flex-shrink:0"></span>
+      <div class="new-task-main"><div class="new-task-name">${x.kind==='phase'?'📁 Φάση: ':''}${escapeHtml(x.e.name||'')}</div><div class="new-task-where">📁 ${escapeHtml(x.p.name||'')}${x.kind==='task'?' · '+escapeHtml(x.ph.name||''):''} · ${forMe?'από '+escapeHtml(getDisplayName(a.requestedBy)):'περιμένει '+escapeHtml(getDisplayName(a.approver))}${a.note?' · «'+escapeHtml(a.note.slice(0,80))+(a.note.length>80?'…':'')+'»':''}</div></div>
+      <span class="new-task-date">${d}</span>
+    </a>`;};
+  let html='<div class="appr-panel">';
+  if(mine.length)html+=`<div class="appr-panel-head">✋ Περιμένουν την έγκρισή σου (${mine.length})</div><div class="new-tasks-list">${mine.map(x=>row(x,true)).join('')}</div>`;
+  if(asked.length)html+=`<div class="appr-panel-head appr-panel-head2">⏳ Αιτήματά σου σε αναμονή (${asked.length})</div><div class="new-tasks-list">${asked.map(x=>row(x,false)).join('')}</div>`;
+  return html+'</div>';
+}
+
+// Ρυθμίσεις Slack
+function openSlackSettings(){
+  const users=Object.keys(USER_DISPLAY_NAMES);
+  document.getElementById('slack-body').innerHTML=users.map((e,i)=>`<div class="form-group"><label class="form-label">${escapeHtml(getDisplayName(e))} — Webhook URL</label>
+    <div style="display:flex;gap:8px"><input class="form-input" id="slack-url-${i}" data-email="${escapeHtmlAttr(e)}" placeholder="https://hooks.slack.com/services/..." value="${escapeHtmlAttr(((settingsData.slackWebhooks||{})[emailKey(e)])||'')}"><button class="btn btn-ghost" style="white-space:nowrap" onclick="testSlack(${i})">Δοκιμή</button></div></div>`).join('');
+  document.getElementById('modal-slack-overlay').style.display='flex';
+}
+function closeSlackSettings(){const o=document.getElementById('modal-slack-overlay');if(o)o.style.display='none';}
+function readSlackInputs(){
+  const out={};let bad='';
+  document.querySelectorAll('#slack-body input[data-email]').forEach(inp=>{
+    const v=inp.value.trim();
+    if(!v)return;
+    if(!/^https:\/\/hooks\.slack\.com\/\S+$/.test(v)){bad=getDisplayName(inp.dataset.email);return;}
+    out[emailKey(inp.dataset.email)]=v;
+  });
+  return{out,bad};
+}
+function saveSlackSettings(){
+  if(!settingsRef){showToast('⚠️ Δεν υπάρχει σύνδεση με τη βάση');return;}
+  const{out,bad}=readSlackInputs();
+  if(bad){alert('Το URL για «'+bad+'» δεν είναι έγκυρο. Πρέπει να ξεκινά με https://hooks.slack.com/');return;}
+  settingsRef.child('slackWebhooks').set(out).then(()=>{
+    settingsData.slackWebhooks=out;
+    showToast('✅ Οι ρυθμίσεις Slack αποθηκεύτηκαν');closeSlackSettings();
+  }).catch(e=>alert('Η αποθήκευση απέτυχε: '+((e&&e.code)||e)));
+}
+function testSlack(i){
+  const inp=document.getElementById('slack-url-'+i);if(!inp)return;
+  const v=inp.value.trim();
+  if(!/^https:\/\/hooks\.slack\.com\/\S+$/.test(v)){alert('Συμπλήρωσε πρώτα ένα έγκυρο Webhook URL (https://hooks.slack.com/...).');return;}
+  fetch(v,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'payload='+encodeURIComponent(JSON.stringify({text:'✅ Δοκιμαστικό μήνυμα από το ProjectFlow για '+getDisplayName(inp.dataset.email)+'. Αν το βλέπεις, η σύνδεση δουλεύει.'}))})
+    .then(()=>showToast('📨 Το δοκιμαστικό μήνυμα στάλθηκε — έλεγξε το Slack')).catch(()=>showToast('⚠️ Το μήνυμα δεν έφυγε (έλεγξε το URL ή τη σύνδεση)'));
 }
 
 // ── TASK COMMENTS (DRAWER CHAT) ──
@@ -3542,6 +3800,8 @@ function startAppAfterAuth(){
     notifRef=db.ref(NOTIF_PATH);
     groupsRef=db.ref(GROUPS_PATH);
     historyRef=db.ref(HISTORY_PATH);
+    settingsRef=db.ref(SETTINGS_PATH);
+    settingsRef.on('value',snap=>{settingsData=snap.val()||{};},e=>console.warn('Settings:',e&&e.code));
 
     db.ref('.info/connected').on('value',snap=>{
       const c=snap.val()===true;
@@ -3698,6 +3958,22 @@ firebase.auth().onAuthStateChanged(function(user){
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <!-- TASK COMMENTS DRAWER -->
+<div class="modal-overlay" id="modal-approval-overlay" style="display:none;z-index:240">
+  <div class="appr-modal">
+    <div class="appr-modal-title" id="appr-title">✋ Έγκριση</div>
+    <div class="appr-modal-sub" id="appr-sub"></div>
+    <div id="appr-body"></div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-slack-overlay" style="display:none">
+  <div class="appr-modal" style="max-width:600px">
+    <div class="appr-modal-title">🔔 Ρυθμίσεις Slack</div>
+    <div class="appr-modal-sub">Κάθε χρήστης έχει ένα δικό του Incoming Webhook που γράφει στα προσωπικά του μηνύματα. Εκεί φτάνουν τα αιτήματα έγκρισης και οι απαντήσεις.</div>
+    <div id="slack-body"></div>
+    <div class="appr-hint">Τα URL αποθηκεύονται στη βάση (όχι στον κώδικα) και τα βλέπουν μόνο συνδεδεμένοι χρήστες.</div>
+    <div class="appr-actions"><button class="btn btn-ghost" onclick="closeSlackSettings()">Άκυρο</button><button class="btn btn-primary" onclick="saveSlackSettings()">Αποθήκευση</button></div>
+  </div>
+</div>
 <div class="modal-overlay" id="modal-history-overlay" style="display:none;z-index:250">
   <div class="hist-modal">
     <div class="pf-head">
