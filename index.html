@@ -278,9 +278,23 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .assignee-tag{font-size:12px;color:var(--text2);background:var(--bg);padding:3px 9px;border-radius:99px;white-space:nowrap}
 .assignee-tag.as-petros{background:#2563eb;color:#fff;font-weight:600}
 .assignee-tag.as-stefanos{background:#ea580c;color:#fff;font-weight:600}
-select.assignee-select{border:1px solid transparent;font-family:'Figtree',sans-serif;cursor:pointer;outline:none;max-width:210px;text-overflow:ellipsis;padding:4px 22px 4px 10px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+.assignee-tag.as-mandy{background:#16a34a;color:#fff;font-weight:600}
+.assignee-tag.as-maria{background:#7c3aed;color:#fff;font-weight:600}
+.assignee-pair{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.assignee-modal{padding-top:4px;min-height:42px;display:flex;align-items:center}
+.assignee-modal select.assignee-select{font-size:13px;padding:7px 26px 7px 12px;max-width:150px}
+select.assignee-select{border:1px solid transparent;font-family:'Figtree',sans-serif;cursor:pointer;outline:none;max-width:170px;text-overflow:ellipsis;padding:4px 22px 4px 10px;-webkit-appearance:none;appearance:none;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236b7280' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center}
 select.assignee-select:hover,select.assignee-select:focus{border-color:var(--accent)}
-select.assignee-select.as-petros,select.assignee-select.as-stefanos{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E")}
+select.assignee-select.as-petros{background:#2563eb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center}
+select.assignee-select.as-stefanos{background:#ea580c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center}
+select.assignee-select.as-mandy{background:#16a34a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center}
+select.assignee-select.as-maria{background:#7c3aed url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center}
+select.assignee-select.assignee-add{background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239ca3af' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center;border:1px dashed var(--border);color:var(--text3)}
+select.assignee-select.assignee-add{width:28px;padding:4px 0;text-align:center;text-align-last:center;background-image:none}
+/* Στον πίνακα το «＋» για 2ο υπεύθυνο φαίνεται μόνο όταν ο δείκτης είναι πάνω στη γραμμή, ώστε οι γραμμές να μένουν καθαρές */
+.task-table select.assignee-select.assignee-add{opacity:0;transition:opacity .12s}
+.task-table tr:hover select.assignee-select.assignee-add,.task-table select.assignee-select.assignee-add:focus{opacity:1}
+.assignee-modal select.assignee-select.assignee-add{width:auto;padding:7px 12px;opacity:1}
 select.assignee-select option{background:#fff;color:#1a1d2e;font-weight:400}
 .assignee-quick{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .assignee-chip{border:2px solid transparent;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;font-family:'Figtree',sans-serif;opacity:.55;transition:opacity .15s}
@@ -865,7 +879,7 @@ a.pf-src:hover{text-decoration:underline}
     <div class="modal-title" id="modal-task-title">Νέα Εργασία</div>
     <div class="form-group"><label class="form-label">Εργασία</label><input class="form-input" id="inp-task-name" placeholder="Περιγραφή εργασίας..."></div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">Υπεύθυνος</label><input class="form-input" id="inp-task-assignee" list="assignee-datalist" placeholder="Επίλεξε ή γράψε όνομα" autocomplete="off" oninput="syncAssigneeChips()"><datalist id="assignee-datalist"></datalist><div class="assignee-quick"><button type="button" class="assignee-chip as-petros" data-name="Πέτρος" onclick="pickAssignee(this.dataset.name)">Πέτρος</button><button type="button" class="assignee-chip as-stefanos" data-name="Στέφανος" onclick="pickAssignee(this.dataset.name)">Στέφανος</button></div></div>
+      <div class="form-group"><label class="form-label">Υπεύθυνος</label><input type="hidden" id="inp-task-assignee"><div id="task-assignee-selects" class="assignee-modal"></div></div>
       <div class="form-group"><label class="form-label">Προτεραιότητα</label>
         <select class="form-select" id="inp-task-priority">
           <option value="critical">🔴 Κρίσιμο</option>
@@ -1771,7 +1785,7 @@ function renderProject(projId){
     html+=`<div class="phase-block" id="ph-block-${ph.id}" style="animation-delay:${pi*.06}s"><div class="phase-header" onclick="togglePhase('${p.id}','${ph.id}')"><div class="phase-header-left"><div class="phase-color-bar" style="background:${ph.color}"></div><span class="phase-name">${ph.name}</span><span class="phase-task-count">${(ph.tasks||[]).length} tasks</span>${approvalBadgeHtml(ph,`openApproval('phase','${p.id}','${ph.id}')`)}</div><div class="phase-header-right"><div style="display:flex;gap:6px;align-items:center"><div style="width:80px;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="width:${ppct}%;height:100%;background:${pcol};border-radius:99px"></div></div><span class="phase-prog-mini" style="color:${pcol}">${ppct}%</span></div><button class="task-action-btn" title="Έγκριση φάσης" onclick="event.stopPropagation();openApproval('phase','${p.id}','${ph.id}')">✋</button><button class="task-action-btn" onclick="event.stopPropagation();editPhase('${p.id}','${ph.id}')">✎</button><button class="task-action-btn del" onclick="event.stopPropagation();confirmDeletePhase('${p.id}','${ph.id}')">🗑</button><span class="phase-chevron ${isOpen?'open':''}">▾</span></div></div><div class="phase-body" id="ph-body-${ph.id}" style="${isOpen?'':'display:none'}"><table class="task-table"><thead><tr><th style="width:36%">Εργασία</th><th>Υπεύθυνος</th><th>Προτεραιότητα</th><th>Status</th><th>Εβδομάδες</th><th style="width:60px"></th></tr></thead><tbody>`;
     if(!(ph.tasks||[]).length){html+=`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px;font-style:italic">Καμία εργασία ακόμα</td></tr>`;}
     else{(ph.tasks||[]).forEach((t,ti)=>{const tlen=(ph.tasks||[]).length;const tsTask=t.createdAt?'<div class="ts-label">🕐 '+new Date(t.createdAt).toLocaleDateString('el-GR',{day:'numeric',month:'short'})+'</div>':'';
-    html+=`<tr data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span>${approvalBadgeHtml(t,`openApproval('task','${p.id}','${ph.id}','${t.id}')`)}</div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td>${assigneeSelectHtml(p,ph,t)}</td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" title="Έγκριση εργασίας" onclick="openApproval('task','${p.id}','${ph.id}','${t.id}')">✋</button><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
+    html+=`<tr data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span>${approvalBadgeHtml(t,`openApproval('task','${p.id}','${ph.id}','${t.id}')`)}</div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td>${assigneeSelectsHtml(t.assignee,slot=>`changeAssignee('${p.id}','${ph.id}','${t.id}',${slot},this.value)`)}</td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" title="Έγκριση εργασίας" onclick="openApproval('task','${p.id}','${ph.id}','${t.id}')">✋</button><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
     html+=`</tbody></table><button class="phase-add-task" onclick="openTaskModal('${p.id}','${ph.id}')">＋ Προσθήκη Εργασίας</button></div></div>`;
   });
   html+=`<button class="add-phase-btn" onclick="openPhaseModal('${p.id}')">＋ Νέα Φάση</button>`;
@@ -1964,64 +1978,84 @@ function savePhase(){
   saveData();closeAllModals();renderProject(editingProjectId);
 }
 
-// ── ΥΠΕΥΘΥΝΟΣ: γρήγορη επιλογή και χρώμα ──
-// Αναγνωρίζει το όνομα ανεξάρτητα από τόνους/κεφαλαία, και με επώνυμο (π.χ. "Πέτρος Σέρβος").
+// ── ΥΠΕΥΘΥΝΟΣ: λίστες επιλογής (1ος + προαιρετικός 2ος) και χρώματα ──
+// Αποθήκευση: task.assignee παραμένει ένα κείμενο. Δύο υπεύθυνοι γράφονται «Α + Β».
+const ASSIGNEE_FIXED=['Πέτρος','Στέφανος','Μάντυ','Μαρία','Γραμματεία'];
 function assigneeClass(name){
-  const n=String(name||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const n=String(name||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
   if(n.startsWith('πετρος'))return'as-petros';
   if(n.startsWith('στεφανος'))return'as-stefanos';
+  if(n.startsWith('μαντυ'))return'as-mandy';
+  if(n.startsWith('μαρια'))return'as-maria';
   return'';
 }
-// Λίστα επιλογών υπευθύνου: οι δύο χρήστες πρώτα, μετά όσοι υπεύθυνοι υπάρχουν ήδη σε οποιαδήποτε εργασία
-const ASSIGNEE_FIXED=['Πέτρος','Στέφανος'];
-function assigneeOptions(){
-  const seen=new Set(ASSIGNEE_FIXED);
-  const rest=[];
-  (appData.projects||[]).forEach(p=>(p.phases||[]).forEach(ph=>(ph.tasks||[]).forEach(t=>{
-    const a=(t.assignee||'').trim();
-    if(a&&!seen.has(a)){seen.add(a);rest.push(a);}
-  })));
-  rest.sort((a,b)=>a.localeCompare(b,'el'));
-  return ASSIGNEE_FIXED.concat(rest);
+// «Α + Β» → ['Α','Β']. Αν υπάρχουν πάνω από δύο, τα υπόλοιπα μένουν μαζί στη 2η θέση για να μη χαθούν.
+function splitAssignees(str){
+  const parts=String(str||'').split('+').map(x=>x.trim()).filter(Boolean);
+  if(parts.length<=2)return parts;
+  return[parts[0],parts.slice(1).join(' + ')];
 }
-function assigneeSelectHtml(p,ph,t){
-  const cur=(t.assignee||'').trim();
-  const opts=assigneeOptions();
+function joinAssignees(a,b){
+  a=String(a||'').trim();b=String(b||'').trim();
+  if(!a){a=b;b='';}            // αν φύγει ο 1ος, ο 2ος παίρνει τη θέση του
+  if(b&&b===a)b='';            // όχι το ίδιο όνομα δύο φορές
+  return b?a+' + '+b:a;
+}
+function assigneeTagsHtml(str){
+  const parts=splitAssignees(str);
+  if(!parts.length)return'<span class="assignee-tag">—</span>';
+  return parts.map(n=>`<span class="assignee-tag ${assigneeClass(n)}">${escapeHtml(n)}</span>`).join(' ');
+}
+// Μία λίστα επιλογής. slot 1 = υπεύθυνος, slot 2 = δεύτερος υπεύθυνος (προαιρετικός).
+// Οι επιλογές είναι σταθερές (ASSIGNEE_FIXED) + η τρέχουσα τιμή αν είναι άλλη + «Άλλο…».
+function assigneeSelectHtml(slot,cur,onchange){
+  cur=String(cur||'').trim();
+  const opts=ASSIGNEE_FIXED.slice();
   if(cur&&!opts.includes(cur))opts.push(cur);
-  return `<select class="assignee-tag assignee-select ${assigneeClass(cur)}" title="Αλλαγή υπευθύνου" onchange="changeAssignee('${p.id}','${ph.id}','${t.id}',this.value)"><option value=""${cur?'':' selected'}>—</option>${opts.map(o=>`<option value="${escapeHtmlAttr(o)}"${o===cur?' selected':''}>${escapeHtml(o)}</option>`).join('')}<option value="__other__">＋ Άλλο…</option></select>`;
+  const empty=slot===1?'—':(cur?'✕ Αφαίρεση 2ου':'＋');
+  return `<select class="assignee-tag assignee-select ${assigneeClass(cur)}${slot===2&&!cur?' assignee-add':''}" data-slot="${slot}" title="${slot===1?'Υπεύθυνος':'Δεύτερος υπεύθυνος (προαιρετικά)'}" onchange="${onchange}"><option value=""${cur?'':' selected'}>${empty}</option>${opts.map(o=>`<option value="${escapeHtmlAttr(o)}"${o===cur?' selected':''}>${escapeHtml(o)}</option>`).join('')}<option value="__other__">＋ Άλλο…</option></select>`;
 }
-function changeAssignee(projId,phId,taskId,val){
+function assigneeSelectsHtml(str,onchangeFor){
+  const[a,b]=splitAssignees(str);
+  return '<div class="assignee-pair">'+assigneeSelectHtml(1,a,onchangeFor(1))+(a?assigneeSelectHtml(2,b,onchangeFor(2)):'')+'</div>';
+}
+// Υπολογίζει τη νέα τιμή όταν αλλάζει μία από τις δύο λίστες. Επιστρέφει null αν ο χρήστης ακύρωσε το «Άλλο…».
+function resolveAssigneeChange(current,slot,val){
+  if(val==='__other__'){
+    const typed=prompt(slot===1?'Όνομα υπευθύνου:':'Όνομα δεύτερου υπευθύνου:','');
+    if(typed===null||!typed.trim())return null;
+    val=typed;
+  }
+  val=String(val||'').replace(/\+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+  const[a,b]=splitAssignees(current);
+  return slot===1?joinAssignees(val,b):joinAssignees(a,val);
+}
+function changeAssignee(projId,phId,taskId,slot,val){
   const proj=(appData.projects||[]).find(p=>p.id===projId);
   const phase=(proj?.phases||[]).find(ph=>ph.id===phId);
   const task=(phase?.tasks||[]).find(t=>t.id===taskId);
   if(!task)return;
-  if(val==='__other__'){
-    const typed=prompt('Όνομα υπευθύνου:','');
-    if(typed===null||!typed.trim()){renderProject(projId);return;} // ακύρωση: επαναφορά της λίστας
-    val=typed;
-  }
-  val=String(val||'').trim().slice(0,80);
   const old=(task.assignee||'').trim();
-  if(val===old){renderProject(projId);return;}
-  task.assignee=val;
+  const next=resolveAssigneeChange(old,slot,val);
+  if(next===null||next===old){renderProject(projId);return;} // ακύρωση ή καμία αλλαγή: επαναφορά της λίστας
+  task.assignee=next;
   logHistoryDiff('task',histCtx(proj,phase,task),{assignee:old},task,[['assignee']]);
   saveData();
-  logNotif('task','👤','Υπεύθυνος: '+task.name,(old||'—')+' → '+(val||'—')+' ('+phase.name+')',{projId,phId,taskId});
+  logNotif('task','👤','Υπεύθυνος: '+task.name,(old||'—')+' → '+(next||'—')+' ('+phase.name+')',{projId,phId,taskId});
   renderProject(projId);
 }
-function fillAssigneeDatalist(){
-  const dl=document.getElementById('assignee-datalist');
-  if(dl)dl.innerHTML=assigneeOptions().map(o=>`<option value="${escapeHtmlAttr(o)}"></option>`).join('');
+// Οι ίδιες δύο λίστες μέσα στο παράθυρο εργασίας. Η τιμή κρατιέται στο κρυφό πεδίο inp-task-assignee που διαβάζει η saveTask.
+function renderModalAssignee(){
+  const inp=document.getElementById('inp-task-assignee');
+  const box=document.getElementById('task-assignee-selects');
+  if(!inp||!box)return;
+  box.innerHTML=assigneeSelectsHtml(inp.value,slot=>`changeModalAssignee(${slot},this.value)`);
 }
-function syncAssigneeChips(){
+function changeModalAssignee(slot,val){
   const inp=document.getElementById('inp-task-assignee');if(!inp)return;
-  const cls=assigneeClass(inp.value);
-  document.querySelectorAll('.assignee-chip').forEach(ch=>ch.classList.toggle('selected',!!cls&&ch.classList.contains(cls)));
-}
-function pickAssignee(name){
-  const inp=document.getElementById('inp-task-assignee');if(!inp)return;
-  inp.value=(assigneeClass(inp.value)===assigneeClass(name))?'':name; // δεύτερο κλικ = αποεπιλογή
-  syncAssigneeChips();
+  const next=resolveAssigneeChange(inp.value,slot,val);
+  if(next!==null)inp.value=next;
+  renderModalAssignee();
 }
 
 // ── TASK MODAL ──
@@ -2032,7 +2066,7 @@ function openTaskModal(projId,phId,taskId){
   const t=taskId&&phase?(phase.tasks||[]).find(x=>x.id===taskId):null;
   document.getElementById('modal-task-title').textContent=t?'Επεξεργασία Εργασίας':'Νέα Εργασία';
   document.getElementById('inp-task-name').value=t?t.name:'';
-  document.getElementById('inp-task-assignee').value=t?(t.assignee||''):'';syncAssigneeChips();fillAssigneeDatalist();
+  document.getElementById('inp-task-assignee').value=t?(t.assignee||''):'';renderModalAssignee();
   document.getElementById('inp-task-priority').value=t?t.priority:'important';
   document.getElementById('inp-task-status').value=t?t.status:'not_started';
   document.getElementById('inp-task-wstart').value=t?t.weekStart:'';
@@ -3084,18 +3118,18 @@ function renderGroupTasks(){
   if(currentView!=='group'||!currentGroupId){wrap.innerHTML='';return;}
   const all=[];
   projectsOfGroup(currentGroupId).forEach(p=>(p.phases||[]).forEach(ph=>(ph.tasks||[]).forEach(t=>all.push({t,p,ph}))));
-  const assignees=[...new Set(all.map(x=>(x.t.assignee||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'el'));
+  const assignees=[...new Set(all.flatMap(x=>splitAssignees(x.t.assignee)))].sort((a,b)=>a.localeCompare(b,'el'));
   if(groupTaskAssignee&&groupTaskAssignee!==NO_GROUP&&!assignees.includes(groupTaskAssignee))groupTaskAssignee='';
   let rows=all;
   if(groupTaskStatus)rows=rows.filter(x=>(x.t.status||'not_started')===groupTaskStatus);
   if(groupTaskAssignee===NO_GROUP)rows=rows.filter(x=>!(x.t.assignee||'').trim());
-  else if(groupTaskAssignee)rows=rows.filter(x=>(x.t.assignee||'').trim()===groupTaskAssignee);
+  else if(groupTaskAssignee)rows=rows.filter(x=>splitAssignees(x.t.assignee).includes(groupTaskAssignee));
   const stOpts=['<option value="">Όλα τα status</option>'].concat(Object.keys(STATUS_LABEL).map(k=>`<option value="${k}"${groupTaskStatus===k?' selected':''}>${STATUS_LABEL[k]}</option>`)).join('');
   const asOpts=['<option value="">Όλοι οι υπεύθυνοι</option>',`<option value="${NO_GROUP}"${groupTaskAssignee===NO_GROUP?' selected':''}>— Χωρίς υπεύθυνο —</option>`].concat(assignees.map(a=>`<option value="${escapeHtmlAttr(a)}"${groupTaskAssignee===a?' selected':''}>${escapeHtml(a)}</option>`)).join('');
   const list=rows.length?rows.map(({t,p,ph})=>`<a class="new-task-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">
       <span style="width:9px;height:9px;border-radius:50%;background:${p.color};flex-shrink:0"></span>
       <div class="new-task-main"><div class="new-task-name">${escapeHtml(t.name||'')}${newBadgeHtml(t)}</div><div class="new-task-where">📁 ${escapeHtml(p.name||'')} · ${escapeHtml(ph.name||'')}</div></div>
-      <span class="assignee-tag ${assigneeClass(t.assignee)}">${escapeHtml(t.assignee||'—')}</span>
+      <span style="display:flex;gap:4px;flex-shrink:0">${assigneeTagsHtml(t.assignee)}</span>
       <span class="group-task-status s-${t.status||'not_started'}">${STATUS_LABEL[t.status]||STATUS_LABEL.not_started}</span>
     </a>`).join(''):'<div class="new-tasks-empty">Καμία εργασία με αυτά τα φίλτρα.</div>';
   wrap.innerHTML=`<div class="group-tasks-panel">
