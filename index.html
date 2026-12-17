@@ -582,6 +582,104 @@ a.pf-src:hover{text-decoration:underline}
 .appr-panel{grid-column:1/-1;background:var(--surface);border:1px solid #fcd34d;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
 .appr-panel-head{padding:12px 18px;background:#fffbeb;border-bottom:1px solid #fde68a;font-size:13px;font-weight:700;color:#92400e}
 .appr-panel-head2{background:var(--bg);color:var(--text2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.nw-panel{border-color:var(--border)}
+.nw-head{padding:16px 20px 6px}
+.nw-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--text)}
+.nw-sub{font-size:12.5px;color:var(--text2);margin-top:2px}
+.nw-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 20px 0;padding:4px;background:var(--bg);border-radius:10px;width:fit-content;max-width:calc(100% - 40px)}
+.nw-tab{border:none;background:transparent;color:var(--text2);font-family:'Figtree',sans-serif;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.nw-tab:hover{color:var(--accent)}
+.nw-tab.active{background:var(--accent);color:#fff}
+.nw-body{padding:14px 20px 18px}
+.nw-v-list{padding:8px 0 0}
+.nw-h{font-size:13.5px;font-weight:700;color:var(--text);margin:14px 0 8px}
+.nw-h:first-child{margin-top:0}
+.nw-h span,.nw-phase-head span{font-weight:500;color:var(--text3);font-size:12px}
+.nw-note{font-size:12px;color:var(--text2);margin-bottom:10px}
+.nw-quiet{font-size:12px;color:var(--text3);padding:6px 0}
+.nw-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.nw-card{border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;min-width:0}
+.nw-card:hover{border-color:var(--accent)}
+.nw-card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-l)}
+.nw-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.nw-prio{font-size:10.5px;font-weight:800;color:#d97706}
+.nw-prio.p1{color:#dc2626}.nw-prio.p3{color:var(--text3)}
+.nw-card-name{font-size:13px;font-weight:700;color:var(--text);line-height:1.3;overflow-wrap:anywhere}
+.nw-card-meta{font-size:11px;color:var(--text3);margin-top:3px}
+.nw-card-count{font-size:11.5px;font-weight:700;color:var(--accent);margin-top:6px}
+.nw-card-count.none{color:var(--text3);font-weight:500}
+.nw-box{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-top:12px;background:#fff}
+.nw-box-flat{padding:2px 14px;margin-top:0}
+.nw-box-head{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--text2);margin-bottom:8px;flex-wrap:wrap}
+.nw-box-head b{color:var(--text)}
+.nw-link{margin-left:auto;font-size:12px;font-weight:600;color:var(--accent);text-decoration:underline;white-space:nowrap;flex-shrink:0}
+.nw-phase{border:1px solid var(--border);border-radius:8px;padding:4px 12px 6px;margin-bottom:8px}
+.nw-phase-head{font-size:12.5px;font-weight:700;color:var(--text);padding:6px 0;cursor:pointer}
+.nw-phase-head.plain{cursor:default;margin-top:8px;border-bottom:1px solid var(--border)}
+.nw-row{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #f1f3f8;text-decoration:none;color:inherit;font-size:12.5px}
+.nw-row:hover .nw-row-name,.nw-tl:hover .nw-row-name,.nw-aitem:hover b,.nw-gtask:hover b{color:var(--accent)}
+.nw-box-flat .nw-row:first-child{border-top:none}
+.nw-row-main{flex:1;min-width:0}
+.nw-row-name{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-row-where{font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-row-as{display:flex;gap:4px;flex-shrink:0}
+.nw-row-as .assignee-tag{font-size:11px;padding:2px 8px}
+.nw-row-date{font-size:11px;color:var(--text3);white-space:nowrap;flex-shrink:0;width:64px;text-align:right}
+.nw-more{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0 2px}
+.nw-more:hover{text-decoration:underline}
+.nw-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center}
+.nw-chips.top{margin:0 0 12px;font-size:12.5px;color:var(--text2)}
+.nw-chip{border:1px solid var(--border);background:#fff;border-radius:99px;font-family:'Figtree',sans-serif;font-size:11.5px;color:var(--text2);padding:4px 10px;cursor:pointer}
+.nw-chip:hover{border-color:var(--accent);color:var(--accent)}
+.nw-chip.green{background:#f0fdf4;border-color:#bbf7d0;color:#166534;font-weight:600}
+.nw-day{font-size:12.5px;font-weight:700;color:var(--text);margin:14px 0 6px}
+.nw-tl{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:9px;padding:8px 12px;margin-bottom:6px;text-decoration:none;color:inherit;background:#fff;font-size:12.5px}
+.nw-tl:hover{border-color:var(--accent)}
+.nw-tl-time{font-size:11.5px;color:var(--text3);width:38px;flex-shrink:0}
+.nw-tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:5px;white-space:nowrap;flex-shrink:0;width:84px;text-align:center}
+.nw-tag.proj{background:#dcfce7;color:#166534}.nw-tag.task{background:#dbeafe;color:#1e40af}
+.nw-gboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+.nw-gbox{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:#fff;min-width:0}
+.nw-gbox-head{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:6px}
+.nw-gbox-head span:last-child{margin-left:auto;font-size:11px;color:var(--text3);white-space:nowrap}
+.nw-gitem{display:block;padding:8px 0;border-top:1px solid #f1f3f8;font-size:12.5px;text-decoration:none;color:var(--text);min-width:0}
+.nw-gitem b{overflow-wrap:anywhere}
+.nw-gitem .nw-link{margin:2px 0 0;display:inline-block}
+.nw-two{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:14px;align-items:start}
+.nw-left,.nw-right{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+.nw-lhead{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--text3);margin:8px 4px 4px}
+.nw-litem{padding:7px 8px;border-radius:8px;cursor:pointer;font-size:12.5px;border:1px solid transparent}
+.nw-litem b{display:block;overflow-wrap:anywhere}
+.nw-litem:hover{background:var(--bg)}
+.nw-litem.sel{background:var(--accent-l);border-color:#c7d2fe}
+.nw-acols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.nw-acol{border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+.nw-acol-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:3px}
+.nw-count{font-size:11px;font-weight:800;background:var(--accent-l);color:var(--accent);border-radius:99px;padding:2px 9px}
+.nw-count.as-stefanos{background:#ea580c;color:#fff}.nw-count.as-petros{background:#2563eb;color:#fff}
+.nw-aitem{display:block;padding:7px 0;border-top:1px solid #f1f3f8;font-size:12.5px;text-decoration:none;color:var(--text);margin-top:2px}
+.nw-aitem b{font-weight:600;overflow-wrap:anywhere}
+.nw-prow{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #f1f3f8;font-size:12.5px;font-weight:600;cursor:pointer;margin-top:2px}
+.nw-prow:hover,.nw-prow.open{color:var(--accent)}
+.nw-prow span:last-child{color:var(--text3);font-weight:500}
+@media(max-width:1100px){.nw-acols{grid-template-columns:repeat(2,minmax(0,1fr))}.nw-two{grid-template-columns:1fr}}
+.chat-task-top{flex-shrink:0;max-height:42vh;overflow-y:auto}
+.chat-appr-bar{padding:12px 20px;border-bottom:1px solid #fde68a;background:#fffbeb;font-size:13px;color:#92400e;line-height:1.5}
+.chat-appr-bar.ap-approved{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.chat-appr-bar.ap-changes{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+.chat-appr-bar small{opacity:.85}
+.chat-appr-bar .appr-note{margin:8px 0 0;background:#fff}
+.chat-appr-bar input{width:100%;margin-top:8px;padding:7px 10px;border:1px solid #fcd34d;border-radius:8px;font-family:'Figtree',sans-serif;font-size:12.5px;box-sizing:border-box}
+.chat-appr-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chat-appr-btns .btn{padding:6px 12px;font-size:12.5px}
+.chat-appr-link{color:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
+.chat-task-notes{padding:10px 20px;border-bottom:1px solid var(--border);font-size:12.5px;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-task-notes b{display:block;font-size:11.5px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+a.appr-open{display:block;text-decoration:none;color:inherit;border:1px solid var(--border);border-radius:9px;padding:8px 12px;margin:6px 0 14px}
+a.appr-open:hover{border-color:var(--accent);background:var(--accent-l)}
+a.appr-open b{display:block;color:var(--text);font-size:13.5px}
+a.appr-open:hover b{color:var(--accent)}
+a.appr-open span{font-size:12px;color:var(--text2)}
 .chat-thread{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
 .chat-empty{text-align:center;color:var(--text3);font-size:13px;padding:40px 20px;font-style:italic}
 .chat-msg{display:flex;flex-direction:column;max-width:88%}
@@ -1459,19 +1557,174 @@ function renderNewFilterPills(){
   const opts=[[1,'1 ημέρα'],[7,'7 ημέρες'],[30,'30 ημέρες']];
   return '<span class="new-filter"><span class="new-filter-label">✨ Νέα:</span>'+opts.map(([d,l])=>`<button class="new-pill${filterNewDays===d?' active':''}" onclick="setFilterNew(${d})" title="Projects και εργασίες που δημιουργήθηκαν τις ${newDaysLabel(d)}">${l}</button>`).join('')+'</span>';
 }
-function renderNewTasksPanel(){
-  if(!filterNewDays)return'';
-  const rows=collectNewTasks(filterNewDays);
-  const list=rows.length?rows.map(({t,p,ph})=>{
+function goToTask(projId,phId,taskId){navigateToNotifCtx({projId,phId,taskId});}
+
+// ── «ΝΕΑ»: πίνακας με 6 προβολές (η επιλογή αποθηκεύεται στο localStorage 'pf-news-view') ──
+// Όλες οι προβολές διαβάζουν τα ίδια δεδομένα (newsData) και ακολουθούν το φίλτρο 1 / 7 / 30 ημέρες. Μόνο ανάγνωση.
+const NEWS_VIEWS=[['projects','Projects πρώτα'],['timeline','Χρονολόγιο'],['bygroup','Ανά ομάδα'],['twocol','Δύο στήλες'],['byassignee','Ανά υπεύθυνο'],['list','Λίστα εργασιών']];
+let newsView=(()=>{try{const v=localStorage.getItem('pf-news-view');return NEWS_VIEWS.some(x=>x[0]===v)?v:'projects';}catch(e){return'projects';}})();
+let nwSel=null;        // επιλεγμένο project (προβολές «Projects πρώτα» και «Δύο στήλες»)
+let nwOpenPh={};       // {projId:{phId:true}} ανοιχτές φάσεις στην προβολή «Projects πρώτα»
+let nwMore={};         // λίστες που έχουν ανοίξει πλήρως («+ Ν ακόμα»)
+let nwPerson=null;     // ανοιχτό όνομα/ζευγάρι στην προβολή «Ανά υπεύθυνο»
+const NW_LIMIT=5;
+function setNewsView(v){newsView=v;try{localStorage.setItem('pf-news-view',v);}catch(e){}renderDashboard();}
+function nwSelect(id){nwSel=id;renderDashboard();}
+function nwShowProject(id){nwSel=id;setNewsView('projects');}
+function nwTogglePh(projId,phId){const o=nwOpenPh[projId]||(nwOpenPh[projId]={});o[phId]=!o[phId];renderDashboard();}
+function nwToggleMore(k){nwMore[k]=!nwMore[k];renderDashboard();}
+function nwTogglePerson(k){nwPerson=nwPerson===k?null:k;renderDashboard();}
+function nwPl(n,one,many){return n+' '+(n===1?one:many);}
+function nwDay(ts){return new Date(ts).toLocaleDateString('el-GR',{weekday:'short',day:'numeric',month:'numeric'});}
+function nwGroup(p){return groupInfo(projectGroupId(p));}
+function nwTaskCount(p){return(p.phases||[]).reduce((a,ph)=>a+(ph.tasks||[]).length,0);}
+function nwPhaseCount(p){return(p.phases||[]).length;}
+function newsData(days){
+  const projects=appData.projects||[];
+  const newProjects=projects.filter(p=>isCreatedWithin(p,days)).sort((a,b)=>b.createdAt-a.createdAt);
+  const newIds=new Set(newProjects.map(p=>p.id));
+  const all=collectNewTasks(days);                 // όλες οι νέες εργασίες, πιο πρόσφατη πρώτη
+  const oldTasks=all.filter(x=>!newIds.has(x.p.id)); // νέες εργασίες σε projects που υπήρχαν ήδη
+  const oldProjects=[];
+  oldTasks.forEach(x=>{let o=oldProjects.find(y=>y.p.id===x.p.id);if(!o){o={p:x.p,items:[]};oldProjects.push(o);}o.items.push(x);});
+  return{newProjects,newIds,all,oldTasks,oldProjects};
+}
+function nwStatusHtml(t){return `<span class="group-task-status s-${t.status||'not_started'}">${STATUS_LABEL[t.status]||STATUS_LABEL.not_started}</span>`;}
+function nwRow(p,ph,t,o){
+  o=o||{};
+  return `<a class="nw-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">
+    <div class="nw-row-main">${o.where?`<div class="nw-row-where">${escapeHtml(p.name||'')} · ${escapeHtml(nwGroup(p).name)}</div>`:''}<div class="nw-row-name">${escapeHtml(t.name||'')}</div></div>
+    <span class="nw-row-as">${assigneeTagsHtml(t.assignee)}</span>${o.status?nwStatusHtml(t):''}<span class="nw-row-date">${nwDay(t.createdAt)}</span></a>`;
+}
+function nwEmpty(msg){return `<div class="new-tasks-empty">${msg}</div>`;}
+
+// 1. Projects πρώτα
+function nwViewProjects(D){
+  if(!D.newProjects.length&&!D.oldTasks.length)return nwEmpty('Κανένα νέο project και καμία νέα εργασία σε αυτό το διάστημα.');
+  let h='';
+  if(D.newProjects.length){
+    if(!D.newProjects.some(p=>p.id===nwSel))nwSel=D.newProjects[0].id;
+    h+=`<div class="nw-h">Νέα projects <span>· ${D.newProjects.length} · πάτα ένα για να δεις τις εργασίες του</span></div><div class="nw-cards">`+D.newProjects.map(p=>{
+      const n=nwTaskCount(p),sel=p.id===nwSel;
+      return `<div class="nw-card${sel?' sel':''}" onclick="nwSelect('${p.id}')"><div class="nw-card-top"><span class="new-badge" style="margin:0">ΝΕΟ</span><span class="nw-prio ${p.priority||'p2'}">${(p.priority||'p2').toUpperCase()}</span></div>
+        <div class="nw-card-name">${escapeHtml(p.name||'')}</div><div class="nw-card-meta">${escapeHtml(nwGroup(p).name)} · ${nwDay(p.createdAt)}</div>
+        <div class="nw-card-count${n?'':' none'}">${n?nwPl(n,'εργασία','εργασίες')+' · '+nwPl(nwPhaseCount(p),'φάση','φάσεις')+(sel?' ▾':' ▸'):'Χωρίς εργασίες ακόμα'}</div></div>`;}).join('')+'</div>';
+    const p=D.newProjects.find(x=>x.id===nwSel);
+    const phases=(p.phases||[]).filter(ph=>(ph.tasks||[]).length);
+    let open=nwOpenPh[p.id];
+    if(!open){open=nwOpenPh[p.id]={};if(phases[0])open[phases[0].id]=true;}
+    h+=`<div class="nw-box"><div class="nw-box-head"><b>${escapeHtml(p.name||'')}</b> · εργασίες ανά φάση<a href="#" class="nw-link" onclick="event.preventDefault();navigate('project','${p.id}')">Άνοιγμα project →</a></div>`;
+    if(!phases.length)h+=nwEmpty('Το project δεν έχει εργασίες ακόμα.');
+    phases.filter(ph=>open[ph.id]).forEach(ph=>{
+      const k='ph:'+ph.id,ts=ph.tasks||[],show=nwMore[k]?ts:ts.slice(0,NW_LIMIT);
+      h+=`<div class="nw-phase"><div class="nw-phase-head" onclick="nwTogglePh('${p.id}','${ph.id}')">▾ ${escapeHtml(ph.name||'')} <span>· ${ts.length}</span></div>`+show.map(t=>nwRow(p,ph,t)).join('')+(ts.length>NW_LIMIT?`<a href="#" class="nw-more" data-k="${k}" onclick="event.preventDefault();nwToggleMore(this.dataset.k)">${nwMore[k]?'Λιγότερες':'+ '+(ts.length-NW_LIMIT)+' ακόμα'}</a>`:'')+'</div>';
+    });
+    const closed=phases.filter(ph=>!open[ph.id]);
+    if(closed.length)h+='<div class="nw-chips">'+closed.map(ph=>`<button class="nw-chip" onclick="nwTogglePh('${p.id}','${ph.id}')">▸ ${escapeHtml(ph.name||'')} · ${(ph.tasks||[]).length}</button>`).join('')+'</div>';
+    h+='</div>';
+  }
+  h+=`<div class="nw-h">Νέες εργασίες σε υπάρχοντα projects <span>· ${D.oldTasks.length}</span></div>`;
+  h+=D.oldTasks.length?'<div class="nw-box nw-box-flat">'+D.oldTasks.map(x=>nwRow(x.p,x.ph,x.t,{where:true,status:true})).join('')+'</div>':'<div class="nw-quiet">Καμία νέα εργασία σε παλιότερα projects.</div>';
+  return h;
+}
+// 2. Χρονολόγιο: ένα νέο project = μία γραμμή· οι εργασίες που μπήκαν την ίδια ημέρα με το project δεν επαναλαμβάνονται
+function nwViewTimeline(D){
+  const ev=D.newProjects.map(p=>({ts:p.createdAt,p}));
+  D.all.forEach(x=>{
+    if(D.newIds.has(x.p.id)&&new Date(x.t.createdAt).toDateString()===new Date(x.p.createdAt).toDateString())return;
+    ev.push({ts:x.t.createdAt,p:x.p,ph:x.ph,t:x.t});
+  });
+  if(!ev.length)return nwEmpty('Τίποτα νέο σε αυτό το διάστημα.');
+  ev.sort((a,b)=>b.ts-a.ts);
+  let h='<div class="nw-note">Ό,τι μπήκε, ανά ημέρα, το πιο πρόσφατο πάνω. Ένα νέο project με πολλές εργασίες πιάνει μία γραμμή.</div>',last='';
+  ev.forEach(e=>{
+    const d=new Date(e.ts),day=d.toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long'});
+    if(day!==last){h+=`<div class="nw-day">${day}</div>`;last=day;}
+    const time=d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hour12:false});
+    if(e.t)h+=`<a class="nw-tl" href="#" onclick="event.preventDefault();goToTask('${e.p.id}','${e.ph.id}','${e.t.id}')"><span class="nw-tl-time">${time}</span><span class="nw-tag task">Νέα εργασία</span><div class="nw-row-main"><div class="nw-row-name">${escapeHtml(e.t.name||'')}</div><div class="nw-row-where">στο ${escapeHtml(e.p.name||'')}</div></div><span class="nw-row-as">${assigneeTagsHtml(e.t.assignee)}</span></a>`;
+    else{const n=nwTaskCount(e.p);h+=`<a class="nw-tl" href="#" onclick="event.preventDefault();navigate('project','${e.p.id}')"><span class="nw-tl-time">${time}</span><span class="nw-tag proj">Νέο project</span><div class="nw-row-main"><div class="nw-row-name">${escapeHtml(e.p.name||'')}</div><div class="nw-row-where">${escapeHtml(nwGroup(e.p).name)} · ${n?nwPl(nwPhaseCount(e.p),'φάση','φάσεις')+' · '+nwPl(n,'εργασία','εργασίες'):'χωρίς εργασίες ακόμα'}</div></div><span class="nw-link">Άνοιγμα →</span></a>`;}
+  });
+  return h;
+}
+// 3. Ανά ομάδα
+function nwViewByGroup(D){
+  const gids=groupsData.map(g=>g.id).concat([NO_GROUP]);
+  let boxes='';const quiet=[];
+  gids.forEach(gid=>{
+    const gi=groupInfo(gid);if(!gi)return;
+    const np=D.newProjects.filter(p=>projectGroupId(p)===gid),ot=D.oldTasks.filter(x=>projectGroupId(x.p)===gid);
+    if(!np.length&&!ot.length){if(gid!==NO_GROUP||projectsOfGroup(gid).length)quiet.push(gi.name);return;}
+    const sum=[];
+    if(np.length)sum.push(nwPl(np.length,'project','projects')+' · '+nwPl(np.reduce((a,p)=>a+nwTaskCount(p),0),'εργασία','εργασίες'));
+    if(ot.length)sum.push(nwPl(ot.length,'νέα εργασία','νέες εργασίες'));
+    boxes+=`<div class="nw-gbox"><div class="nw-gbox-head"><span class="bygroup-dot" style="background:${gi.color}"></span><b>${escapeHtml(gi.name)}</b><span>${sum.join(' · ')}</span></div>`
+      +np.map(p=>{const n=nwTaskCount(p);return `<div class="nw-gitem"><div><span class="new-badge" style="margin:0 6px 0 0">ΝΕΟ</span><b>${escapeHtml(p.name||'')}</b></div><div class="nw-row-where">${n?nwPl(nwPhaseCount(p),'φάση','φάσεις')+' · '+nwPl(n,'εργασία','εργασίες'):'Χωρίς εργασίες ακόμα'} · ${nwDay(p.createdAt)}</div><a href="#" class="nw-link" onclick="event.preventDefault();nwShowProject('${p.id}')">Δες τις εργασίες →</a></div>`;}).join('')
+      +ot.map(x=>`<a class="nw-gitem nw-gtask" href="#" onclick="event.preventDefault();goToTask('${x.p.id}','${x.ph.id}','${x.t.id}')"><div class="nw-row-where">${escapeHtml(x.p.name||'')}</div><div><b>${escapeHtml(x.t.name||'')}</b></div><div class="nw-row-where">${escapeHtml(x.t.assignee||'—')} · ${STATUS_LABEL[x.t.status]||STATUS_LABEL.not_started} · ${nwDay(x.t.createdAt)}</div></a>`).join('')+'</div>';
+  });
+  if(!boxes)return nwEmpty('Καμία ομάδα δεν έχει νέα σε αυτό το διάστημα.');
+  return '<div class="nw-note">Ένα κουτί για κάθε ομάδα με νέα: πρώτα τα νέα projects, μετά οι νέες εργασίες σε παλιά projects.</div><div class="nw-gboxes">'+boxes+'</div>'+(quiet.length?`<div class="nw-quiet"><b>Χωρίς νέα σε αυτό το διάστημα:</b> ${quiet.map(escapeHtml).join(' · ')}</div>`:'');
+}
+// 4. Δύο στήλες
+function nwViewTwoCol(D){
+  const ids=D.newProjects.map(p=>p.id).concat(D.oldProjects.map(o=>o.p.id));
+  if(!ids.length)return nwEmpty('Τίποτα νέο σε αυτό το διάστημα.');
+  if(!ids.includes(nwSel))nwSel=ids[0];
+  const item=(p,meta)=>`<div class="nw-litem${p.id===nwSel?' sel':''}" onclick="nwSelect('${p.id}')"><b>${escapeHtml(p.name||'')}</b><div class="nw-row-where">${meta}</div></div>`;
+  let left=`<div class="nw-lhead">Νέα projects · ${D.newProjects.length}</div>`+D.newProjects.map(p=>item(p,escapeHtml(nwGroup(p).name)+' · '+nwPl(nwTaskCount(p),'εργασία','εργασίες')+' · '+nwDay(p.createdAt))).join('');
+  left+=`<div class="nw-lhead">Νέες εργασίες σε παλιά projects · ${D.oldProjects.length}</div>`+D.oldProjects.map(o=>item(o.p,escapeHtml(nwGroup(o.p).name)+' · '+nwPl(o.items.length,'νέα εργασία','νέες εργασίες')+' · '+nwDay(o.items[0].t.createdAt))).join('');
+  const isNew=D.newIds.has(nwSel),p=(appData.projects||[]).find(x=>x.id===nwSel);
+  const keep=isNew?null:new Set(D.oldProjects.find(o=>o.p.id===nwSel).items.map(x=>x.t.id));
+  const all=getAllTasks(p),done=all.filter(t=>t.status==='completed').length;
+  let right=`<div class="nw-box-head"><b>${escapeHtml(p.name||'')}</b><a href="#" class="nw-link" onclick="event.preventDefault();navigate('project','${p.id}')">Άνοιγμα project →</a></div><div class="nw-row-where" style="margin:-4px 0 8px">${escapeHtml(nwGroup(p).name)} · ${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).short} · ${nwPl(all.length,'εργασία','εργασίες')} · ${nwPl(done,'ολοκληρωμένη','ολοκληρωμένες')}${isNew?'':' · εμφανίζονται μόνο οι νέες ('+keep.size+')'}</div>`;
+  let any=false;
+  (p.phases||[]).forEach(ph=>{
+    const ts=(ph.tasks||[]).filter(t=>!keep||keep.has(t.id));if(!ts.length)return;any=true;
+    right+=`<div class="nw-phase-head plain">${escapeHtml(ph.name||'')} <span>· ${ts.length}</span></div>`+ts.map(t=>`<a class="nw-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')"><div class="nw-row-main"><div class="nw-row-name">${escapeHtml(t.name||'')}</div></div><span class="nw-row-as">${assigneeTagsHtml(t.assignee)}</span>${nwStatusHtml(t)}</a>`).join('');
+  });
+  if(!any)right+=nwEmpty('Το project δεν έχει εργασίες ακόμα.');
+  return `<div class="nw-two"><div class="nw-left">${left}</div><div class="nw-right">${right}</div></div>`;
+}
+// 5. Ανά υπεύθυνο
+function nwViewByAssignee(D){
+  if(!D.all.length&&!D.newProjects.length)return nwEmpty('Τίποτα νέο σε αυτό το διάστημα.');
+  const solo={stef:[],petros:[]},sharedWith={stef:0,petros:0},personal={},shared={};
+  const key=n=>{const c=assigneeClass(n);return c==='as-stefanos'?'stef':c==='as-petros'?'petros':null;};
+  D.all.forEach(x=>{
+    const parts=splitAssignees(x.t.assignee);
+    if(parts.length>=2){const k=parts.join(' + ');(shared[k]=shared[k]||[]).push(x);parts.forEach(n=>{const c=key(n);if(c)sharedWith[c]++;});}
+    else if(parts.length===1&&key(parts[0]))solo[key(parts[0])].push(x);
+    else{const k=parts[0]||'Χωρίς υπεύθυνο';(personal[k]=personal[k]||[]).push(x);}
+  });
+  const titem=x=>`<a class="nw-aitem" href="#" onclick="event.preventDefault();goToTask('${x.p.id}','${x.ph.id}','${x.t.id}')"><b>${escapeHtml(x.t.name||'')}</b><div class="nw-row-where">${escapeHtml(x.p.name||'')}</div></a>`;
+  const col=(k,name,cls)=>{const l=solo[k],mk='as:'+k,show=nwMore[mk]?l:l.slice(0,NW_LIMIT);
+    return `<div class="nw-acol"><div class="nw-acol-head"><b>${name}</b><span class="nw-count ${cls}">${l.length}</span></div><div class="nw-row-where">${sharedWith[k]?'+ '+sharedWith[k]+' κοινές με άλλους':'Μόνο δικές του'}</div>${show.map(titem).join('')||'<div class="nw-quiet">Καμία νέα εργασία.</div>'}${l.length>NW_LIMIT?`<a href="#" class="nw-more" data-k="${mk}" onclick="event.preventDefault();nwToggleMore(this.dataset.k)">${nwMore[mk]?'Λιγότερες':'+ '+(l.length-NW_LIMIT)+' ακόμα →'}</a>`:''}</div>`;};
+  const multi=(title,sub,map,pre)=>{const ks=Object.keys(map).sort((a,b)=>map[b].length-map[a].length||a.localeCompare(b,'el'));const tot=ks.reduce((a,k)=>a+map[k].length,0);
+    return `<div class="nw-acol"><div class="nw-acol-head"><b>${title}</b><span class="nw-count">${tot}</span></div><div class="nw-row-where">${sub}</div>${ks.map(k=>{const pk=pre+k,op=nwPerson===pk;return `<div class="nw-prow${op?' open':''}" data-k="${escapeHtmlAttr(pk)}" onclick="nwTogglePerson(this.dataset.k)"><span>${op?'▾':'▸'} ${escapeHtml(k)}</span><span>${map[k].length}</span></div>${op?map[k].map(titem).join(''):''}`;}).join('')||'<div class="nw-quiet">Καμία.</div>'}${ks.length?'<div class="nw-row-where" style="margin-top:6px">Πάτα ένα όνομα για τη λίστα του</div>':''}</div>`;};
+  const chips=D.newProjects.length?'<div class="nw-chips top"><b>Νέα projects:</b>'+D.newProjects.map(p=>`<button class="nw-chip green" onclick="nwShowProject('${p.id}')">${escapeHtml(p.name||'')} · ${nwTaskCount(p)}</button>`).join('')+'</div>':'';
+  return chips+'<div class="nw-acols">'+col('stef','Στέφανος','as-stefanos')+col('petros','Πέτρος','as-petros')+multi('Προσωπικό','Όσες έχουν μόνο ένα άτομο',personal,'p:')+multi('Κοινές','Με δύο υπεύθυνους',shared,'s:')+'</div>';
+}
+// 6. Λίστα εργασιών (η αρχική προβολή)
+function nwViewList(D){
+  const rows=D.all;
+  if(!rows.length)return nwEmpty('Καμία νέα εργασία σε αυτό το διάστημα.');
+  return '<div class="new-tasks-list">'+rows.map(({t,p,ph})=>{
     const d=new Date(t.createdAt).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     return `<a class="new-task-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">
       <span style="width:9px;height:9px;border-radius:50%;background:${p.color};flex-shrink:0"></span>
       <div class="new-task-main"><div class="new-task-name">${escapeHtml(t.name||'')}</div><div class="new-task-where">📁 ${escapeHtml(p.name||'')} · ${escapeHtml(ph.name||'')}${t.assignee?' · 👤 '+escapeHtml(t.assignee):''}</div></div>
       <span class="new-task-date">${d}</span>
-    </a>`;}).join(''):'<div class="new-tasks-empty">Καμία νέα εργασία σε αυτό το διάστημα.</div>';
-  return `<div class="new-tasks-panel"><div class="new-tasks-head">✨ Νέες εργασίες (${rows.length}) <span>${newDaysLabel(filterNewDays)} · όλα τα projects</span></div><div class="new-tasks-list">${list}</div></div>`;
+    </a>`;}).join('')+'</div>';
 }
-function goToTask(projId,phId,taskId){navigateToNotifCtx({projId,phId,taskId});}
+function renderNewTasksPanel(){
+  if(!filterNewDays)return'';
+  const D=newsData(filterNewDays);
+  const body={projects:nwViewProjects,timeline:nwViewTimeline,bygroup:nwViewByGroup,twocol:nwViewTwoCol,byassignee:nwViewByAssignee,list:nwViewList}[newsView](D);
+  const lbl=newDaysLabel(filterNewDays);
+  return `<div class="new-tasks-panel nw-panel"><div class="nw-head"><div class="nw-title">✨ Νέα στο ProjectFlow</div><div class="nw-sub">${lbl.charAt(0).toUpperCase()+lbl.slice(1)} · ${nwPl(D.newProjects.length,'νέο project','νέα projects')} · ${nwPl(D.all.length,'νέα εργασία','νέες εργασίες')}</div></div>
+    <div class="nw-tabs">${NEWS_VIEWS.map(([k,l])=>`<button class="nw-tab${newsView===k?' active':''}" onclick="setNewsView('${k}')">${l}</button>`).join('')}</div>
+    <div class="nw-body nw-v-${newsView}">${body}</div></div>`;
+}
+
 function priorityBadgeHtml(proj,onclick){
   const pi=PRIORITY_INFO[proj.priority]||PRIORITY_INFO.p2;
   return '<button class="proj-priority-badge '+pi.cls+'" onclick="'+onclick+'" title="Κλικ → κυκλική αλλαγή P1/P2/P3">'+pi.label+'</button>';
@@ -3214,7 +3467,8 @@ function renderApprovalModal(){
   if(!x){closeApproval();return;}
   const isTask=apprCtx.kind==='task';
   document.getElementById('appr-title').textContent='✋ Έγκριση '+(isTask?'εργασίας':'φάσης');
-  document.getElementById('appr-sub').textContent=x.e.name+' — '+x.p.name+(isTask?' · '+x.ph.name:'');
+  document.getElementById('appr-sub').innerHTML=`<a href="#" class="appr-open" onclick="event.preventDefault();openApprovalTarget()" title="${isTask?'Άνοιγμα εργασίας (σχόλια, συνημμένα, σημειώσεις)':'Μετάβαση στη φάση'}"><b>${escapeHtml(x.e.name||'')} ↗</b><span>${escapeHtml(x.p.name||'')}${isTask?' · '+escapeHtml(x.ph.name||''):''}</span></a>`;
+  const openBtn=`<button class="btn btn-ghost" style="margin-right:auto" onclick="openApprovalTarget()">↗ Άνοιγμα ${isTask?'εργασίας':'φάσης'}</button>`;
   const a=x.e.approval;
   const fmt=ts=>ts?new Date(ts).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'';
   let html='';
@@ -3224,10 +3478,10 @@ function renderApprovalModal(){
     if(a.note)html+=`<div class="appr-note">${escapeHtml(a.note)}</div>`;
     if(iAmApprover){
       html+=`<div class="form-group"><label class="form-label">Σχόλιο απόφασης (προαιρετικό)</label><textarea class="form-input" id="appr-decision-note" rows="3" placeholder="π.χ. τι χρειάζεται αλλαγή..."></textarea></div>
-      <div class="appr-actions"><button class="btn btn-ghost" onclick="closeApproval()">Κλείσιμο</button><button class="btn appr-btn-changes" onclick="decideApproval('changes')">🔁 Θέλει αλλαγές</button><button class="btn appr-btn-ok" onclick="decideApproval('approved')">✅ Έγκριση</button></div>`;
+      <div class="appr-actions">${openBtn}<button class="btn btn-ghost" onclick="closeApproval()">Κλείσιμο</button><button class="btn appr-btn-changes" onclick="decideApproval('changes')">🔁 Θέλει αλλαγές</button><button class="btn appr-btn-ok" onclick="decideApproval('approved')">✅ Έγκριση</button></div>`;
     }else{
       html+=`<div class="appr-hint">Την απόφαση την παίρνει ${escapeHtml(getDisplayName(a.approver))}.</div>
-      <div class="appr-actions"><button class="btn btn-ghost" onclick="closeApproval()">Κλείσιμο</button><button class="btn btn-ghost" onclick="cancelApproval()">Ακύρωση αιτήματος</button><button class="btn btn-primary" onclick="remindApproval()">🔔 Υπενθύμιση στο Slack</button></div>`;
+      <div class="appr-actions">${openBtn}<button class="btn btn-ghost" onclick="closeApproval()">Κλείσιμο</button><button class="btn btn-ghost" onclick="cancelApproval()">Ακύρωση αιτήματος</button><button class="btn btn-primary" onclick="remindApproval()">🔔 Υπενθύμιση στο Slack</button></div>`;
     }
   }else{
     if(a&&APPROVAL_INFO[a.status]){
@@ -3242,7 +3496,7 @@ function renderApprovalModal(){
     html+=`<div class="form-group"><label class="form-label">${a?'Νέο αίτημα — ποιος εγκρίνει':'Ποιος εγκρίνει'}</label><select class="form-select" id="appr-approver">${opts}</select></div>
     <div class="form-group"><label class="form-label">Μήνυμα (προαιρετικό)</label><textarea class="form-input" id="appr-note" rows="3" placeholder="Τι θέλεις να δει / να εγκρίνει..."></textarea></div>
     <div class="appr-hint">Ο εγκρίνων ειδοποιείται με προσωπικό μήνυμα στο Slack και βλέπει το αίτημα στο dashboard.</div>
-    <div class="appr-actions"><button class="btn btn-ghost" onclick="closeApproval()">Άκυρο</button>${a?'<button class="btn btn-ghost" onclick="cancelApproval()">Αφαίρεση έγκρισης</button>':''}<button class="btn btn-primary" onclick="requestApproval()">✋ Αποστολή για έγκριση</button></div>`;
+    <div class="appr-actions">${openBtn}<button class="btn btn-ghost" onclick="closeApproval()">Άκυρο</button>${a?'<button class="btn btn-ghost" onclick="cancelApproval()">Αφαίρεση έγκρισης</button>':''}<button class="btn btn-primary" onclick="requestApproval()">✋ Αποστολή για έγκριση</button></div>`;
   }
   body.innerHTML=html;
 }
@@ -3261,6 +3515,40 @@ function apprAfterChange(){
   saveData();
   closeApproval();
   renderCurrentView();
+  if(chatCtx)renderTaskChat(); // ανανέωση της μπάρας έγκρισης μέσα στο συρτάρι της εργασίας
+}
+// Από το παράθυρο έγκρισης: άνοιγμα της ίδιας της εργασίας (συρτάρι με σχόλια, συνημμένα, σημειώσεις) ή μετάβαση στη φάση
+function openApprovalTarget(){
+  const c=apprCtx;if(!c)return;
+  closeApproval();
+  navigateToNotifCtx({projId:c.projId,phId:c.phId,taskId:c.kind==='task'?c.taskId:null});
+  if(c.kind==='task')setTimeout(()=>openTaskChat(c.projId,c.phId,c.taskId),450);
+}
+// Απόφαση απευθείας μέσα από το συρτάρι της εργασίας
+function decideFromChat(status){
+  if(!chatCtx)return;
+  apprCtx={kind:'task',projId:chatCtx.projId,phId:chatCtx.phId,taskId:chatCtx.taskId};
+  decideApproval(status,(document.getElementById('chat-appr-note')||{}).value||'');
+}
+function openApprovalFromChat(){if(chatCtx)openApproval('task',chatCtx.projId,chatCtx.phId,chatCtx.taskId);}
+function renderChatTaskTop(task){
+  const box=document.getElementById('chat-task-top');if(!box)return;
+  let h='';
+  const a=task&&task.approval;
+  if(a&&APPROVAL_INFO[a.status]){
+    const i=APPROVAL_INFO[a.status];
+    const fmt=ts=>ts?new Date(ts).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}):'';
+    if(a.status==='pending'){
+      const mine=a.approver===myEmail();
+      h+=`<div class="chat-appr-bar">✋ <b>Προς έγκριση</b> από ${escapeHtml(getDisplayName(a.approver))}<br><small>Ζητήθηκε από ${escapeHtml(getDisplayName(a.requestedBy))} · ${fmt(a.requestedAt)}</small>${a.note?`<div class="appr-note">${escapeHtml(a.note)}</div>`:''}`
+        +(mine?`<input id="chat-appr-note" placeholder="Σχόλιο απόφασης (προαιρετικό)" maxlength="500"><div class="chat-appr-btns"><button class="btn appr-btn-changes" onclick="decideFromChat('changes')">🔁 Θέλει αλλαγές</button><button class="btn appr-btn-ok" onclick="decideFromChat('approved')">✅ Έγκριση</button></div>`
+               :`<div style="margin-top:6px"><a class="chat-appr-link" onclick="openApprovalFromChat()">Λεπτομέρειες / υπενθύμιση</a></div>`)+'</div>';
+    }else{
+      h+=`<div class="chat-appr-bar ${i.cls}">${i.icon} <b>${i.label}</b> από ${escapeHtml(getDisplayName(a.decidedBy))} <small>· ${fmt(a.decidedAt)}</small>${a.decisionNote?`<div class="appr-note">${escapeHtml(a.decisionNote)}</div>`:''}<div style="margin-top:6px"><a class="chat-appr-link" onclick="openApprovalFromChat()">Νέο αίτημα / λεπτομέρειες</a></div></div>`;
+    }
+  }
+  if(task&&task.notes&&String(task.notes).trim())h+=`<div class="chat-task-notes"><b>📝 Σημειώσεις</b>${escapeHtml(task.notes)}</div>`;
+  box.innerHTML=h;
 }
 function requestApproval(){
   const x=apprCtx?apprEntity(apprCtx):null;if(!x)return;
@@ -3278,11 +3566,11 @@ function requestApproval(){
   });
   apprAfterChange();
 }
-function decideApproval(status){
+function decideApproval(status,noteOverride){
   const x=apprCtx?apprEntity(apprCtx):null;if(!x||!x.e.approval)return;
   const a=x.e.approval;
   if(a.status!=='pending'||a.approver!==myEmail())return;
-  const dn=(document.getElementById('appr-decision-note')||{}).value||'';
+  const dn=typeof noteOverride==='string'?noteOverride:((document.getElementById('appr-decision-note')||{}).value||'');
   a.status=status;a.decidedBy=myEmail();a.decidedAt=Date.now();a.decisionNote=dn.trim();
   const i=APPROVAL_INFO[status],L=apprLabels(x),me=getDisplayName(myEmail());
   apprHist(x,status==='approved'?'approval_approved':'approval_changes',a.decisionNote);
@@ -3480,6 +3768,7 @@ function getChatTask(){
 function renderTaskChat(){
   const task=getChatTask();
   const thread=document.getElementById('chat-thread');
+  renderChatTaskTop(task);
   renderChatTaskFiles(task);
   if(!task){thread.innerHTML='';return;}
   const comments=task.comments||[];
@@ -4086,6 +4375,7 @@ firebase.auth().onAuthStateChanged(function(user){
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-shrink:0"><button class="chat-drawer-hist" onclick="if(chatCtx)openHistory(chatCtx.projId,chatCtx.taskId)" title="Ιστορικό εργασίας">🕘 Ιστορικό</button><button class="chat-drawer-close" onclick="closeTaskChat()">✕</button></div>
   </div>
+  <div class="chat-task-top" id="chat-task-top"></div>
   <div class="chat-task-files" id="chat-task-files"></div>
   <div class="chat-thread" id="chat-thread"></div>
   <div class="chat-drawer-footer">
