@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>ProjectFlow - Έλεγχος αλλαγών</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:24px;color:#1a1d2e;max-width:1000px}
+h1{font-size:20px}h2{font-size:16px;margin-top:24px}
+#status{padding:10px 14px;border-radius:8px;background:#eef2ff;font-weight:600}
+#status.err{background:#fef2f2;color:#b91c1c}#status.ok{background:#ecfdf5;color:#047857}
+li{margin:4px 0}button{font-size:15px;padding:8px 16px;margin-top:16px;cursor:pointer}
+pre{background:#f3f4f6;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12px}
+.muted{color:#6b7280;font-size:13px}
+</style>
+</head>
+<body>
+<h1>ProjectFlow - Έλεγχος αλλαγών από άλλους</h1>
+<p class="muted">Μόνο ανάγνωση: η σελίδα δεν γράφει τίποτα στη βάση του ProjectFlow. Το αντίγραφο σύγκρισης φυλάγεται μόνο σε αυτόν τον browser (localStorage). Κλειδί αντιγράφου: <b id="key"></b></p>
+<div id="status">Φόρτωση...</div>
+<div id="result"></div>
+<button id="save" style="display:none">Αποθήκευση νέου αντιγράφου σύγκρισης</button>
+<div id="saved"></div>
+<h2>Δεδομένα (JSON)</h2>
+<pre id="out"></pre>
+<script>
+const FIREBASE_CONFIG = {
+apiKey:            "AIzaSyD20HCVLuVCZW6OFinPLZn_bBZleI7Mgo0",
+authDomain:        "english-groups.firebaseapp.com",
+databaseURL:       "https://english-groups-default-rtdb.europe-west1.firebasedatabase.app",
+projectId:         "english-groups",
+storageBucket:     "english-groups.firebasestorage.app",
+messagingSenderId: "997374537570",
+appId:             "1:997374537570:web:7af6ee101c86aaf273c63b"
+};
+// Κλειδί αντιγράφου: ?key=pf-claude-snap ή pf-grok-snap (προεπιλογή). Μόνο κλειδιά της μορφής pf-...-snap,
+// ώστε να μην μπορεί ποτέ να αγγίξει τα δικά του κλειδιά του ProjectFlow (pf-data, pf-autobackups κ.λπ.).
+const qKey = new URLSearchParams(location.search).get('key') || 'pf-grok-snap';
+const K = /^pf-[a-z0-9]{1,30}-snap$/.test(qKey) ? qKey : 'pf-grok-snap';
+document.getElementById('key').textContent = K;
+const ME='stefkoufopoulos@gmail.com';
+const NM={'grammateiaapotheke@gmail.com':'Πέτρος','stefkoufopoulos@gmail.com':'Στέφανος'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function setStatus(t,cls){const s=$('status');s.textContent=t;s.className=cls||''}
+
+firebase.initializeApp(FIREBASE_CONFIG);
+let started=false;
+firebase.auth().onAuthStateChanged(u=>{
+if(!u){setStatus('NOT_LOGGED_IN: δεν είσαι συνδεδεμένος. Άνοιξε πρώτα το ProjectFlow και συνδέσου.','err');$('out').textContent=JSON.stringify({error:'NOT_LOGGED_IN'});return}
+if(started)return;started=true;
+run().catch(e=>{setStatus('ΣΦΑΛΜΑ: '+e.message,'err');$('out').textContent=JSON.stringify({error:String(e.message||e)})});
+});
+
+async function run(){
+const H=s=>{let h=2166136261;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
+const LBL={name:'όνομα',status:'status',priority:'προτεραιότητα',assignee:'υπεύθυνος',notes:'σημειώσεις',description:'περιγραφή',weekStart:'εβδ. αρχής',weekEnd:'εβδ. τέλους',startDate:'ημ. έναρξης',totalWeeks:'εβδομάδες',color:'χρώμα',groupId:'ομάδα',text:'κείμενο',imageData:'φωτογραφία',order:'σειρά',pos:'θέση'};
+const db=firebase.database(),now=Date.now();
+const d=(await db.ref('tracker-data').once('value')).val()||{}, g=(await db.ref('tracker-groups').once('value')).val()||{};
+const cur={};
+const add=(id,kind,label,obj,extra)=>{const f={};for(const [k,v] of Object.entries(obj||{})){if(v===null||typeof v==='object')continue;f[k]=(typeof v==='string'&&v.length>(k==='text'?200:60))?v.slice(0,k==='text'?150:50)+'…#'+H(v):v}Object.assign(f,extra||{});cur[id]={k:kind,l:label,f}};
+for(const [gid,gr] of Object.entries(g))add('g:'+gid,'Ομάδα',gr.name,gr);
+(d.projects||[]).forEach(p=>{add('p:'+p.id,'Project',p.name,p);
+(p.files||[]).forEach(f=>add('f:'+p.id+':'+(f.id||f.url||f.name),'Αρχείο',p.name+' / '+f.name,{name:f.name,by:f.uploadedBy,ts:f.ts}));
+(p.phases||[]).forEach(ph=>{add('h:'+ph.id,'Φάση',p.name+' / '+ph.name,ph);
+(ph.files||[]).forEach(f=>add('f:'+ph.id+':'+(f.id||f.url||f.name),'Αρχείο',p.name+' / '+ph.name+' / '+f.name,{name:f.name,by:f.uploadedBy,ts:f.ts}));
+(ph.tasks||[]).forEach(t=>{add('t:'+t.id,'Εργασία',p.name+' / '+t.name,t,{ph:ph.id,pr:p.id});
+(t.files||[]).forEach(f=>add('f:'+t.id+':'+(f.id||f.url||f.name),'Αρχείο',p.name+' / '+t.name+' / '+f.name,{name:f.name,by:f.uploadedBy,ts:f.ts}));
+(t.comments||[]).forEach(c=>add('c:'+c.id,'Σχόλιο',p.name+' / '+t.name,{text:c.text,by:c.authorEmail,ts:c.ts,imageData:c.imageData?'#'+H(c.imageData):''}));});});});
+const newSnap=JSON.stringify({t:now,s:cur});
+let st=null;try{const raw=localStorage.getItem(K);st=raw?JSON.parse(raw):null}catch(e){st=null}
+if(!st){
+localStorage.setItem(K,newSnap);
+const o={baseline:true,key:K,items:Object.keys(cur).length};
+setStatus('Δεν υπήρχε αντίγραφο: φτιάχτηκε τώρα νέο αντίγραφο αναφοράς ('+o.items+' στοιχεία).','ok');
+$('out').textContent=JSON.stringify(o);return;
+}
+const since=st.t,prev=st.s;
+const n=Object.values((await db.ref('tracker-notifications').orderByChild('ts').startAt(since+1).once('value')).val()||{});
+const sess={};n.forEach(x=>{if(x.by)sess[x.sessionId]=x.by;else{const m=(x.body||'').match(/^(Πέτρος Σέρβος|Στέφανος Κουφόπουλος)(:| έστειλε| επισύναψε| διέγραψε)/);if(m)sess[x.sessionId]=m[1].startsWith('Στέφ')?ME:'grammateiaapotheke@gmail.com'}});
+const who=(id,o)=>{if(o&&o.by)return o.by;const raw=id.split(':')[1];let w=null;for(const x of n){const c=x.ctx||{};if([c.taskId,c.phId,c.projId].some(v=>v&&v===raw)||(!x.ctx&&id[0]==='g')){const b=x.by||sess[x.sessionId];if(b){w=b;break}}}return w};
+const t=ts=>new Date(ts).toLocaleString('el-GR',{timeZone:'Europe/Athens',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+const ch=[];
+for(const [id,e] of Object.entries(cur)){const p=prev[id];if(!p){ch.push({w:who(id,e.f),s:`ΝΕΟ ${e.k}: ${e.l}`+(e.k==='Σχόλιο'?` - «${String(e.f.text||'').replace(/…#\w+$/,'…')}»${e.f.imageData?' [+ φωτογραφία]':''}`:'')});continue}
+const diffs=[];for(const k of new Set([...Object.keys(p.f),...Object.keys(e.f)])){if(['ts','createdAt','open','ph','pr','by'].includes(k))continue;if(String(p.f[k]??'')!==String(e.f[k]??''))diffs.push((LBL[k]||k)+(k==='imageData'||k==='color'?'':`: «${String(p.f[k]??'').replace(/…#\w+$/,'…').slice(0,60)}» → «${String(e.f[k]??'').replace(/…#\w+$/,'…').slice(0,80)}»`))}
+if(e.f.ph!==p.f.ph)diffs.push('μετακινήθηκε σε άλλη φάση');
+if(diffs.length)ch.push({w:who(id,e.f),s:`ΑΛΛΑΓΗ ${e.k}: ${e.l} - ${diffs.join('; ')}`});}
+for(const [id,p] of Object.entries(prev))if(!cur[id])ch.push({w:who(id,p.f),s:`ΔΙΑΓΡΑΦΗ ${p.k}: ${p.l}`});
+const out={key:K,since:t(since),now,others:[],mine:0,unknown:[]};
+ch.forEach(c=>{if(c.w===ME)out.mine++;else if(c.w)out.others.push((NM[c.w]||c.w)+': '+c.s);else out.unknown.push(c.s)});
+setStatus(`Έλεγχος ολοκληρώθηκε. Από ${out.since}: ${out.others.length} από άλλους, ${out.unknown.length} χωρίς όνομα, ${out.mine} δικές σου.`,'ok');
+let h='<h2>Από άλλους ('+out.others.length+')</h2><ul>'+out.others.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+h+='<h2>Χωρίς στοιχείο ποιος τις έκανε ('+out.unknown.length+')</h2><ul>'+out.unknown.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+$('result').innerHTML=h;
+$('out').textContent=JSON.stringify(out);
+const b=$('save');b.style.display='inline-block';
+b.onclick=()=>{localStorage.setItem(K,newSnap);b.disabled=true;$('saved').textContent='SAVED: αποθηκεύτηκε νέο αντίγραφο σύγκρισης ('+t(now)+').'};
+}
+</script>
+</body>
+</html>
