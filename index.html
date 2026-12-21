@@ -495,8 +495,13 @@ select.assignee-select option{background:#fff;color:#1a1d2e;font-weight:400}
 /* TASK COMMENTS DRAWER */
 .chat-overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:200;display:none;opacity:0;transition:opacity .2s}
 .chat-overlay.open{display:block;opacity:1}
-.chat-drawer{position:fixed;top:0;right:-420px;width:400px;max-width:92vw;height:100vh;background:var(--surface);box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:201;display:flex;flex-direction:column;transition:right .25s cubic-bezier(.2,.8,.3,1)}
-.chat-drawer.open{right:0}
+.chat-drawer{position:fixed;top:0;right:0;width:400px;max-width:92vw;height:100vh;background:var(--surface);box-shadow:-8px 0 30px rgba(0,0,0,.18);z-index:201;display:flex;flex-direction:column;transform:translateX(calc(100% + 40px));visibility:hidden;transition:transform .25s cubic-bezier(.2,.8,.3,1),visibility 0s .25s}
+.chat-drawer.open{transform:none;visibility:visible;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+.chat-drawer.resizing{transition:none;user-select:none}
+/* Λαβή στην αριστερή άκρη: σύρσιμο αλλάζει το πλάτος του συρταριού, διπλό κλικ το επαναφέρει */
+.chat-resize{position:absolute;left:-5px;top:0;bottom:0;width:12px;cursor:ew-resize;z-index:3;display:flex;align-items:center;justify-content:center;touch-action:none}
+.chat-resize::before{content:'';width:4px;height:44px;border-radius:99px;background:#c7cbe0;transition:background .15s,height .15s}
+.chat-resize:hover::before,.chat-drawer.resizing .chat-resize::before{background:var(--accent);height:72px}
 .chat-drawer-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .chat-drawer-title{font-weight:700;font-size:15px;color:var(--text1);line-height:1.4}
 .chat-drawer-sub{font-size:12px;color:var(--text3);margin-top:3px}
@@ -505,6 +510,7 @@ select.assignee-select option{background:#fff;color:#1a1d2e;font-weight:400}
 .chat-task-files{display:none;padding:12px 20px;border-bottom:1px solid var(--border);background:#f8fafc;max-height:34vh;overflow-y:auto;flex-shrink:0}
 .chat-task-files-title{font-size:11.5px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
 .chat-task-files .file-chip{margin-bottom:6px;background:#fff}
+.chat-task-files .file-chip-name{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.35}
 .chat-task-files .file-chip:last-child{margin-bottom:0}
 .pf-modal{background:var(--surface);border-radius:16px;width:100%;max-width:940px;height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2);overflow:hidden}
 .pf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px 12px}
@@ -713,13 +719,13 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .chat-msg.theirs{align-self:flex-start;align-items:flex-start}
 .chat-msg-meta{font-size:11px;color:var(--text3);margin-bottom:3px;padding:0 3px;display:flex;align-items:center;gap:6px}
 .chat-msg-meta b{color:var(--text2)}
-.chat-msg-bubble-wrap{position:relative;display:flex;align-items:center;gap:6px}
+.chat-msg-bubble-wrap{position:relative;display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
 .chat-msg.mine .chat-msg-bubble-wrap{flex-direction:row-reverse}
-.chat-msg-bubble{padding:9px 13px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.chat-msg-bubble{min-width:0;padding:9px 13px;border-radius:14px;font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 .chat-msg-bubble a{color:inherit;text-decoration:underline;word-break:break-all}
 .chat-msg.mine .chat-msg-bubble{background:var(--accent);color:#fff;border-bottom-right-radius:4px}
 .chat-msg.theirs .chat-msg-bubble{background:var(--bg);color:var(--text1);border:1px solid var(--border);border-bottom-left-radius:4px}
-.chat-msg-actions{display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.chat-msg-actions{display:flex;gap:2px;opacity:0;transition:opacity .15s;flex-shrink:0}
 .chat-msg:hover .chat-msg-actions{opacity:1}
 .chat-msg-action-btn{background:none;border:none;cursor:pointer;font-size:12px;padding:4px;border-radius:6px;color:var(--text3);line-height:1}
 .chat-msg-action-btn:hover{background:var(--bg);color:var(--text1)}
@@ -739,11 +745,11 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .chat-attach-btn{background:var(--bg);border:1.5px solid var(--border);border-radius:10px;width:38px;height:38px;font-size:16px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
 .chat-attach-btn:hover{background:var(--accent-l);border-color:var(--accent)}
 .chat-attach-btn:disabled{opacity:.5;cursor:wait}
-.chat-file-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.15);margin-top:2px}
+.chat-file-chip{white-space:normal;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.15);margin-top:2px}
 .chat-msg.theirs .chat-file-chip{background:var(--surface);border:1px solid var(--border)}
 .chat-file-chip-icon{font-size:18px;flex-shrink:0}
 .chat-file-chip-info{flex:1;min-width:0}
-.chat-file-chip-name{font-size:12.5px;font-weight:600;text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:inherit}
+.chat-file-chip-name{font-size:12.5px;font-weight:600;text-decoration:none;display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35;color:inherit}
 .chat-file-chip-name:hover{text-decoration:underline}
 .chat-file-chip-meta{font-size:10.5px;opacity:.75;margin-top:1px}
 .chat-input-row{display:flex;gap:8px;align-items:flex-end;padding:14px 16px}
@@ -3816,6 +3822,25 @@ document.addEventListener('mousedown',e=>{
   if(p&&p.classList.contains('open')&&!e.target.closest('#search-panel,.sb-search'))closeSearch(false);
 });
 
+// ── ΠΛΑΤΟΣ ΣΥΡΤΑΡΙΟΥ ΣΧΟΛΙΩΝ (λαβή στην αριστερή άκρη, αποθήκευση ανά χρήστη στο localStorage 'pf-chat-width') ──
+const CHAT_W_DEFAULT=400,CHAT_W_MIN=340,CHAT_W_MAX=1000;
+function clampChatWidth(w){return Math.round(Math.max(CHAT_W_MIN,Math.min(w,CHAT_W_MAX,window.innerWidth*0.92)));}
+function applyChatWidth(w){const d=document.getElementById('chat-drawer');if(d)d.style.width=clampChatWidth(w)+'px';}
+function initChatResize(){
+  const d=document.getElementById('chat-drawer'),h=document.getElementById('chat-resize');
+  if(!d||!h)return;
+  let saved=0;try{saved=parseInt(localStorage.getItem('pf-chat-width'))||0;}catch(e){}
+  if(saved)applyChatWidth(saved);
+  let drag=false;
+  h.addEventListener('pointerdown',e=>{drag=true;d.classList.add('resizing');try{h.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
+  h.addEventListener('pointermove',e=>{if(drag)applyChatWidth(window.innerWidth-e.clientX);});
+  const end=()=>{if(!drag)return;drag=false;d.classList.remove('resizing');try{localStorage.setItem('pf-chat-width',String(parseInt(d.style.width)||CHAT_W_DEFAULT));}catch(_){}};
+  h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
+  h.addEventListener('dblclick',()=>{d.style.width=CHAT_W_DEFAULT+'px';try{localStorage.removeItem('pf-chat-width');}catch(_){}});
+  window.addEventListener('resize',()=>{if(d.style.width)applyChatWidth(parseInt(d.style.width));});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initChatResize);else initChatResize();
+
 // ── TASK COMMENTS (DRAWER CHAT) ──
 const USER_DISPLAY_NAMES={
   'grammateiaapotheke@gmail.com':'Πέτρος Σέρβος',
@@ -4527,6 +4552,7 @@ firebase.auth().onAuthStateChanged(function(user){
 <div class="search-panel" id="search-panel"></div>
 <div class="chat-overlay" id="chat-overlay"></div>
 <div class="chat-drawer" id="chat-drawer">
+  <div class="chat-resize" id="chat-resize" title="Σύρε για αλλαγή πλάτους · διπλό κλικ για επαναφορά"></div>
   <div class="chat-drawer-header">
     <div>
       <div class="chat-drawer-title" id="chat-drawer-title">Εργασία</div>
