@@ -52,6 +52,32 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .sb-nav-item.active{background:rgba(99,102,241,.25);color:#fff}
 .sb-nav-icon{font-size:16px;width:20px;text-align:center}
 .sb-section{padding:8px 12px}
+.sb-search{position:relative;margin:2px 12px 4px;flex-shrink:0}
+.sb-search input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius-sm);color:#fff;font-family:'Figtree',sans-serif;font-size:13px;padding:8px 54px 8px 30px;outline:none}
+.sb-search input::placeholder{color:var(--sidebar-text);opacity:.7}
+.sb-search input:focus{border-color:#818cf8;background:rgba(255,255,255,.1)}
+.sb-search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.7;pointer-events:none}
+.sb-search-kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--sidebar-text);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:1px 5px;pointer-events:none;opacity:.8}
+.sb-search input:not(:placeholder-shown)~.sb-search-kbd{display:none}
+.sb-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--sidebar-text);cursor:pointer;font-size:12px;padding:4px 6px}
+.sb-search-clear:hover{color:#fff}
+.search-panel{display:none;position:fixed;z-index:260;width:min(520px,calc(100vw - 270px));max-height:min(72vh,640px);overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.22);padding:6px}
+.search-panel.open{display:block}
+.sr-head{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);padding:8px 10px 4px}
+.sr-item{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:8px;text-decoration:none;color:inherit;cursor:pointer}
+.sr-item.sel{background:var(--accent-l)}
+.sr-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;margin-top:4px}
+.sr-dot-task{background:transparent;border:2px solid;border-radius:50%;box-sizing:border-box}
+.sr-main{flex:1;min-width:0}
+.sr-name{font-size:13.5px;font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.sr-snip{font-size:12px;color:var(--text2);margin-top:1px;overflow-wrap:anywhere}
+.sr-meta{font-size:11.5px;color:var(--text3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-item mark{background:#fef08a;color:inherit;border-radius:2px;padding:0}
+.sr-status{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.sr-more,.sr-foot{font-size:11.5px;color:var(--text3);padding:6px 10px}
+.sr-foot{border-top:1px solid var(--border);margin-top:4px}
+.sr-empty{padding:22px 16px;text-align:center;font-size:13px;color:var(--text2);line-height:1.6}
+.sr-empty small{color:var(--text3)}
 .sb-section-head{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;margin-bottom:4px}
 .sb-section-label{font-size:11px;font-weight:600;color:var(--sidebar-text);letter-spacing:.8px;text-transform:uppercase}
 .sb-add-btn{background:rgba(255,255,255,.1);border:none;color:var(--sidebar-text);width:22px;height:22px;border-radius:5px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
@@ -803,6 +829,12 @@ a.appr-open span{font-size:12px;color:var(--text2)}
       <span class="sb-nav-icon">⊞</span> Dashboard
     </a>
   </nav>
+  <div class="sb-search">
+    <span class="sb-search-icon">🔍</span>
+    <input id="sb-search" type="text" placeholder="Αναζήτηση" autocomplete="off" spellcheck="false" aria-label="Αναζήτηση project ή εργασίας" oninput="renderSearch()" onfocus="renderSearch()" onkeydown="searchKey(event)">
+    <span class="sb-search-kbd" id="sb-search-kbd">Ctrl K</span>
+    <button class="sb-search-clear" id="sb-search-clear" title="Καθαρισμός" onclick="clearSearch()" style="display:none">✕</button>
+  </div>
   <div class="sb-section">
     <div class="sb-section-head">
       <span class="sb-section-label">Projects</span>
@@ -3658,6 +3690,132 @@ function testSlack(i){
     .then(()=>showToast('📨 Το δοκιμαστικό μήνυμα στάλθηκε — έλεγξε το Slack')).catch(()=>showToast('⚠️ Το μήνυμα δεν έφυγε (έλεγξε το URL ή τη σύνδεση)'));
 }
 
+// ── ΑΝΑΖΗΤΗΣΗ (πλαϊνή μπάρα, Ctrl+K) ──
+// Ψάχνει σε όνομα/περιγραφή project και όνομα/σημειώσεις εργασίας, σε ΟΛΑ τα projects. Μόνο ανάγνωση.
+// Δεν μετράνε τόνοι, διαλυτικά, κεφαλαία και τελικό ς. Πολλές λέξεις = πρέπει να υπάρχουν όλες.
+const SEARCH_MAX_PROJECTS=8,SEARCH_MAX_TASKS=20;
+let searchHits=[],searchSel=0;
+// Κανονικοποίηση χαρακτήρα προς χαρακτήρα, ώστε το κείμενο να κρατά το ίδιο μήκος (χρειάζεται για την επισήμανση)
+function searchNorm(s){
+  s=String(s||'');let out='';
+  for(let i=0;i<s.length;i++){
+    let c=s.charAt(i).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    c=c.length?c.charAt(0):' ';
+    out+=(c==='ς'?'σ':c);
+  }
+  return out;
+}
+// Κάθε λέξη ψάχνεται όπως γράφτηκε και, αν δεν βρεθεί, χωρίς την κατάληξή της,
+// ώστε «αγγλικα» να βρίσκει και «Αγγλικών», «διαγνωστικο» και «διαγνωστικά».
+function searchStem(t){
+  if(t.length<5)return t;
+  const s=t.replace(/(ων|ου|ησ|εσ|οσ|ασ|οι|α|η|ο|ι|ε|υ|ω|σ|ν)$/,'');
+  return s.length>=4?s:t;
+}
+function searchTerms(q){return searchNorm(q).split(/\s+/).filter(Boolean).map(t=>({t,s:searchStem(t)}));}
+function searchHas(hay,term){return hay.indexOf(term.t)!==-1||hay.indexOf(term.s)!==-1;}
+function searchNeedle(hay,term){return hay.indexOf(term.t)!==-1?term.t:term.s;}
+function searchMark(text,terms){
+  text=String(text||'');const n=searchNorm(text);const marks=new Array(text.length).fill(false);
+  terms.forEach(term=>{const t=searchNeedle(n,term);let i=n.indexOf(t);while(i!==-1){for(let k=i;k<i+t.length;k++)marks[k]=true;i=n.indexOf(t,i+t.length);}});
+  let h='',open=false,buf='';
+  const flush=()=>{if(buf){h+=open?'<mark>'+escapeHtml(buf)+'</mark>':escapeHtml(buf);buf='';}};
+  for(let i=0;i<text.length;i++){if(marks[i]!==open){flush();open=marks[i];}buf+=text.charAt(i);}
+  flush();return h;
+}
+// Απόσπασμα γύρω από το πρώτο ταίριασμα (για περιγραφές και σημειώσεις)
+function searchSnippet(text,terms){
+  text=String(text||'').replace(/\s+/g,' ');const n=searchNorm(text);
+  let pos=-1;terms.forEach(term=>{const i=n.indexOf(searchNeedle(n,term));if(i!==-1&&(pos===-1||i<pos))pos=i;});
+  if(pos===-1)return'';
+  const a=Math.max(0,pos-30),b=Math.min(text.length,pos+70);
+  return(a>0?'…':'')+searchMark(text.slice(a,b),terms)+(b<text.length?'…':'');
+}
+function runSearch(q){
+  const terms=searchTerms(q);
+  const res={projects:[],tasks:[],moreP:0,moreT:0,terms};
+  if(!terms.length||!appData)return res;
+  const has=searchHas,exact=(hay,x)=>hay.indexOf(x.t)!==-1;
+  // βαθμός: 3 = όλες οι λέξεις ακριβώς στο όνομα, 2 = στο όνομα χωρίς κατάληξη, 1 = μόνο σε περιγραφή/σημειώσεις
+  const rank=(nm)=>terms.every(x=>exact(nm,x))?3:terms.every(x=>has(nm,x))?2:1;
+  (appData.projects||[]).forEach(p=>{
+    const pn=searchNorm(p.name),pd=searchNorm(p.description);
+    if(terms.every(t=>has(pn,t)||has(pd,t))){const r=rank(pn);res.projects.push({p,r,inName:r>1});}
+    (p.phases||[]).forEach(ph=>(ph.tasks||[]).forEach(t=>{
+      const tn=searchNorm(t.name),tt=searchNorm(t.notes);
+      if(terms.every(x=>has(tn,x)||has(tt,x))){const r=rank(tn);res.tasks.push({p,ph,t,r,inName:r>1});}
+    }));
+  });
+  res.projects.sort((a,b)=>b.r-a.r);res.tasks.sort((a,b)=>b.r-a.r);
+  res.moreP=Math.max(0,res.projects.length-SEARCH_MAX_PROJECTS);res.moreT=Math.max(0,res.tasks.length-SEARCH_MAX_TASKS);
+  res.projects=res.projects.slice(0,SEARCH_MAX_PROJECTS);res.tasks=res.tasks.slice(0,SEARCH_MAX_TASKS);
+  return res;
+}
+function searchStatusHtml(p){const s=p.projectStatus||'active';return `<span class="sr-status ${PROJ_STATUS_CLASS[s]||'pss-active'}">${PROJ_STATUS_LABEL[s]||s}</span>`;}
+function renderSearch(){
+  const inp=document.getElementById('sb-search'),panel=document.getElementById('search-panel');
+  if(!inp||!panel)return;
+  const q=inp.value;
+  document.getElementById('sb-search-clear').style.display=q?'block':'none';
+  if(!q.trim()){panel.classList.remove('open');panel.innerHTML='';searchHits=[];return;}
+  const r=runSearch(q);searchHits=[];
+  let h='';
+  if(!r.projects.length&&!r.tasks.length)h='<div class="sr-empty">Δεν βρέθηκε τίποτα για «'+escapeHtml(q.trim())+'».<br><small>Ψάχνει σε ονόματα και περιγραφές projects, ονόματα και σημειώσεις εργασιών.</small></div>';
+  if(r.projects.length){
+    h+=`<div class="sr-head">Projects · ${r.projects.length+r.moreP}</div>`;
+    r.projects.forEach(x=>{const i=searchHits.push({p:x.p})-1;const g=groupInfo(projectGroupId(x.p));const sn=x.inName?'':searchSnippet(x.p.description,r.terms);
+      h+=`<a href="#" class="sr-item" data-i="${i}" onclick="event.preventDefault();openSearchHit(${i})" onmouseenter="setSearchSel(${i})"><span class="sr-dot" style="background:${x.p.color||'#6366f1'}"></span><div class="sr-main"><div class="sr-name">${searchMark(x.p.name,r.terms)}</div>${sn?`<div class="sr-snip">${sn}</div>`:''}<div class="sr-meta">🗂 ${escapeHtml(g.name)}</div></div>${searchStatusHtml(x.p)}</a>`;});
+    if(r.moreP)h+=`<div class="sr-more">+ ${r.moreP} ακόμα projects, γράψε περισσότερα για να τα περιορίσεις</div>`;
+  }
+  if(r.tasks.length){
+    h+=`<div class="sr-head">Εργασίες · ${r.tasks.length+r.moreT}</div>`;
+    r.tasks.forEach(x=>{const i=searchHits.push({p:x.p,ph:x.ph,t:x.t})-1;const g=groupInfo(projectGroupId(x.p));const sn=x.inName?'':searchSnippet(x.t.notes,r.terms);
+      h+=`<a href="#" class="sr-item" data-i="${i}" onclick="event.preventDefault();openSearchHit(${i})" onmouseenter="setSearchSel(${i})"><span class="sr-dot sr-dot-task" style="border-color:${x.p.color||'#6366f1'}"></span><div class="sr-main"><div class="sr-name">${searchMark(x.t.name,r.terms)}</div>${sn?`<div class="sr-snip">📝 ${sn}</div>`:''}<div class="sr-meta">📁 ${escapeHtml(x.p.name||'')} › ${escapeHtml(x.ph.name||'')} · 🗂 ${escapeHtml(g.name)}</div></div>${searchStatusHtml(x.p)}</a>`;});
+    if(r.moreT)h+=`<div class="sr-more">+ ${r.moreT} ακόμα εργασίες, γράψε περισσότερα για να τις περιορίσεις</div>`;
+  }
+  if(searchHits.length)h+='<div class="sr-foot">↑ ↓ επιλογή · Enter άνοιγμα · Esc κλείσιμο</div>';
+  panel.innerHTML=h;panel.classList.add('open');panel.scrollTop=0;
+  const rc=inp.getBoundingClientRect();
+  panel.style.top=Math.max(8,rc.top)+'px';panel.style.left=(document.getElementById('sidebar').getBoundingClientRect().right+8)+'px';
+  searchSel=0;paintSearchSel(false);
+}
+function paintSearchSel(scroll){
+  document.querySelectorAll('#search-panel .sr-item').forEach(el=>{const on=+el.dataset.i===searchSel;el.classList.toggle('sel',on);if(on&&scroll)el.scrollIntoView({block:'nearest'});});
+}
+function setSearchSel(i){searchSel=i;paintSearchSel(false);}
+function closeSearch(clear){
+  const inp=document.getElementById('sb-search'),panel=document.getElementById('search-panel');
+  if(clear&&inp){inp.value='';document.getElementById('sb-search-clear').style.display='none';}
+  if(panel){panel.classList.remove('open');}
+}
+function clearSearch(){closeSearch(true);searchHits=[];const i=document.getElementById('sb-search');if(i)i.focus();}
+function openSearchHit(i){
+  const h=searchHits[i];if(!h)return;
+  closeSearch(true);document.getElementById('sb-search').blur();
+  if(h.t){
+    if(!findTaskCtx(h.t.id)){showToast('⚠️ Η εργασία δεν υπάρχει πια');return;}
+    navigateToNotifCtx({projId:h.p.id,phId:h.ph.id,taskId:h.t.id});
+    setTimeout(()=>openTaskChat(h.p.id,h.ph.id,h.t.id),450);
+  }else navigate('project',h.p.id);
+}
+function searchKey(e){
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!searchHits.length)return;e.preventDefault();
+    searchSel=(searchSel+(e.key==='ArrowDown'?1:-1)+searchHits.length)%searchHits.length;paintSearchSel(true);
+  }else if(e.key==='Enter'){e.preventDefault();if(searchHits.length)openSearchHit(searchSel);}
+  else if(e.key==='Escape'){e.preventDefault();if(document.getElementById('sb-search').value)closeSearch(true);else document.getElementById('sb-search').blur();}
+}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.key==='k'||e.key==='K'||e.key==='κ'||e.key==='Κ'||e.code==='KeyK')){
+    if(getComputedStyle(document.getElementById('login-screen')).display!=='none')return; // όχι πριν από τη σύνδεση
+    e.preventDefault();const i=document.getElementById('sb-search');i.focus();i.select();if(i.value)renderSearch();
+  }
+});
+document.addEventListener('mousedown',e=>{
+  const p=document.getElementById('search-panel');
+  if(p&&p.classList.contains('open')&&!e.target.closest('#search-panel,.sb-search'))closeSearch(false);
+});
+
 // ── TASK COMMENTS (DRAWER CHAT) ──
 const USER_DISPLAY_NAMES={
   'grammateiaapotheke@gmail.com':'Πέτρος Σέρβος',
@@ -4366,6 +4524,7 @@ firebase.auth().onAuthStateChanged(function(user){
   <div class="pf-player-bar"><span id="pf-player-title"></span><button onclick="pfClosePlayer()">✕ Κλείσιμο</button></div>
   <div class="pf-player-box" id="pf-player-box"></div>
 </div>
+<div class="search-panel" id="search-panel"></div>
 <div class="chat-overlay" id="chat-overlay"></div>
 <div class="chat-drawer" id="chat-drawer">
   <div class="chat-drawer-header">
