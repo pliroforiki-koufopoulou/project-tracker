@@ -53,14 +53,14 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .sb-nav-icon{font-size:16px;width:20px;text-align:center}
 .sb-section{padding:8px 12px}
 .sb-search{position:relative;margin:2px 12px 4px;flex-shrink:0}
-.sb-search input{width:100%;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:var(--radius-sm);color:#fff;font-family:'Figtree',sans-serif;font-size:13px;padding:8px 54px 8px 30px;outline:none}
-.sb-search input::placeholder{color:var(--sidebar-text);opacity:.7}
-.sb-search input:focus{border-color:#818cf8;background:rgba(255,255,255,.1)}
+.sb-search input{width:100%;box-sizing:border-box;background:#ede9fe;border:1px solid #c4b5fd;border-radius:var(--radius-sm);color:#1e1b4b;font-family:'Figtree',sans-serif;font-size:13px;font-weight:500;padding:8px 54px 8px 30px;outline:none}
+.sb-search input::placeholder{color:#6d28d9;opacity:.75}
+.sb-search input:focus{border-color:#8b5cf6;background:#f5f3ff;box-shadow:0 0 0 3px rgba(139,92,246,.35)}
 .sb-search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.7;pointer-events:none}
-.sb-search-kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--sidebar-text);border:1px solid rgba(255,255,255,.15);border-radius:4px;padding:1px 5px;pointer-events:none;opacity:.8}
+.sb-search-kbd{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:10px;color:#6d28d9;border:1px solid #c4b5fd;border-radius:4px;padding:1px 5px;pointer-events:none;opacity:.9}
 .sb-search input:not(:placeholder-shown)~.sb-search-kbd{display:none}
-.sb-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--sidebar-text);cursor:pointer;font-size:12px;padding:4px 6px}
-.sb-search-clear:hover{color:#fff}
+.sb-search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:#6d28d9;cursor:pointer;font-size:12px;padding:4px 6px}
+.sb-search-clear:hover{color:#1e1b4b}
 .search-panel{display:none;position:fixed;z-index:260;width:min(520px,calc(100vw - 270px));max-height:min(72vh,640px);overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.22);padding:6px}
 .search-panel.open{display:block}
 .sr-head{font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--text3);padding:8px 10px 4px}
