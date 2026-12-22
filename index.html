@@ -120,14 +120,14 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .notif-mark-all{font-size:12px;color:var(--accent);cursor:pointer;background:none;border:none;font-family:'Figtree',sans-serif;font-weight:500}
 .notif-mark-all:hover{text-decoration:underline}
 .notif-list{max-height:380px;overflow-y:auto}
-.notif-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);transition:background .12s;cursor:default}
-.notif-item.clickable{cursor:pointer}
-.notif-item.clickable:hover{background:var(--accent-l)}
+.notif-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);transition:background .12s;cursor:pointer;background:#fff}
 @keyframes taskRowHighlight{0%{background:#fef3c7}70%{background:#fef3c7}100%{background:transparent}}
 .task-row-highlight{animation:taskRowHighlight 2.2s ease-out}
 .notif-item:last-child{border-bottom:none}
-.notif-item.unread{background:#faf3e2}
-.notif-item:hover{background:#f6efe0}
+/* Αδιάβαστη = κίτρινο φόντο, διαβασμένη = λευκό */
+.notif-item:hover{background:#f7f7fb}
+.notif-item.unread{background:#fdeebf}
+.notif-item.unread:hover{background:#fbe5a3}
 .notif-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
 .ni-project{background:#fff}
 .ni-phase{background:#f0fdf4}
@@ -1238,8 +1238,8 @@ function togglePanel(which){
   // close all panels
   document.querySelectorAll('.notif-panel').forEach(p=>p.classList.remove('open'));
   if(!isOpen){
+    renderNotifPanels(); // φρέσκο «πριν από…»· το άνοιγμα ΔΕΝ σημειώνει τίποτα ως διαβασμένο
     panel.classList.add('open');
-    markAllRead();
   }
 }
 // Close panels when clicking outside
@@ -1266,9 +1266,8 @@ function renderNotifPanels(){
     }
     list.innerHTML=notifications.map(n=>{
       const iconClass=n.type==='project'?'ni-project':n.type==='phase'?'ni-phase':n.type==='status'?'ni-status':n.type==='delete'?'ni-delete':'ni-task';
-      const time=formatTime(n.ts);
-      const clickable=n.ctx&&n.ctx.projId;
-      return `<div class="notif-item ${n.read?'':'unread'} ${clickable?'clickable':''}" ${clickable?`onclick="handleNotifClick('${n.id}')"`:''}>
+      const time=formatNotifTime(n.ts);
+      return `<div class="notif-item ${n.read?'':'unread'}" onclick="handleNotifClick('${n.id}',event)">
         <div class="notif-icon ${iconClass}">${n.icon}</div>
         <div class="notif-body">
           <div class="notif-msg"><strong>${n.title}</strong> — ${n.body}</div>
@@ -1280,9 +1279,26 @@ function renderNotifPanels(){
   });
 }
 
-function handleNotifClick(notifId){
+// Διαβασμένες μία-μία: τα ids φυλάγονται στον browser ('pf-notif-read'). Ό,τι είναι παλιότερο από το lastSeenTs θεωρείται διαβασμένο.
+function loadReadNotifIds(){try{const a=JSON.parse(localStorage.getItem('pf-notif-read')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function isNotifRead(id,n){
+  if(n.ts<=lastSeenTs)return true;
+  if(n.sessionId===mySessionId||(n.by&&currentUser&&n.by===currentUser.email))return true; // δικές σου ενέργειες
+  return loadReadNotifIds().includes(id);
+}
+function markNotifRead(n){
+  if(n.read)return;
+  n.read=true;
+  const ids=loadReadNotifIds().filter(x=>x!==n.id);ids.push(n.id);
+  try{localStorage.setItem('pf-notif-read',JSON.stringify(ids.slice(-200)));}catch(e){}
+  renderNotifPanels();
+}
+function handleNotifClick(notifId,ev){
+  if(ev)ev.stopPropagation(); // η λίστα ξαναζωγραφίζεται· αλλιώς το «κλικ εκτός» θα έκλεινε το παράθυρο
   const n=notifications.find(x=>x.id===notifId);
-  if(!n||!n.ctx||!n.ctx.projId)return;
+  if(!n)return;
+  markNotifRead(n);
+  if(!n.ctx||!n.ctx.projId)return;
   navigateToNotifCtx(n.ctx);
 }
 
@@ -1324,6 +1340,7 @@ function markAllRead(){
   notifications.forEach(n=>n.read=true);
   lastSeenTs=now;
   localStorage.setItem('pf-last-seen',now);
+  localStorage.removeItem('pf-notif-read');
   renderNotifPanels();
 }
 function clearAllNotifs(){
@@ -1336,6 +1353,14 @@ function clearAllNotifs(){
   showToast('🗑 Οι ειδοποιήσεις σου καθαρίστηκαν');
 }
 
+// Ειδοποιήσεις: πάντα ακριβής ημερομηνία και ώρα στο τέλος, π.χ. «5 λεπτά πριν · 22/12/2026, 10:28»
+function formatNotifTime(ts){
+  const d=new Date(ts),z=x=>String(x).padStart(2,'0');
+  const exact=z(d.getDate())+'/'+z(d.getMonth()+1)+'/'+d.getFullYear()+', '+z(d.getHours())+':'+z(d.getMinutes());
+  const m=Math.floor((Date.now()-ts)/60000),h=Math.floor(m/60);
+  const rel=m<1?'Μόλις τώρα':m<60?(m===1?'1 λεπτό πριν':m+' λεπτά πριν'):h<24?(h===1?'1 ώρα πριν':h+' ώρες πριν'):'';
+  return (rel?rel+' · ':'')+exact;
+}
 function formatTime(ts){
   const diff=Date.now()-ts;
   if(diff<60000)return 'Μόλις τώρα';
@@ -4449,7 +4474,7 @@ function startAppAfterAuth(){
         seenNotifIds.add(c.key);
         const v=c.val();
         if(v.ts<=notifClearedTs)return; // αγνόησε ό,τι καθαρίστηκε τοπικά
-        items.unshift({id:c.key,...v,read:v.ts<=lastSeenTs});
+        items.unshift({id:c.key,...v,read:isNotifRead(c.key,v)});
       });
       notifications=items;renderNotifPanels();
 
@@ -4462,7 +4487,7 @@ function startAppAfterAuth(){
         if(n.ts<=notifClearedTs)return; // αγνόησε ό,τι καθαρίστηκε τοπικά
         const isMine=n.sessionId===mySessionId;
         // Καταγράφεται πάντα στη λίστα (και οι δικές σου ενέργειες), ώστε να ενημερώνεται real-time
-        notifications.unshift({id:snap2.key,...n,read:isMine});
+        notifications.unshift({id:snap2.key,...n,read:isMine||isNotifRead(snap2.key,n)});
         renderNotifPanels();
         if(!isMine){
           // Toast/ήχος/browser notification ΜΟΝΟ για ενέργειες του άλλου χρήστη
