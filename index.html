@@ -712,7 +712,7 @@ a.appr-open:hover{border-color:var(--accent);background:var(--accent-l)}
 a.appr-open b{display:block;color:var(--text);font-size:13.5px}
 a.appr-open:hover b{color:var(--accent)}
 a.appr-open span{font-size:12px;color:var(--text2)}
-.chat-thread{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.chat-thread{flex:1;min-height:0;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
 .chat-empty{text-align:center;color:var(--text3);font-size:13px;padding:40px 20px;font-style:italic}
 .chat-msg{display:flex;flex-direction:column;max-width:88%}
 .chat-msg.mine{align-self:flex-end;align-items:flex-end}
@@ -730,14 +730,16 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .chat-msg-action-btn{background:none;border:none;cursor:pointer;font-size:12px;padding:4px;border-radius:6px;color:var(--text3);line-height:1}
 .chat-msg-action-btn:hover{background:var(--bg);color:var(--text1)}
 .chat-msg-edited{font-size:10px;color:var(--text3);font-style:italic}
-.chat-edit-box{display:flex;gap:6px;align-items:flex-end;width:100%}
-.chat-edit-input{flex:1;border:1.5px solid var(--accent);border-radius:10px;padding:7px 10px;font-size:13.5px;font-family:'Figtree',sans-serif;resize:none;background:var(--bg);color:var(--text1)}
-.chat-edit-actions{display:flex;gap:4px}
-.chat-edit-btn{border:none;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer}
+.chat-msg.editing{max-width:100%;width:100%;align-self:stretch;align-items:stretch;flex-shrink:0}
+.chat-msg.editing .chat-msg-meta{justify-content:flex-end}
+.chat-edit-box{display:flex;flex-direction:column;gap:8px;width:100%}
+.chat-edit-input{display:block;width:100%;box-sizing:border-box;height:130px;border:1.5px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;font-family:'Figtree',sans-serif;resize:none;background:var(--bg);color:var(--text1)}
+.chat-edit-actions{display:flex;gap:8px;justify-content:flex-end}
+.chat-edit-btn{border:none;border-radius:8px;padding:8px 14px;font-size:12.5px;font-family:'Figtree',sans-serif;font-weight:700;cursor:pointer}
 .chat-edit-save{background:var(--accent);color:#fff}
 .chat-edit-cancel{background:var(--border);color:var(--text2)}
 .chat-msg-img{max-width:220px;max-height:220px;border-radius:10px;cursor:zoom-in;display:block;object-fit:cover;margin-top:2px}
-.chat-drawer-footer{border-top:1px solid var(--border);padding:0;display:flex;flex-direction:column}
+.chat-drawer-footer{border-top:1px solid var(--border);padding:0;display:flex;flex-direction:column;flex-shrink:0}
 .chat-image-preview{display:none;align-items:center;gap:10px;padding:10px 16px 0}
 .chat-image-preview img{width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--border)}
 .chat-remove-img-btn{background:var(--border);border:none;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:11px;color:var(--text2);flex-shrink:0}
@@ -752,11 +754,27 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .chat-file-chip-name{font-size:12.5px;font-weight:600;text-decoration:none;display:block;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.35;color:inherit}
 .chat-file-chip-name:hover{text-decoration:underline}
 .chat-file-chip-meta{font-size:10.5px;opacity:.75;margin-top:1px}
-.chat-input-row{display:flex;gap:8px;align-items:flex-end;padding:14px 16px}
+.chat-input-row{display:flex;gap:10px;align-items:center;padding:8px 16px 14px}
+.chat-input-hint{flex:1;font-size:11px;color:var(--text3);line-height:1.3}
+.chat-input-wrap{position:relative;margin:14px 16px 0}
+/* Λαβές μεγέθους στα πλαίσια κειμένου: άκρη = ύψος, γωνία = ύψος και πλάτος μαζί */
+.box-grip-edge{position:absolute;left:26px;right:0;height:12px;cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;z-index:1}
+.box-grip-edge::before{content:'';width:44px;height:4px;border-radius:99px;background:#c7cbe0;transition:background .15s,width .15s}
+.box-grip-edge:hover::before,.box-dragging .box-grip-edge::before{background:var(--accent);width:72px}
+.box-grip-corner{position:absolute;left:-5px;width:24px;height:24px;touch-action:none;z-index:2}
+.box-grip-corner::before{content:'';position:absolute;left:3px;width:13px;height:13px;border:0 solid #9aa1c4;border-left-width:4px;transition:border-color .15s}
+.box-grip-corner:hover::before,.box-dragging .box-grip-corner::before{border-color:var(--accent)}
+.box-top .box-grip-edge{top:-6px}.box-top .box-grip-corner{top:-5px;cursor:nwse-resize}
+.box-top .box-grip-corner::before{top:3px;border-top-width:4px;border-top-left-radius:11px}
+.box-bottom .box-grip-edge{bottom:-6px}.box-bottom .box-grip-corner{bottom:-5px;cursor:nesw-resize}
+.box-bottom .box-grip-corner::before{bottom:3px;border-bottom-width:4px;border-bottom-left-radius:11px}
+.chat-edit-wrap{position:relative}
+.chat-edit-input:focus{outline:none;box-shadow:0 0 0 3px var(--accent-l)}
+.chat-msg.editing{scroll-margin-bottom:16px}
 .img-lightbox-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;display:none;align-items:center;justify-content:center;cursor:zoom-out}
 .img-lightbox-overlay.open{display:flex}
 .img-lightbox-overlay img{max-width:90vw;max-height:90vh;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
-.chat-input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:9px 12px;font-size:13.5px;font-family:'Figtree',sans-serif;resize:none;max-height:100px;background:var(--bg);color:var(--text1)}
+.chat-input{display:block;width:100%;box-sizing:border-box;height:96px;border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;font-size:14px;line-height:1.5;font-family:'Figtree',sans-serif;resize:none;background:var(--bg);color:var(--text1)}
 .chat-input:focus{outline:none;border-color:var(--accent)}
 .chat-send-btn{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0}
 .chat-send-btn:hover{background:#4338ca}
@@ -3859,10 +3877,63 @@ function initChatResize(){
   let drag=false;
   h.addEventListener('pointerdown',e=>{drag=true;d.classList.add('resizing');try{h.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
   h.addEventListener('pointermove',e=>{if(drag)applyChatWidth(window.innerWidth-e.clientX);});
-  const end=()=>{if(!drag)return;drag=false;d.classList.remove('resizing');try{localStorage.setItem('pf-chat-width',String(parseInt(d.style.width)||CHAT_W_DEFAULT));}catch(_){}};
+  const end=()=>{if(!drag)return;drag=false;d.classList.remove('resizing');saveChatWidth();fitChatInput();};
   h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end);
-  h.addEventListener('dblclick',()=>{d.style.width=CHAT_W_DEFAULT+'px';try{localStorage.removeItem('pf-chat-width');}catch(_){}});
-  window.addEventListener('resize',()=>{if(d.style.width)applyChatWidth(parseInt(d.style.width));});
+  h.addEventListener('dblclick',resetChatWidth);
+  window.addEventListener('resize',()=>{if(d.style.width)applyChatWidth(parseInt(d.style.width));fitChatInput();});
+  try{chatInputH=parseInt(localStorage.getItem('pf-chat-input-h'))||0;}catch(e){}
+  attachBoxGrips(document.getElementById('chat-input-wrap'),-1,{
+    max:chatInputMax,
+    done:h=>{chatInputH=h;try{localStorage.setItem('pf-chat-input-h',String(h));}catch(_){}},
+    reset:()=>{chatInputH=0;try{localStorage.removeItem('pf-chat-input-h');}catch(_){}fitChatInput();}
+  });
+}
+function saveChatWidth(){const d=document.getElementById('chat-drawer');try{localStorage.setItem('pf-chat-width',String(parseInt(d.style.width)||CHAT_W_DEFAULT));}catch(_){}}
+function resetChatWidth(){document.getElementById('chat-drawer').style.width=CHAT_W_DEFAULT+'px';try{localStorage.removeItem('pf-chat-width');}catch(_){}fitChatInput();}
+
+// ── ΜΕΓΕΘΟΣ ΠΛΑΙΣΙΩΝ ΚΕΙΜΕΝΟΥ (νέο σχόλιο + επεξεργασία) ──
+// Χωρίς δική σου ρύθμιση το πλαίσιο μεγαλώνει μόνο του με το κείμενο. Αν το σύρεις, κρατά το ύψος που διάλεξες ('pf-chat-input-h').
+const BOX_H_MIN=56,CHAT_INPUT_H=96,CHAT_INPUT_AUTO_MAX=240,CHAT_EDIT_H=130;
+let chatInputH=0; // 0 = αυτόματο
+function chatInputMax(){ // να μένουν πάντα ορατά τουλάχιστον 90px από τη συζήτηση
+  const th=document.getElementById('chat-thread'),ta=document.getElementById('chat-input');
+  return Math.max(BOX_H_MIN,th.clientHeight+ta.offsetHeight-90);
+}
+function textHeight(ta){const o=ta.style.height;ta.style.height='0px';const h=ta.scrollHeight+4;ta.style.height=o;return h;}
+function fitChatInput(){
+  const ta=document.getElementById('chat-input');if(!ta)return;
+  const max=chatInputMax();
+  const want=chatInputH||Math.max(CHAT_INPUT_H,Math.min(textHeight(ta),CHAT_INPUT_AUTO_MAX));
+  ta.style.height=Math.round(Math.min(want,max))+'px';
+}
+// dir: -1 = οι λαβές είναι πάνω (σύρσιμο πάνω μεγαλώνει), 1 = κάτω. Η γωνία αλλάζει και το πλάτος του συρταριού.
+function attachBoxGrips(wrap,dir,o){
+  const ta=wrap.querySelector('textarea'),d=document.getElementById('chat-drawer');
+  wrap.querySelectorAll('.box-grip-edge,.box-grip-corner').forEach(g=>{
+    const corner=g.classList.contains('box-grip-corner');
+    let st=null;
+    g.addEventListener('pointerdown',e=>{
+      st={x:e.clientX,y:e.clientY,h:ta.offsetHeight,w:d.offsetWidth,max:o.max(),moved:false};
+      wrap.classList.add('box-dragging');d.classList.add('resizing');
+      try{g.setPointerCapture(e.pointerId);}catch(_){}
+      e.preventDefault();
+    });
+    g.addEventListener('pointermove',e=>{
+      if(!st)return;
+      if(Math.abs(e.clientX-st.x)+Math.abs(e.clientY-st.y)>2)st.moved=true;
+      if(!st.moved)return;
+      ta.style.height=Math.round(Math.max(BOX_H_MIN,Math.min(st.h+(e.clientY-st.y)*dir,st.max)))+'px';
+      if(corner)applyChatWidth(st.w+(st.x-e.clientX));
+    });
+    const end=()=>{
+      if(!st)return;const m=st.moved;st=null;
+      wrap.classList.remove('box-dragging');d.classList.remove('resizing');
+      if(!m)return;
+      o.done(ta.offsetHeight);if(corner)saveChatWidth();
+    };
+    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+    g.addEventListener('dblclick',()=>{if(corner)resetChatWidth();o.reset();});
+  });
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initChatResize);else initChatResize();
 
@@ -3888,6 +3959,7 @@ function openTaskChat(projId,phId,taskId){
   document.getElementById('chat-drawer-title').textContent=task.name;
   document.getElementById('chat-drawer-sub').textContent=(proj?proj.name+' · ':'')+(phase?phase.name:'');
   renderTaskChat();
+  fitChatInput();
   document.getElementById('chat-overlay').classList.add('open');
   document.getElementById('chat-drawer').classList.add('open');
   setTimeout(()=>{const inp=document.getElementById('chat-input');if(inp)inp.focus();},250);
@@ -4027,16 +4099,27 @@ function startEditComment(commentId){
   const msgEl=document.querySelector(`.chat-msg[data-comment-id="${commentId}"]`);
   if(!msgEl)return;
   const wrap=msgEl.querySelector('.chat-msg-bubble-wrap');
+  msgEl.classList.add('editing');
   wrap.innerHTML=`<div class="chat-edit-box">
-    <textarea class="chat-edit-input" id="edit-input-${commentId}" rows="1"></textarea>
+    <div class="chat-edit-wrap box-bottom">
+      <textarea class="chat-edit-input" id="edit-input-${commentId}"></textarea>
+      <div class="box-grip-edge" title="Σύρε πάνω ή κάτω για αλλαγή ύψους · διπλό κλικ για επαναφορά"></div>
+      <div class="box-grip-corner" title="Σύρε για αλλαγή ύψους και πλάτους · διπλό κλικ για επαναφορά"></div>
+    </div>
     <div class="chat-edit-actions">
-      <button class="chat-edit-btn chat-edit-save" onclick="saveEditComment('${commentId}')">✓</button>
-      <button class="chat-edit-btn chat-edit-cancel" onclick="renderTaskChat()">✕</button>
+      <button class="chat-edit-btn chat-edit-save" onclick="saveEditComment('${commentId}')">✓ Αποθήκευση</button>
+      <button class="chat-edit-btn chat-edit-cancel" onclick="renderTaskChat()">✕ Άκυρο</button>
     </div>
   </div>`;
   const ta=document.getElementById('edit-input-'+commentId);
-  ta.value=c.text;
+  ta.value=c.text||'';
+  let manual=false;
+  const editMax=()=>Math.max(CHAT_EDIT_H,window.innerHeight*0.7);
+  const fit=()=>{if(!manual)ta.style.height=Math.round(Math.max(CHAT_EDIT_H,Math.min(textHeight(ta),window.innerHeight*0.45)))+'px';};
+  fit();ta.oninput=fit;
+  attachBoxGrips(ta.parentNode,1,{max:editMax,done:()=>{manual=true;},reset:()=>{manual=false;fit();}});
   ta.focus();
+  msgEl.scrollIntoView({block:'nearest'});
   ta.setSelectionRange(ta.value.length,ta.value.length);
   ta.onkeydown=e=>{
     if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();saveEditComment(commentId);}
@@ -4130,6 +4213,7 @@ function sendTaskComment(){
   clearImagePreview();
   saveData();
   renderTaskChat();
+  fitChatInput();document.getElementById('chat-thread').scrollTop=1e9;
   // Notify other user
   const name=getDisplayName(currentUser?currentUser.email:null);
   const notifBody=text?`${name}: ${text.slice(0,80)}${text.length>80?'…':''}`:`${name} έστειλε μια εικόνα 📷`;
@@ -4590,9 +4674,14 @@ firebase.auth().onAuthStateChanged(function(user){
   <div class="chat-thread" id="chat-thread"></div>
   <div class="chat-drawer-footer">
     <div class="chat-image-preview" id="chat-image-preview"></div>
+    <div class="chat-input-wrap box-top" id="chat-input-wrap">
+      <textarea class="chat-input" id="chat-input" placeholder="Γράψε σχόλιο ή επικόλλησε εικόνα (Ctrl+V)..." oninput="fitChatInput()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTaskComment();}" onpaste="handleChatPaste(event)"></textarea>
+      <div class="box-grip-edge" title="Σύρε πάνω ή κάτω για αλλαγή ύψους · διπλό κλικ για επαναφορά"></div>
+      <div class="box-grip-corner" title="Σύρε για αλλαγή ύψους και πλάτους · διπλό κλικ για επαναφορά"></div>
+    </div>
     <div class="chat-input-row">
       <button class="chat-attach-btn" id="chat-attach-btn" title="Επισύναψη αρχείου" onclick="triggerChatFileUpload()">📎</button>
-      <textarea class="chat-input" id="chat-input" rows="1" placeholder="Γράψε σχόλιο ή επικόλλησε εικόνα (Ctrl+V)..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendTaskComment();}" onpaste="handleChatPaste(event)"></textarea>
+      <span class="chat-input-hint">Enter: αποστολή · Shift+Enter: νέα γραμμή</span>
       <button class="chat-send-btn" id="chat-send-btn" onclick="sendTaskComment()">Αποστολή</button>
     </div>
   </div>
