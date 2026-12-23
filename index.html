@@ -888,6 +888,99 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .proj-priority-badge.p3{background:#f3f4f6;color:#6b7280;border:1.5px solid #e5e7eb}
 .sb-proj-p1{width:7px;height:7px;border-radius:50%;background:#ef4444;flex-shrink:0;box-shadow:0 0 4px #ef444488}
 .sb-proj-p2{width:7px;height:7px;border-radius:50%;background:#f59e0b;flex-shrink:0}
+/* ΧΑΡΤΗΣ: προτεραιότητες + πορεία χρονιάς */
+.mp-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.mp-now{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden}
+.mp-now>div{padding:16px 20px;border-left:1px solid var(--border)}
+.mp-now>div:first-child{border-left:none;background:var(--accent-l)}
+.mp-now-l{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px}
+.mp-now-v{font-size:14.5px;font-weight:700;color:var(--text);line-height:1.4}
+.mp-now-v a{color:var(--text);text-decoration:none;display:block}.mp-now-v a:hover{color:var(--accent)}
+.mp-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:22px;overflow:hidden}
+.mp-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--border)}
+.mp-head b{font-family:'Syne',sans-serif;font-size:15px}
+.mp-head small{display:block;font-size:12.5px;color:var(--text2);margin-top:2px}
+.mp-row{display:grid;grid-template-columns:44px minmax(0,1fr) 210px 130px 74px;gap:16px;align-items:center;padding:14px 20px;border-top:1px solid var(--border)}
+.mp-row:first-child{border-top:none}.mp-row:hover{background:#fafbff}
+.mp-rank{width:36px;height:36px;border-radius:10px;background:var(--accent);color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+.mp-rank.lo{background:var(--accent-l);color:var(--accent)}
+.mp-name{font-weight:700;font-size:14px;color:var(--text);text-decoration:none;overflow-wrap:anywhere}.mp-name:hover{color:var(--accent)}
+.mp-why{font-size:12.5px;color:var(--text2);margin-top:3px;line-height:1.45}
+.mp-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin-top:5px}
+.mp-eur{font-weight:700;font-size:13.5px;color:var(--text)}
+.mp-track{position:relative;height:8px;border-radius:99px;background:var(--bg);margin:6px 0 4px}
+.mp-fill{position:absolute;top:0;bottom:0;border-radius:99px;background:#10b981;min-width:6px}
+.mp-conf{font-size:12px;color:var(--text2)}
+.mp-when{font-size:12.5px;font-weight:600;color:var(--text);line-height:1.5}
+.mp-when span{font-weight:500;color:var(--text2)}
+.mp-btns{display:flex;gap:3px;justify-content:flex-end}
+.mp-btn{width:23px;height:30px;border:1px solid var(--border);background:#fff;border-radius:6px;color:var(--text2);cursor:pointer;font-size:12px;padding:0}
+.mp-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}.mp-btn:disabled{opacity:.3;cursor:not-allowed}
+.mp-out{display:flex;align-items:center;gap:12px;padding:10px 20px;border-top:1px solid var(--border);font-size:13px}
+.mp-out:first-child{border-top:none}.mp-out>div{flex:1;min-width:0}.mp-out .mp-name{font-size:13px;font-weight:600}
+.mp-empty{padding:40px 24px;text-align:center;color:var(--text2);font-size:14px;line-height:1.7}
+.mp-scroll{overflow-x:auto}
+.mp-grid{display:grid;grid-template-columns:160px repeat(12,minmax(68px,1fr));gap:5px;min-width:1030px;padding:16px 20px 20px;align-items:stretch}
+.mp-m{border:none;background:none;font-family:'Figtree',sans-serif;font-size:12.5px;font-weight:600;color:var(--text2);padding:8px 2px;border-radius:8px;cursor:pointer}
+.mp-m:hover{background:var(--bg)}.mp-m.now{color:var(--accent);background:var(--accent-l)}.mp-m.sel{background:var(--accent);color:#fff}
+.mp-lab{font-size:12.5px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:8px;padding-right:8px;min-width:0;position:sticky;left:0;background:var(--surface);z-index:1}
+.mp-dem{height:52px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11.5px;color:var(--text2)}
+.mp-dem i{display:block;width:80%;background:#f0a029;border-radius:3px}
+.mp-c{border-radius:6px;padding:8px 6px;font-size:12px;line-height:1.3;text-align:center;display:flex;align-items:center;justify-content:center;min-height:46px}
+.mp-t-care{background:#f1efe9;color:#6b675f}.mp-t-ads{background:#faece6;color:#7c2d12}.mp-t-ads.k{background:#f5c4b3}
+.mp-t-offer{background:#f4c0d1;color:#4b1528}.mp-t-sales{background:#e1f5ee;color:#085041}.mp-t-sales.k{background:#9fe1cb}
+.mp-t-prod{background:#eeedfe;color:#3c3489}.mp-t-prod.k{background:#cecbf6}
+.mp-sep{grid-column:1/-1;border-top:1px solid var(--border);margin:8px 0 2px;padding-top:12px;font-weight:700;font-size:13.5px;color:var(--text);position:relative}
+.mp-plab{cursor:pointer;font-weight:600;color:var(--text);line-height:1.3;font-size:12.5px}.mp-plab:hover{color:var(--accent)}
+.mp-plab em{font-style:normal;flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-l);color:var(--accent);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.mp-bar{border:none;border-radius:6px;background:var(--accent);color:#fff;font-family:'Figtree',sans-serif;font-size:12px;font-weight:700;padding:9px 8px;cursor:pointer;min-height:36px}
+.mp-bar.side{background:#c7d2fe;color:#312e81}.mp-bar:hover{filter:brightness(1.07)}
+.mp-hole{border:1.5px dashed var(--border);border-radius:6px;color:var(--text2);font-size:12px;display:flex;align-items:center;justify-content:center;min-height:36px;text-align:center}
+.mp-det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mp-det>div{padding:16px 20px}.mp-det>div+div{border-left:1px solid var(--border)}
+.mp-det h4{font-size:13px;margin-bottom:8px;color:var(--text2)}
+.mp-det p{font-size:13.5px;margin-bottom:7px;line-height:1.45}.mp-det p a{color:var(--text);font-weight:700;text-decoration:none}.mp-det p a:hover{color:var(--accent)}
+.mp-slot{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.mp-foot{font-size:12.5px;color:var(--text2);padding:0 20px 16px;line-height:1.5}
+@media(max-width:1100px){.mp-row{grid-template-columns:44px minmax(0,1fr) 74px}.mp-row>.mp-cell-eur,.mp-row>.mp-cell-when{grid-column:2}.mp-btns{grid-column:3;grid-row:1}}
+@media(max-width:760px){.mp-now,.mp-det{grid-template-columns:1fr}.mp-now>div,.mp-det>div+div{border-left:none;border-top:1px solid var(--border)}.mp-grid{grid-template-columns:120px repeat(12,minmax(76px,1fr))}}
+.mp-dash{grid-column:1/-1}
+.mp-c{overflow-wrap:anywhere;hyphens:auto}
+.mp-bar{overflow:hidden;text-overflow:ellipsis;padding-left:4px;padding-right:4px}
+.mp-now-l a{color:var(--accent);text-decoration:none;font-weight:700}.mp-now-l a:hover{text-decoration:underline}
+.mp-row[draggable]{cursor:default}.mp-row .mp-rank{cursor:grab}
+.mp-tks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.mp-tk{padding:14px 20px;border-left:1px solid var(--border);min-width:0}.mp-tk:first-child{border-left:none}
+.mp-tk-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mp-tk-h a{font-weight:700;font-size:14px;color:var(--text);text-decoration:none;overflow-wrap:anywhere}.mp-tk-h a:hover{color:var(--accent)}
+.mp-tk-h span{font-size:12px;color:var(--text2);white-space:nowrap}
+.mp-tk-row{display:flex;align-items:flex-start;gap:9px;padding:7px 8px;margin:0 -8px;border-radius:8px;font-size:13.5px;line-height:1.4;color:var(--text);text-decoration:none}
+.mp-tk-row:hover{background:var(--accent-l)}
+.mp-tk-row span{flex:1;min-width:0;overflow-wrap:anywhere}
+.mp-tk-row em{font-style:normal;font-size:11.5px;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.mp-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px;background:#cbd5e1}
+.mp-dot-in_progress{background:#3b82f6}.mp-dot-delayed{background:#ef4444}
+.mp-tk-when{font-size:12.5px;color:var(--text2);margin:-3px 0 7px}.mp-tk-when b{color:var(--text)}
+.mp-tl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-bottom:10px}
+.mp-tl div{text-align:center;font-size:10px;color:var(--text3);overflow:hidden}
+.mp-tl i{display:block;height:9px;border-radius:3px;background:#eef0f6;margin-bottom:3px}
+.mp-tl i.m{background:var(--accent)}.mp-tl i.s{background:#a5b4fc}
+.mp-tl .now{color:var(--accent);font-weight:800}
+.mp-nav{display:inline-flex;align-items:center;gap:6px;margin-right:12px}
+.mp-nav span{min-width:132px;text-align:center;font-size:13.5px;font-weight:700;color:var(--text)}
+.mp-nav .mp-btn{width:30px}
+.mp-tk-none{font-size:13px;color:var(--text2);padding:6px 0}
+.mp-tk-more{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none}.mp-tk-more:hover{text-decoration:underline}
+.mp-h-ok{background:#dcfce7;color:#166534;font-weight:700}.mp-h-tight{background:#fef3c7;color:#92400e;font-weight:700}.mp-h-over{background:#fee2e2;color:#991b1b;font-weight:800}.mp-h-none{background:var(--bg);color:var(--text);font-weight:700}
+.mp-cap{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2);margin-right:10px}
+.mp-cap input{width:70px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-family:'Figtree',sans-serif;font-size:13px;text-align:center}
+.mp-outbox summary{cursor:pointer;list-style:none}.mp-outbox summary::-webkit-details-marker{display:none}
+.mp-outhint::after{content:'Εμφάνιση ▾';font-size:12.5px;font-weight:600;color:var(--accent)}.mp-outbox[open] .mp-outhint::after{content:'Απόκρυψη ▴'}
+.mpl-list{margin:0 0 12px 18px;font-size:13.5px;line-height:1.7;color:var(--text)}
+.mpl-prio{max-height:180px;overflow-y:auto;background:var(--bg);border-radius:8px;padding:8px 10px 8px 28px;margin-left:0}
+.mpl-check{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin-bottom:8px;cursor:pointer}
+.mpl-none{font-size:13px;color:var(--text2);margin-bottom:10px}
+@media(max-width:760px){.mp-tk{border-left:none;border-top:1px solid var(--border)}.mp-tk:first-child{border-top:none}}
 </style>
 </head>
 <body>
@@ -926,6 +1019,9 @@ a.appr-open span{font-size:12px;color:var(--text2)}
   <nav class="sb-nav">
     <a href="#" class="sb-nav-item" id="nav-dash" onclick="navigate('dashboard');return false">
       <span class="sb-nav-icon">⊞</span> Dashboard
+    </a>
+    <a href="#" class="sb-nav-item" id="nav-map" onclick="navigate('map');return false">
+      <span class="sb-nav-icon">🗺️</span> Χάρτης
     </a>
   </nav>
   <div class="sb-search">
@@ -1018,6 +1114,21 @@ a.appr-open span{font-size:12px;color:var(--text2)}
       <div class="stats-row" id="stats-row"></div>
       <div class="proj-grid" id="proj-grid"></div>
       <div id="group-tasks-wrap"></div>
+    </div>
+  </div>
+
+  <!-- ΧΑΡΤΗΣ -->
+  <div id="view-map" class="view">
+    <div class="topbar">
+      <div class="topbar-breadcrumb"><span class="current">🗺️ Χάρτης</span></div>
+      <div class="topbar-actions"><button class="btn btn-ghost" onclick="importPlan()" title="Φορτώνει σειρά, εκτιμήσεις και πρόγραμμα χρονιάς από αρχείο. Δεν αγγίζει φάσεις, εργασίες ή σχόλια.">📂 Φόρτωση πλάνου</button></div>
+    </div>
+    <div class="dash-wrap">
+      <div class="dash-title-row">
+        <div><div class="dash-title" id="mp-title">Χάρτης</div><div class="dash-sub" id="mp-sub"></div></div>
+        <div class="view-toggle-row mp-tabs" id="mp-tabs"></div>
+      </div>
+      <div id="mp-body"></div>
     </div>
   </div>
 
@@ -1545,6 +1656,10 @@ function navigate(view,projId){
     document.getElementById('nav-dash').classList.add('active');
     renderDashboard();
     consumeDeepLink();
+  }else if(view==='map'){
+    document.getElementById('view-map').classList.add('active');
+    document.getElementById('nav-map').classList.add('active');
+    renderMap();
   }else if(view==='group'){
     document.getElementById('view-dashboard').classList.add('active');
     renderDashboard();
@@ -1559,6 +1674,7 @@ function navigate(view,projId){
 function renderCurrentView(){
   consumeDeepLink();
   if(currentView==='dashboard'||currentView==='group')renderDashboard();
+  else if(currentView==='map')renderMap();
   else if(currentView==='project'&&currentProjectId)renderProject(currentProjectId);
   renderSidebar();
 }
@@ -2154,7 +2270,7 @@ function renderDashboard(){
   // Build HTML: stats overview + filter bar
   // Καρφιτσωμένα πρώτα: στο Dashboard σε δική τους ενότητα, μέσα σε ομάδα απλώς στην αρχή της λίστας
   const pins=pinnedProjects(projects);
-  let html=(scope?'':renderApprovalsPanel())+(!scope&&pins.length?`<div class="bygroup-section pinned-section" id="pinned-section"><div class="bygroup-head"><span class="bygroup-title">📌 Καρφιτσωμένα</span><span class="bygroup-count">${pins.length} project${pins.length===1?'':'s'}</span>${pins.length>1?'<span class="pinned-hint">Σύρε για αλλαγή σειράς</span>':''}</div><div class="${dashView==='list'?'proj-list':'proj-grid'}" id="pinned-grid"></div></div>`:'')+renderNewTasksPanel()+renderStatsOverview(allProjects);
+  let html=(scope?'':mpDashHtml())+(scope?'':renderApprovalsPanel())+(!scope&&pins.length?`<div class="bygroup-section pinned-section" id="pinned-section"><div class="bygroup-head"><span class="bygroup-title">📌 Καρφιτσωμένα</span><span class="bygroup-count">${pins.length} project${pins.length===1?'':'s'}</span>${pins.length>1?'<span class="pinned-hint">Σύρε για αλλαγή σειράς</span>':''}</div><div class="${dashView==='list'?'proj-list':'proj-grid'}" id="pinned-grid"></div></div>`:'')+renderNewTasksPanel()+renderStatsOverview(allProjects);
   if(!projects.length){
     html+=`<div style="text-align:center;padding:40px 20px;color:var(--text2)"><div style="font-size:36px;margin-bottom:12px">🔍</div><div style="font-size:15px;font-weight:600;margin-bottom:6px">${anyDashFilter?(filterNewDays&&!filterPriority&&!filterStatus?'Κανένα νέο project τις '+newDaysLabel(filterNewDays):'Δεν βρέθηκαν projects με αυτά τα φίλτρα'):'Δεν υπάρχουν projects'}</div>${anyDashFilter?'<button class="btn btn-ghost" style="margin-top:12px" onclick="clearFilters()">Καθαρισμός φίλτρων</button>':''}</div>`;
     grid.innerHTML=html;
@@ -3431,7 +3547,7 @@ function pfGoToSource(i){
 // Ξεχωριστό path, μία εγγραφή ανά κίνηση (push). Δεν γράφεται ποτέ μέσα στο tracker-data
 // και η εφαρμογή δεν το σβήνει ούτε το τροποποιεί πουθενά.
 // Εγγραφή: {ts, by, target:'project'|'phase'|'task', action, projId, projName, phId?, phName?, taskId?, taskName?, field?, from?, to?, detail?}
-const HISTORY_FIELD_LABEL={name:'Όνομα',description:'Περιγραφή',driveFolderPath:'Διαδρομή φακέλου Drive',startDate:'Ημ/νία έναρξης',totalWeeks:'Εβδομάδες',groupId:'Ομάδα',priority:'Προτεραιότητα',projectStatus:'Status',status:'Status',assignee:'Υπεύθυνος',weekStart:'Εβδομάδα έναρξης',weekEnd:'Εβδομάδα λήξης',notes:'Σημειώσεις'};
+const HISTORY_FIELD_LABEL={name:'Όνομα',description:'Περιγραφή',driveFolderPath:'Διαδρομή φακέλου Drive',startDate:'Ημ/νία έναρξης',totalWeeks:'Εβδομάδες',groupId:'Ομάδα',priority:'Προτεραιότητα',projectStatus:'Status',status:'Status',assignee:'Υπεύθυνος',weekStart:'Εβδομάδα έναρξης',weekEnd:'Εβδομάδα λήξης',notes:'Σημειώσεις',planRank:'Θέση στον χάρτη'};
 function histClip(v){
   if(v===undefined||v===null)return '';
   v=String(v);
@@ -4074,6 +4190,257 @@ document.addEventListener('mousedown',e=>{
   const p=document.getElementById('search-panel');
   if(p&&p.classList.contains('open')&&!e.target.closest('#search-panel,.sb-search'))closeSearch(false);
 });
+
+// ── ΧΑΡΤΗΣ: σειρά προτεραιότητας + πορεία χρονιάς ──
+// Τα δεδομένα ΔΕΝ γράφονται στον κώδικα (δημόσιο αποθετήριο). Μένουν μέσα στο tracker-data, άρα μπαίνουν και στα backups:
+//   project.plan = { rank, hLow, hHigh (ώρες δουλειάς), low, high, conf:'high'|'mid'|'low', why, out, slots:[{from:'2027-02',to:'2027-06',role:'main'|'side'}] }
+//   appData.plan = { capacity (διαθέσιμες ώρες τον μήνα), demand:[12], index:[12], rows:[{name, cells:[{f,t,text,tone,key}]}], note }
+// Οι γραμμές του προγράμματος επαναλαμβάνονται κάθε χρόνο. Τα projects μπαίνουν στη χρονιά που γράφουν τα slots τους.
+const MP_MONTHS=['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+const MP_SHORT=['Ιαν','Φεβ','Μαρ','Απρ','Μάι','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
+const MP_CONF={high:'Βεβαιότητα υψηλή',mid:'Βεβαιότητα μέτρια',low:'Βεβαιότητα χαμηλή'};
+const MP_TONES=['care','ads','offer','sales','prod'];
+let mpTab=(()=>{try{return localStorage.getItem('pf-map-tab')==='year'?'year':'order';}catch(e){return'order';}})();
+let mpYear=new Date().getFullYear(),mpMonth=new Date().getMonth(),mpEditId=null;
+function mpSetTab(t){mpTab=t;try{localStorage.setItem('pf-map-tab',t);}catch(e){}renderMap();}
+function mpSetYear(y){mpYear=y;renderMap();}
+function mpSetMonth(m){mpMonth=m;renderMap();}
+function mpYm(y,m){return y*12+m;}
+function mpParse(s){const m=/^(\d{4})-(\d{2})$/.exec(s||'');return m&&+m[2]>=1&&+m[2]<=12?mpYm(+m[1],+m[2]-1):null;}
+function mpSlots(p){
+  return asList(p.plan&&p.plan.slots).map(s=>{const a=mpParse(s&&s.from),b=mpParse(s&&s.to);return a===null?null:{a,b:b===null||b<a?a:b,role:s.role==='side'?'side':'main'};}).filter(Boolean).sort((x,y)=>x.a-y.a);
+}
+function mpRanked(){return(appData.projects||[]).filter(p=>p.plan&&p.plan.rank>0).sort((a,b)=>a.plan.rank-b.plan.rank);}
+function mpAt(ym){ // projects που δουλεύονται έναν μήνα: πρώτα το κύριο, μετά με τη σειρά τους
+  return(appData.projects||[]).map(p=>({p,s:mpSlots(p).find(s=>s.a<=ym&&ym<=s.b)})).filter(x=>x.s).sort((x,y)=>(x.s.role==='main'?0:1)-(y.s.role==='main'?0:1)||((x.p.plan.rank||99)-(y.p.plan.rank||99)));
+}
+function mpName(ym){return MP_SHORT[ym%12]+' '+Math.floor(ym/12);}
+function mpSlotText(s){return s.a===s.b?mpName(s.a):(Math.floor(s.a/12)===Math.floor(s.b/12)?MP_SHORT[s.a%12]+'-'+mpName(s.b):mpName(s.a)+' - '+mpName(s.b));}
+function mpEur(n){return Number(n).toLocaleString('el-GR');}
+function mpLink(p){return `<a href="#" onclick="navigate('project','${p.id}');return false">${escapeHtml(p.name||'')}</a>`;}
+function mpCellAt(row,m){return asList(row&&row.cells).find(c=>c.f<=m+1&&m+1<=c.t);}
+function mpRows(){return asList(appData.plan&&appData.plan.rows);}
+
+function renderMap(){
+  const body=document.getElementById('mp-body');if(!body||!appData)return;
+  document.getElementById('mp-title').textContent=mpTab==='order'?'Σειρά προτεραιότητας':'Πορεία χρονιάς';
+  document.getElementById('mp-sub').textContent=mpTab==='order'?'Από το project με τα περισσότερα αναμενόμενα έσοδα προς το μικρότερο':'Τι κάνει η εταιρεία κάθε μήνα και ποιο project χτίζεται τότε';
+  document.getElementById('mp-tabs').innerHTML=`<button class="view-toggle-btn${mpTab==='order'?' active':''}" onclick="mpSetTab('order')">Σειρά</button><button class="view-toggle-btn${mpTab==='year'?' active':''}" onclick="mpSetTab('year')">Πορεία χρονιάς</button>`;
+  const ranked=mpRanked();
+  if(!ranked.length&&!mpRows().length){body.innerHTML='<div class="mp-panel"><div class="mp-empty">Ο χάρτης είναι άδειος.<br>Πάτα «📂 Φόρτωση πλάνου» πάνω δεξιά και διάλεξε το αρχείο του πλάνου.</div></div>';return;}
+  body.innerHTML=mpNowHtml()+mpTasksHtml()+(mpTab==='order'?mpOrderHtml(ranked):mpYearHtml());
+  mpBindDrag();
+}
+function mpNowHtml(dash){
+  const d=new Date(),ym=mpYm(d.getFullYear(),d.getMonth()),now=mpAt(ym);
+  let next=null;for(let i=1;i<=18&&!next;i++){const x=mpAt(ym+i).filter(v=>v.s.a===ym+i&&v.s.role==='main');if(x.length)next={ym:ym+i,x};}
+  const row=mpRows().find(r=>r.name==='Πέτρος'),c=mpCellAt(row,d.getMonth());
+  return `<div class="mp-now"><div><div class="mp-now-l">Τώρα${dash?` · <a href="#" onclick="navigate('map');return false">Άνοιγμα Χάρτη →</a>`:''}</div><div class="mp-now-v">${MP_MONTHS[d.getMonth()]} ${d.getFullYear()}${c?'<br>Πέτρος: '+escapeHtml(c.text):''}</div></div>
+    <div><div class="mp-now-l">Δουλεύουμε</div><div class="mp-now-v">${now.length?now.map(x=>mpLink(x.p)).join(''):'Δεν έχει οριστεί project'}</div></div>
+    <div><div class="mp-now-l">Επόμενο κύριο${next?' · '+mpName(next.ym):''}</div><div class="mp-now-v">${next?next.x.map(x=>mpLink(x.p)).join(''):'Δεν έχει οριστεί'}</div></div></div>`;
+}
+function mpOrderHtml(ranked){
+  const max=Math.max(1,...ranked.map(p=>Number(p.plan.high)||0));
+  const rows=ranked.map((p,i)=>{
+    const pl=p.plan,has=Number(pl.high)>0,lo=Number(pl.low)||0,hi=Number(pl.high)||0,slots=mpSlots(p),pct=calcProgress(getAllTasks(p)),st=p.projectStatus||'active';
+    const hrs=Number(pl.hHigh)>0?mpRange(Number(pl.hLow)||0,Number(pl.hHigh))+' ώρες':'';
+    return `<div class="mp-row" data-id="${p.id}" draggable="true"><div class="mp-rank${i>2?' lo':''}" title="Σύρε για αλλαγή θέσης">${i+1}</div>
+      <div><a class="mp-name" href="#" onclick="navigate('project','${p.id}');return false">${escapeHtml(p.name||'')}</a>${pl.why?`<div class="mp-why">${escapeHtml(pl.why)}</div>`:''}
+        <div class="mp-meta"><span>${PROJ_STATUS_LABEL[st]||st}</span><span>Πρόοδος ${pct}%</span>${hrs?`<span>⏱ ${hrs}</span>`:''}</div></div>
+      <div class="mp-cell-eur">${has?`<div class="mp-eur">${mpEur(lo)} - ${mpEur(hi)} €</div><div class="mp-track"><div class="mp-fill" style="left:${lo/max*100}%;width:${(hi-lo)/max*100}%"></div></div>`:'<div class="mp-eur">Χωρίς δικό του ποσό</div>'}<div class="mp-conf">${MP_CONF[pl.conf]||''}</div></div>
+      <div class="mp-when mp-cell-when">${slots.length?slots.map(s=>mpSlotText(s)+' <span>'+(s.role==='main'?'κύριο':'παράλληλα')+'</span>').join('<br>'):'<span>Χωρίς μήνα</span>'}</div>
+      <div class="mp-btns"><button class="mp-btn" title="Πιο πάνω" aria-label="Πιο πάνω" ${i===0?'disabled':''} onclick="mpMove('${p.id}',-1)">▲</button><button class="mp-btn" title="Πιο κάτω" aria-label="Πιο κάτω" ${i===ranked.length-1?'disabled':''} onclick="mpMove('${p.id}',1)">▼</button><button class="mp-btn" title="Αλλαγή στοιχείων" aria-label="Αλλαγή στοιχείων" onclick="openPlanModal('${p.id}')">✎</button></div></div>`;
+  }).join('');
+  const out=(appData.projects||[]).filter(p=>!(p.plan&&p.plan.rank>0));
+  const outHtml=out.map(p=>`<div class="mp-out"><div><a class="mp-name" href="#" onclick="navigate('project','${p.id}');return false">${escapeHtml(p.name||'')}</a><div class="mp-why">${escapeHtml((p.plan&&p.plan.out)||'Δεν έχει μπει σε σειρά')}</div></div><button class="mp-btn" title="Αλλαγή στοιχείων" aria-label="Αλλαγή στοιχείων" onclick="openPlanModal('${p.id}')">✎</button></div>`).join('');
+  return `<div class="mp-panel"><div class="mp-head"><div><b>Τι κάνουμε πρώτο, δεύτερο, τρίτο</b><small>Τα ποσά είναι εκτιμήσεις εσόδων σε 12 μήνες, όχι κέρδος. Δεν αθροίζονται, γιατί πιάνουν εν μέρει τους ίδιους πελάτες. Η σειρά αλλάζει με σύρσιμο ή με τα βελάκια.</small></div></div>${rows||'<div class="mp-empty">Κανένα project δεν έχει μπει σε σειρά.</div>'}</div>
+    ${out.length?`<details class="mp-panel mp-outbox"><summary class="mp-head"><b>Εκτός σειράς (${out.length})</b><span class="mp-outhint"></span></summary>${outHtml}</details>`:''}`;
+}
+function mpYearHtml(){
+  const pl=appData.plan||{},d=new Date(),cy=d.getFullYear(),nowM=mpYear===cy?d.getMonth():-1,y0=mpYm(mpYear,0),y1=y0+11;
+  const all=(appData.projects||[]).flatMap(p=>mpSlots(p)),ys=[cy,cy+1,mpYear,...all.map(s=>Math.floor(s.a/12)),...all.map(s=>Math.floor(s.b/12))].filter(y=>y>=cy-2&&y<=cy+5);
+  const years=[...new Set(ys)].sort();
+  let g='<div class="mp-lab"></div>'+MP_MONTHS.map((m,i)=>`<button class="mp-m${i===nowM?' now':''}${i===mpMonth?' sel':''}" onclick="mpSetMonth(${i})" title="Τι κάνουμε τον μήνα">${m}</button>`).join('');
+  const nums=x=>Object.values(x||{}).map(Number),dem=nums(pl.demand),idx=nums(pl.index);
+  if(dem.length===12)g+='<div class="mp-lab">Ζήτηση</div>'+dem.map(v=>`<div class="mp-dem"><i style="height:${Math.max(4,Math.min(1,Number(v)||0)*50)}px"></i></div>`).join('');
+  if(idx.length===12)g+='<div class="mp-lab">Έσοδα 2021-25 (1,00 = μέσος μήνας)</div>'+idx.map(v=>`<div class="mp-c mp-t-care" style="min-height:30px;font-weight:${v>=1.1?800:500}">${Number(v).toLocaleString('el-GR',{minimumFractionDigits:2})}</div>`).join('');
+  mpRows().forEach(r=>{
+    g+=`<div class="mp-lab">${escapeHtml(r.name||'')}</div>`;
+    asList(r.cells).forEach(c=>{const f=Math.max(1,Math.min(12,parseInt(c.f)||1)),t=Math.max(f,Math.min(12,parseInt(c.t)||f));g+=`<div class="mp-c mp-t-${MP_TONES.includes(c.tone)?c.tone:'care'}${c.key?' k':''}" style="grid-column:${f+1}/${t+2}">${escapeHtml(c.text||'')}</div>`;});
+  });
+  g+=`<div class="mp-sep">Τι χτίζουμε το ${mpYear}</div>`;
+  const inYear=(appData.projects||[]).map(p=>({p,s:mpSlots(p).filter(s=>s.b>=y0&&s.a<=y1)})).filter(x=>x.s.length).sort((a,b)=>a.s[0].a-b.s[0].a||(a.s[0].role==='main'?0:1)-(b.s[0].role==='main'?0:1));
+  inYear.forEach(({p,s})=>{
+    // κάθε γραμμή γεμίζει ακριβώς 12 στήλες, ώστε δύο περίοδοι του ίδιου project να μένουν δίπλα δίπλα
+    g+=`<div class="mp-lab mp-plab" onclick="navigate('project','${p.id}')" title="Άνοιγμα project">${p.plan.rank?`<em>${p.plan.rank}</em>`:''}<span>${escapeHtml(p.name||'')}</span></div>`;
+    let cur=0;
+    s.forEach(x=>{const a=Math.max(x.a,y0)-y0,b=Math.min(x.b,y1)-y0;if(a<cur)return;if(a>cur)g+=`<div style="grid-column:span ${a-cur}"></div>`;
+      g+=`<button class="mp-bar ${x.role}" style="grid-column:span ${b-a+1}" onclick="openPlanModal('${p.id}')" title="${escapeHtmlAttr((p.name||'')+' · '+mpSlotText(x))}">${x.role==='main'?'Κύριο':'Παράλληλα'}</button>`;cur=b+1;});
+    if(cur<12)g+=`<div style="grid-column:span ${12-cur}"></div>`;
+  });
+  // μήνες χωρίς κύριο project: φαίνονται ως κενό, για να μη μένει ο Πέτρος χωρίς στόχο
+  const holes=[...Array(12).keys()].map(m=>y0+m>=mpYm(cy,d.getMonth())&&!mpAt(y0+m).some(x=>x.s.role==='main'));
+  if(holes.some(Boolean))g+='<div class="mp-lab">Χωρίς κύριο project</div>'+holes.map(h=>h?'<div class="mp-hole">κενό</div>':'<div></div>').join('');
+  // ώρες δουλειάς ανά μήνα, απέναντι στις διαθέσιμες
+  const cap=mpCap(),loads=[...Array(12).keys()].map(m=>mpLoad(y0+m));
+  if(loads.some(l=>l.hi>0))g+=`<div class="mp-lab">Ώρες δουλειάς${cap?' (όριο '+cap+')':''}</div>`+loads.map(l=>l.hi>0?`<div class="mp-c mp-h-${!cap?'none':l.lo>cap?'over':l.hi>cap?'tight':'ok'}" title="${!cap?'Δεν έχει οριστεί όριο ωρών':l.lo>cap?'Δεν χωράει στις διαθέσιμες ώρες':l.hi>cap?'Οριακά: χωράει μόνο αν πάνε όλα καλά':'Χωράει'}">${mpRange(l.lo,l.hi)}</div>`:'<div></div>').join('');
+  const mrows=mpRows().map(r=>({n:r.name,c:mpCellAt(r,mpMonth)})).filter(x=>x.c&&x.c.text&&x.c.text!=='-'),mp=mpAt(y0+mpMonth);
+  return `<div class="mp-panel"><div class="mp-head"><div><b>Πρόγραμμα ${mpYear}</b><small>Πάτα έναν μήνα για να δεις τι κάνουμε τότε. Πάτα μια μπάρα για να αλλάξεις μήνες. Οι ώρες κάθε project μοιράζονται ίσα στους μήνες του.</small></div><div class="mp-tabs"><label class="mp-cap">Διαθέσιμες ώρες τον μήνα <input type="number" min="0" step="5" value="${cap||''}" placeholder="-" onchange="mpSetCap(this.value)"></label>${years.map(y=>`<button class="view-toggle-btn${y===mpYear?' active':''}" onclick="mpSetYear(${y})">${y}</button>`).join('')}</div></div><div class="mp-scroll"><div class="mp-grid">${g}</div></div>${pl.note?`<div class="mp-foot">${escapeHtml(pl.note)}</div>`:''}</div>
+    <div class="mp-panel"><div class="mp-head"><b>${MP_MONTHS[mpMonth]} ${mpYear}</b></div><div class="mp-det"><div><h4>Η εταιρεία</h4>${mrows.length?mrows.map(x=>`<p><b>${escapeHtml(x.n)}:</b> ${escapeHtml(x.c.text)}</p>`).join(''):'<p>Δεν έχει οριστεί.</p>'}</div>
+    <div><h4>Projects που δουλεύονται</h4>${mp.length?mp.map(x=>`<p>${mpLink(x.p)}<br>${x.s.role==='main'?'Κύριο':'Παράλληλα με το κύριο'} · ${mpSlotText(x.s)}</p>`).join(''):'<p>Κανένα project δεν έχει μπει σε αυτόν τον μήνα.</p>'}</div></div></div>`;
+}
+function mpHist(p,from,to){if(from!==to)logHistory(Object.assign({target:'project',action:'change',field:'planRank',from:from?String(from):'Εκτός σειράς',to:to?String(to):'Εκτός σειράς'},histCtx(p)));}
+function mpRenumber(list){list.forEach((p,i)=>{p.plan.rank=i+1;});}
+function mpMove(id,dir){
+  const l=mpRanked(),i=l.findIndex(p=>p.id===id),j=i+dir;
+  if(i<0||j<0||j>=l.length)return;
+  const p=l[i];[l[i],l[j]]=[l[j],l[i]];mpRenumber(l);
+  saveData();mpHist(p,i+1,j+1);
+  logNotif('project','🗺️','Αλλαγή προτεραιότητας',`"${p.name}": από ${i+1}η σε ${j+1}η θέση`,{projId:p.id});
+  renderMap();
+}
+function openPlanModal(id){
+  const p=(appData.projects||[]).find(x=>x.id===id);if(!p)return;
+  mpEditId=id;const pl=p.plan||{},v=(k,x)=>{document.getElementById(k).value=x||'';};
+  document.getElementById('mpf-title').textContent=p.name||'';
+  v('mpf-low',pl.low);v('mpf-high',pl.high);v('mpf-hlow',pl.hLow);v('mpf-hhigh',pl.hHigh);v('mpf-conf',pl.conf);v('mpf-rank',pl.rank);v('mpf-why',pl.rank?pl.why:(pl.why||pl.out));
+  const s=asList(pl.slots);
+  document.getElementById('mpf-slots').innerHTML=[0,1,2].map(i=>{const x=s[i]||{};return `<div class="mp-slot"><input class="form-input" type="month" id="mpf-f${i}" aria-label="Από μήνα" value="${escapeHtmlAttr(x.from||'')}"><input class="form-input" type="month" id="mpf-t${i}" aria-label="Έως μήνα" value="${escapeHtmlAttr(x.to||'')}"><select class="form-select" id="mpf-r${i}" aria-label="Ρόλος"><option value="main">Κύριο</option><option value="side"${x.role==='side'?' selected':''}>Παράλληλα</option></select></div>`;}).join('');
+  document.getElementById('modal-plan-overlay').style.display='flex';
+}
+function closePlanModal(){document.getElementById('modal-plan-overlay').style.display='none';mpEditId=null;}
+function savePlanModal(){
+  const p=(appData.projects||[]).find(x=>x.id===mpEditId);if(!p){closePlanModal();return;}
+  const g=k=>document.getElementById(k).value.trim(),num=k=>{const n=parseInt(g(k));return n>0?n:0;};
+  let low=num('mpf-low'),high=num('mpf-high');if(high<low)[low,high]=[high,low];
+  let hLow=num('mpf-hlow'),hHigh=num('mpf-hhigh');if(hHigh<hLow)[hLow,hHigh]=[hHigh,hLow];
+  const slots=[0,1,2].map(i=>({from:g('mpf-f'+i),to:g('mpf-t'+i)||g('mpf-f'+i),role:g('mpf-r'+i)})).filter(s=>mpParse(s.from)!==null);
+  const old=(p.plan&&p.plan.rank)||0,want=num('mpf-rank'),txt=g('mpf-why');
+  const others=mpRanked().filter(x=>x!==p);
+  p.plan={rank:0,hLow,hHigh,low,high,conf:g('mpf-conf'),why:want?txt:'',out:want?'':txt,slots};
+  if(want)others.splice(Math.min(want,others.length+1)-1,0,p);
+  mpRenumber(others);
+  saveData();mpHist(p,old,p.plan.rank);closePlanModal();renderMap();showToast('🗺️ Ο χάρτης ενημερώθηκε');
+}
+// Φόρτωση αρχείου πλάνου: αλλάζει ΜΟΝΟ project.plan, project.priority και appData.plan. Φάσεις, εργασίες, σχόλια και αρχεία δεν τα αγγίζει.
+function applyPlanFile(f,withPrio){
+  let n=0;const miss=[];
+  Object.keys(f.projects||{}).forEach(id=>{
+    const p=(appData.projects||[]).find(x=>x.id===id),x=f.projects[id];
+    if(!p){miss.push((x&&x.name)||id);return;}
+    p.plan={rank:Number(x.rank)||0,hLow:Number(x.hLow)||0,hHigh:Number(x.hHigh)||0,low:Number(x.low)||0,high:Number(x.high)||0,conf:MP_CONF[x.conf]?x.conf:'',why:String(x.why||''),out:String(x.out||''),slots:asList(x.slots).filter(s=>s&&mpParse(s.from)!==null).map(s=>({from:s.from,to:mpParse(s.to)!==null?s.to:s.from,role:s.role==='side'?'side':'main'}))};
+    if(withPrio&&PRIORITY_INFO[x.priority]&&p.priority!==x.priority){logHistoryDiff('project',histCtx(p),{priority:p.priority},{priority:x.priority},[['priority',histProjPrio]]);p.priority=x.priority;}
+    n++;
+  });
+  if(f.plan){const cap=mpCap();appData.plan=f.plan;if(!Number(f.plan.capacity)&&cap)appData.plan.capacity=cap;}
+  mpRenumber(mpRanked());
+  return{n,miss};
+}
+function importPlan(){
+  const input=document.createElement('input');input.type='file';input.accept='.json';
+  input.onchange=()=>{const file=input.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{
+    let f;try{f=JSON.parse(r.result);}catch(e){alert('Το αρχείο δεν διαβάζεται: '+e.message);return;}
+    if(!f||f.kind!=='projectflow-plan'){alert('Αυτό δεν είναι αρχείο πλάνου.');return;}
+    openPlanLoad(f);
+  };r.readAsText(file);};
+  input.click();
+}
+
+
+// ── ΧΑΡΤΗΣ: προσθήκες (ώρες, εργασίες του μήνα, σύρσιμο, προεπισκόπηση φόρτωσης) ──
+function mpRange(lo,hi){return lo&&lo!==hi?lo+'-'+hi:String(hi);}
+function mpHasPlan(){return mpRanked().length>0||mpRows().length>0;}
+function mpCap(){return Number(appData.plan&&appData.plan.capacity)||0;}
+function mpSetCap(v){
+  const n=Math.max(0,parseInt(v)||0);if(n===mpCap())return;
+  appData.plan=appData.plan||{};appData.plan.capacity=n;saveData();renderMap();
+}
+// Ώρες ενός μήνα: οι ώρες κάθε project μοιράζονται ίσα σε όλους τους μήνες των περιόδων του
+function mpLoad(ym){
+  let lo=0,hi=0;
+  (appData.projects||[]).forEach(p=>{
+    const pl=p.plan;if(!pl||!(Number(pl.hHigh)>0))return;
+    const sl=mpSlots(p),n=sl.reduce((a,s)=>a+s.b-s.a+1,0);
+    if(!n||!sl.some(s=>s.a<=ym&&ym<=s.b))return;
+    lo+=(Number(pl.hLow)||Number(pl.hHigh))/n;hi+=Number(pl.hHigh)/n;
+  });
+  return{lo:Math.round(lo),hi:Math.round(hi)};
+}
+// «Τι κάνω τώρα»: οι επόμενες ανοιχτές εργασίες στα projects του μήνα. Μόνο ανάγνωση.
+let mpMine=(()=>{try{return localStorage.getItem('pf-map-mine')==='1';}catch(e){return false;}})();
+function mpSetMine(v){mpMine=v;try{localStorage.setItem('pf-map-mine',v?'1':'0');}catch(e){}renderCurrentView();}
+// Τα βελάκια ◀ ▶ δείχνουν την ίδια εικόνα για τους επόμενους μήνες (έως 11 μπροστά). Δεν αποθηκεύεται, ανοίγει πάντα στο σήμερα.
+let mpOff=0;
+function mpSetOff(n){mpOff=Math.max(0,Math.min(11,n));renderCurrentView();}
+function mpTasksHtml(){
+  const d=new Date(),ymNow=mpYm(d.getFullYear(),d.getMonth()),ymSel=ymNow+mpOff,now=mpAt(ymSel);
+  const me=String(getDisplayName(myEmail())||'').split(' ')[0],ord={delayed:0,in_progress:1},lab={delayed:'Καθυστέρηση',in_progress:'Σε εξέλιξη',not_started:'Δεν έχει ξεκινήσει'};
+  const blocks=now.map(({p,s})=>{
+    let open=[];(p.phases||[]).forEach(ph=>(ph.tasks||[]).forEach(t=>{if(t.status!=='completed')open.push({t,ph});}));
+    if(mpMine)open=open.filter(x=>{const a=splitAssignees(x.t.assignee);return !a.length||a.includes(me);});
+    open=open.map((x,i)=>({x,i})).sort((a,b)=>((ord[a.x.t.status]??2)-(ord[b.x.t.status]??2))||a.i-b.i).map(v=>v.x);
+    const lim=s.role==='main'?5:3,show=open.slice(0,lim);
+    // χρονικό πλαίσιο: οι επόμενοι 12 μήνες από σήμερα, με γεμάτους όσους ανήκουν στο project
+    const sl=mpSlots(p),left=s.b-ymSel,later=sl.find(x=>x.a>s.b);
+    const strip=[...Array(12).keys()].map(i=>{const m=ymNow+i,x=sl.find(v=>v.a<=m&&m<=v.b);return `<div class="${i===mpOff?'now':''}" title="${mpName(m)}${x?' · '+(x.role==='main'?'κύριο':'παράλληλα'):''}"><i class="${x?(x.role==='main'?'m':'s'):''}"></i>${MP_SHORT[m%12]}</div>`;}).join('');
+    const when=`<div class="mp-tk-when"><b>${mpSlotText(s)}</b> · ${mpOff&&s.a===ymSel?'αρχίζει τότε · ':''}${left<=0?(mpOff&&s.a===s.b?'μόνο αυτόν τον μήνα':'τελευταίος μήνας'):left===1?'μένει 1 μήνας ακόμα':'μένουν '+left+' μήνες ακόμα'}${later?' · ξανά '+mpSlotText(later):''}</div><div class="mp-tl">${strip}</div>`;
+    return `<div class="mp-tk"><div class="mp-tk-h">${mpLink(p)}<span>${s.role==='main'?'Κύριο':'Παράλληλα'} · ${open.length} ανοιχτ${open.length===1?'ή':'ές'}</span></div>${when}`
+      +(show.length?show.map(({t,ph})=>`<a class="mp-tk-row" href="#" onclick="goToTask('${p.id}','${ph.id}','${t.id}');return false" title="${escapeHtmlAttr(lab[t.status]||'')}"><i class="mp-dot mp-dot-${t.status==='delayed'||t.status==='in_progress'?t.status:'none'}"></i><span>${escapeHtml(t.name||'')}</span>${t.assignee?`<em>${escapeHtml(t.assignee)}</em>`:''}</a>`).join(''):`<div class="mp-tk-none">Καμία ανοιχτή εργασία${mpMine?' για σένα':''}.</div>`)
+      +(open.length>lim?`<a class="mp-tk-more" href="#" onclick="navigate('project','${p.id}');return false">και ${open.length-lim} ακόμα →</a>`:'')+'</div>';
+  }).join('');
+  const nav=`<div class="mp-nav"><button class="mp-btn" title="Προηγούμενος μήνας" aria-label="Προηγούμενος μήνας" ${mpOff===0?'disabled':''} onclick="mpSetOff(${mpOff-1})">◀</button><span>${MP_MONTHS[ymSel%12]} ${Math.floor(ymSel/12)}</span><button class="mp-btn" title="Επόμενος μήνας" aria-label="Επόμενος μήνας" ${mpOff===11?'disabled':''} onclick="mpSetOff(${mpOff+1})">▶</button>${mpOff?`<button class="view-toggle-btn" onclick="mpSetOff(0)">Σήμερα</button>`:''}</div>`;
+  return `<div class="mp-panel mp-tasks"><div class="mp-head"><div><b>${mpOff?'Τι κάνω: '+MP_MONTHS[ymSel%12]+' '+Math.floor(ymSel/12):'Τι κάνω τώρα'}</b><small>Τα projects του μήνα, με τους μήνες που τους αναλογούν στο επόμενο 12μηνο, και οι επόμενες ανοιχτές εργασίες τους. Με τα βελάκια βλέπεις τους επόμενους μήνες.</small></div><div class="mp-tabs">${nav}<button class="view-toggle-btn${mpMine?'':' active'}" onclick="mpSetMine(false)">Όλες</button><button class="view-toggle-btn${mpMine?' active':''}" onclick="mpSetMine(true)">Δικές μου</button></div></div><div class="mp-tks">${blocks||'<div class="mp-empty" style="padding:26px 24px">Κανένα project δεν έχει μπει σε αυτόν τον μήνα.</div>'}</div></div>`;
+}
+function mpDashHtml(){return mpHasPlan()?`<div class="mp-dash">${mpNowHtml(true)}${mpTasksHtml()}</div>`:'';}
+// Σύρσιμο γραμμής στη «Σειρά»
+let mpDragId=null;
+function mpBindDrag(){
+  document.querySelectorAll('#mp-body .mp-row[data-id]').forEach(el=>{
+    const id=el.dataset.id,clear=()=>el.classList.remove('pin-before-y','pin-after-y'),after=e=>{const r=el.getBoundingClientRect();return e.clientY>r.top+r.height/2;};
+    el.addEventListener('dragstart',e=>{mpDragId=id;e.dataTransfer.setData('text/plain','');e.dataTransfer.effectAllowed='move';el.classList.add('pin-dragging');});
+    el.addEventListener('dragend',()=>{mpDragId=null;el.classList.remove('pin-dragging');});
+    el.addEventListener('dragover',e=>{if(!mpDragId||mpDragId===id)return;e.preventDefault();clear();el.classList.add(after(e)?'pin-after-y':'pin-before-y');});
+    el.addEventListener('dragleave',clear);
+    el.addEventListener('drop',e=>{clear();if(!mpDragId)return;e.preventDefault();const d=mpDragId;mpDragId=null;mpMoveTo(d,id,after(e));});
+  });
+}
+function mpMoveTo(id,targetId,after){
+  if(id===targetId)return;
+  const l=mpRanked(),p=l.find(x=>x.id===id);if(!p)return;
+  const old=p.plan.rank,r=l.filter(x=>x!==p),i=r.findIndex(x=>x.id===targetId);if(i<0)return;
+  r.splice(i+(after?1:0),0,p);mpRenumber(r);
+  if(p.plan.rank===old){renderMap();return;}
+  saveData();mpHist(p,old,p.plan.rank);
+  logNotif('project','🗺️','Αλλαγή προτεραιότητας',`"${p.name}": από ${old}η σε ${p.plan.rank}η θέση`,{projId:p.id});
+  renderMap();
+}
+// Προεπισκόπηση πριν φορτωθεί αρχείο πλάνου: δείχνει τι θα αλλάξει, δεν γράφει τίποτα μέχρι να πατηθεί «Φόρτωση»
+let mpPending=null;
+function openPlanLoad(f){
+  mpPending=f;
+  const ps=appData.projects||[],ids=Object.keys(f.projects||{}),found=ids.filter(id=>ps.some(p=>p.id===id));
+  const miss=ids.filter(id=>!found.includes(id)).map(id=>(f.projects[id]&&f.projects[id].name)||id);
+  const inOrder=found.filter(id=>Number(f.projects[id].rank)>0).length;
+  const prio=found.map(id=>{const p=ps.find(x=>x.id===id),x=f.projects[id];return PRIORITY_INFO[x.priority]&&(p.priority||'p2')!==x.priority?`<li>${escapeHtml(p.name||'')}: <b>${escapeHtml((p.priority||'p2').toUpperCase())} → ${escapeHtml(x.priority.toUpperCase())}</b></li>`:'';}).filter(Boolean);
+  const had=mpRanked().length;
+  document.getElementById('mpl-body').innerHTML=`<ul class="mpl-list">
+    <li><b>${found.length}</b> projects παίρνουν στοιχεία χάρτη: ${inOrder} σε σειρά, ${found.length-inOrder} εκτός σειράς.</li>
+    <li>${f.plan?'Το πρόγραμμα της χρονιάς <b>αντικαθίσταται</b> με αυτό του αρχείου.':'Το πρόγραμμα της χρονιάς δεν αλλάζει (το αρχείο δεν έχει).'}</li>
+    ${had?`<li>Ο τωρινός χάρτης (${had} projects σε σειρά) <b>αντικαθίσταται</b> για όσα projects έχει το αρχείο.</li>`:''}
+    ${miss.length?`<li>Δεν βρέθηκαν και αγνοούνται (${miss.length}): ${escapeHtml(miss.join(', '))}</li>`:''}
+    <li>Φάσεις, εργασίες, σχόλια και αρχεία <b>δεν αλλάζουν</b>.</li></ul>
+    ${prio.length?`<label class="mpl-check"><input type="checkbox" id="mpl-prio" checked> Να αλλάξουν και οι προτεραιότητες P1/P2/P3 σε ${prio.length} projects:</label><ul class="mpl-list mpl-prio">${prio.join('')}</ul>`:'<p class="mpl-none">Καμία προτεραιότητα P1/P2/P3 δεν αλλάζει.</p>'}
+    <p class="mpl-none">Πριν πατήσεις «Φόρτωση», κάνε Export JSON από την πλαϊνή μπάρα, για να υπάρχει αντίγραφο.</p>`;
+  document.getElementById('modal-planload-overlay').style.display='flex';
+}
+function closePlanLoad(){document.getElementById('modal-planload-overlay').style.display='none';mpPending=null;}
+function confirmPlanLoad(){
+  const f=mpPending;if(!f){closePlanLoad();return;}
+  const c=document.getElementById('mpl-prio'),res=applyPlanFile(f,!!(c&&c.checked));
+  closePlanLoad();saveData();renderCurrentView();
+  logNotif('project','🗺️','Φορτώθηκε πλάνο','Σειρά προτεραιότητας για '+res.n+' projects');
+  showToast('🗺️ Φορτώθηκαν '+res.n+' projects'+(res.miss.length?' · δεν βρέθηκαν: '+res.miss.join(', '):''),6000);
+}
 
 // ── ΠΛΑΤΟΣ ΣΥΡΤΑΡΙΟΥ ΣΧΟΛΙΩΝ (λαβή στην αριστερή άκρη, αποθήκευση ανά χρήστη στο localStorage 'pf-chat-width') ──
 const CHAT_W_DEFAULT=400,CHAT_W_MIN=340,CHAT_W_MAX=1000;
@@ -4838,6 +5205,33 @@ firebase.auth().onAuthStateChanged(function(user){
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
+<div class="modal-overlay" id="modal-plan-overlay" style="display:none">
+  <div class="modal" style="display:block">
+    <div class="modal-title" id="mpf-title">Στοιχεία χάρτη</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label" for="mpf-low">Έσοδα από (€ / 12 μήνες)</label><input class="form-input" type="number" min="0" step="500" id="mpf-low"></div>
+      <div class="form-group"><label class="form-label" for="mpf-high">Έσοδα έως (€ / 12 μήνες)</label><input class="form-input" type="number" min="0" step="500" id="mpf-high"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label" for="mpf-hlow">Ώρες δουλειάς από</label><input class="form-input" type="number" min="0" step="1" id="mpf-hlow"></div>
+      <div class="form-group"><label class="form-label" for="mpf-hhigh">Ώρες δουλειάς έως</label><input class="form-input" type="number" min="0" step="1" id="mpf-hhigh"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label" for="mpf-conf">Βεβαιότητα</label><select class="form-select" id="mpf-conf"><option value="">Δεν έχει οριστεί</option><option value="high">Υψηλή</option><option value="mid">Μέτρια</option><option value="low">Χαμηλή</option></select></div>
+      <div class="form-group"><label class="form-label" for="mpf-rank">Θέση στη σειρά</label><input class="form-input" type="number" min="1" id="mpf-rank" placeholder="κενό = εκτός σειράς"></div>
+    </div>
+    <div class="form-group"><label class="form-label" for="mpf-why">Γιατί σε αυτή τη θέση</label><textarea class="form-textarea" id="mpf-why"></textarea></div>
+    <div class="form-group"><label class="form-label">Πότε το δουλεύουμε (από μήνα, έως μήνα, ρόλος)</label><div id="mpf-slots"></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closePlanModal()">Ακύρωση</button><button class="btn btn-primary" onclick="savePlanModal()">Αποθήκευση</button></div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-planload-overlay" style="display:none">
+  <div class="modal" style="display:block">
+    <div class="modal-title">Φόρτωση πλάνου: τι θα αλλάξει</div>
+    <div id="mpl-body"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closePlanLoad()">Ακύρωση</button><button class="btn btn-primary" onclick="confirmPlanLoad()">Φόρτωση</button></div>
+  </div>
+</div>
 <!-- TASK COMMENTS DRAWER -->
 <div class="modal-overlay" id="modal-approval-overlay" style="display:none;z-index:240">
   <div class="appr-modal">
