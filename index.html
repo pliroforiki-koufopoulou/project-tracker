@@ -310,7 +310,12 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .task-table tr.is-done td,.group-tasks-list .new-task-row.is-done{border-bottom-color:#e6dffa}
 .task-table tr.is-done:hover td,.group-tasks-list .new-task-row.is-done:hover{background:#f2edff}
 .task-name-cell{font-weight:500;color:var(--text);max-width:320px}
-.task-notes{font-size:11.5px;color:var(--text3);margin-top:2px;font-style:italic}
+.task-notes{font-size:13px;line-height:1.5;color:#374151;font-weight:400;margin-top:5px;cursor:pointer;border-radius:6px;overflow-wrap:anywhere}
+.task-notes-text{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.task-notes-more{display:none;font-size:12px;font-weight:700;color:var(--accent);margin-top:2px}
+.task-notes.cut .task-notes-more{display:block}
+.task-notes:hover .task-notes-text{color:#000}
+.task-notes:hover .task-notes-more{text-decoration:underline}
 .assignee-tag{font-size:12px;color:var(--text2);background:var(--bg);padding:3px 9px;border-radius:99px;white-space:nowrap}
 .assignee-tag.as-petros{background:#2563eb;color:#fff;font-weight:600}
 .assignee-tag.as-stefanos{background:#ea580c;color:#fff;font-weight:600}
@@ -600,6 +605,25 @@ a.pf-src:hover{text-decoration:underline}
 .sb-group-chevron{cursor:pointer;padding:4px}
 .proj-bygroup{display:block}
 .bygroup-section{margin-bottom:28px}
+/* ── Καρφιτσωμένα projects ── */
+.pin-btn{background:none;border:1px solid transparent;border-radius:8px;cursor:pointer;font-size:14px;line-height:1;padding:5px 6px;flex-shrink:0;filter:grayscale(1);opacity:.4;transition:all .15s}
+.pin-btn:hover{opacity:1;background:var(--accent-l);border-color:#c7d2fe}
+.pin-btn.on{filter:none;opacity:1;background:#fff1f2;border-color:#fecdd3}
+.sb-pin{display:none;background:none;border:none;cursor:pointer;font-size:11px;line-height:1;padding:2px;flex-shrink:0;filter:grayscale(1);opacity:.6}
+.sb-proj-item:hover .sb-pin,.sb-pin:focus-visible{display:block}
+.sb-pin.on{filter:none;opacity:1}
+.sb-pin:hover{opacity:1;transform:scale(1.2)}
+.sb-pinned{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sb-pinned .sb-group-header{cursor:default}
+.sb-pinned .sb-group-header:hover{background:none}
+.sb-pinned .sb-group-name,.sb-pinned .sb-group-name:hover{color:#fff;cursor:default;text-decoration:none}
+.sb-pinned.drag-over{background:rgba(99,102,241,.3);border-radius:var(--radius-sm)}
+.pinned-section{grid-column:1/-1;margin-bottom:8px}
+.pinned-section .bygroup-title,.pinned-section .bygroup-title:hover{color:var(--text)}
+.pinned-hint{margin-left:auto;font-size:12px;color:var(--text3)}
+.pin-dragging{opacity:.45}
+.pin-before-y{box-shadow:0 -3px 0 0 #6366f1 !important}.pin-after-y{box-shadow:0 3px 0 0 #6366f1 !important}
+.pin-before-x{box-shadow:-4px 0 0 0 #6366f1 !important}.pin-after-x{box-shadow:4px 0 0 0 #6366f1 !important}
 .bygroup-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--border)}
 .bygroup-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
 .bygroup-title:hover{color:var(--accent)}
@@ -727,7 +751,7 @@ a.pf-src:hover{text-decoration:underline}
 .chat-appr-link{color:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 .chat-task-notes{padding:10px 20px;border-bottom:1px solid var(--border)}
 .chat-notes-text{font-size:14px;line-height:1.6;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.chat-task-notes.open .chat-notes-text{display:block}
+.chat-task-notes.open .chat-notes-text{display:block;font-size:15px;line-height:1.7;color:#111}
 .chat-notes-more{display:none;background:none;border:none;padding:4px 0 0;font-family:'Figtree',sans-serif;font-size:12.5px;font-weight:700;color:var(--accent);cursor:pointer}
 .chat-notes-more:hover{text-decoration:underline}
 .chat-notes-more.show{display:inline-block}
@@ -803,12 +827,13 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .chat-drawer.big.open{transform:translateX(50%);opacity:1;transition:opacity .18s}
 .chat-drawer.big .chat-resize,.chat-drawer.big .box-grip-corner{display:none}
 .chat-drawer.big .chat-drawer-title{font-size:18px}
+.chat-drawer.big.reading .chat-side{max-height:65%}
 @media (min-width:900px){
   .chat-drawer.big .chat-body{flex-direction:row}
-  .chat-drawer.big .chat-side{width:40%;max-height:none;border-right:1px solid var(--border);background:#fafbff}
+  .chat-drawer.big .chat-side,.chat-drawer.big.reading .chat-side{width:40%;max-height:none;border-right:1px solid var(--border);background:#fafbff}
   .chat-drawer.big .chat-side.empty{display:none}
   .chat-drawer.big .chat-task-notes{padding:18px 24px}
-  .chat-drawer.big .chat-notes-text{display:block;font-size:15px;line-height:1.7}
+  .chat-drawer.big .chat-notes-text{display:block;font-size:16px;line-height:1.75;color:#111}
   .chat-drawer.big .chat-notes-more,.chat-drawer.big .chat-files-arrow{display:none}
   .chat-drawer.big .chat-files-names{visibility:hidden}
   .chat-drawer.big .chat-task-files{padding:14px 24px;background:none}
@@ -1538,18 +1563,79 @@ function renderCurrentView(){
   renderSidebar();
 }
 
+// ── ΚΑΡΦΙΤΣΩΜΕΝΑ PROJECTS ──
+// Ανά χρήστη, στη βάση: tracker-settings/pins/<email με , αντί για .> = [projId, ...] με τη σειρά εμφάνισης.
+// Δεν γράφεται τίποτα στο ίδιο το project (tracker-data), ούτε ειδοποίηση ή ιστορικό.
+let pinDragId=null;
+function pinnedIds(){
+  const v=((settingsData&&settingsData.pins)||{})[emailKey(myEmail())];
+  return (v?(Array.isArray(v)?v:Object.values(v)):[]).filter(x=>typeof x==='string');
+}
+function isPinned(id){return pinnedIds().includes(id);}
+function pinnedProjects(list){return pinnedIds().map(id=>list.find(p=>p.id===id)).filter(Boolean);}
+function savePins(ids){
+  if(!settingsRef||!settingsLoaded||!myEmail()){showToast('⚠️ Δεν υπάρχει ακόμα σύνδεση με τη βάση. Δοκίμασε ξανά σε λίγο.');return false;}
+  const key=emailKey(myEmail()),old=pinnedIds();
+  settingsData.pins={...(settingsData.pins||{}),[key]:ids};
+  settingsRef.child('pins').child(key).set(ids).catch(e=>{
+    settingsData.pins={...(settingsData.pins||{}),[key]:old};renderCurrentView();
+    showToast('⚠️ Το καρφίτσωμα δεν αποθηκεύτηκε: '+((e&&e.code)||e));
+  });
+  renderCurrentView();
+  return true;
+}
+function togglePin(id,ev){
+  if(ev){ev.preventDefault();ev.stopPropagation();}
+  const ids=pinnedIds(),on=ids.includes(id);
+  if(savePins(on?ids.filter(x=>x!==id):ids.concat([id])))showToast(on?'Ξεκαρφιτσώθηκε':'📌 Καρφιτσώθηκε');
+}
+function movePin(id,targetId,after){ // και για project που σέρνεται από ομάδα: καρφιτσώνεται στη θέση που το άφησες
+  if(id===targetId)return;
+  const ids=pinnedIds().filter(x=>x!==id),i=ids.indexOf(targetId);
+  if(i<0)ids.push(id);else ids.splice(i+(after?1:0),0,id);
+  if(ids.join()!==pinnedIds().join())savePins(ids);
+}
+function pinBtnHtml(id,cls){const on=isPinned(id);return `<button class="${cls||'pin-btn'}${on?' on':''}" onclick="togglePin('${id}',event)" title="${on?'Ξεκαρφίτσωμα':'Καρφίτσωμα πάνω πάνω'}">📌</button>`;}
+// Σύρσιμο για αλλαγή σειράς· axis 'y' σε λίστες, 'x' σε κάρτες. Χρησιμοποιεί δικό του κλειδί, ώστε άφεση πάνω σε ομάδα να μην αλλάζει την ομάδα.
+function attachPinDrag(el,id,axis){
+  const clear=()=>el.classList.remove('pin-before-x','pin-after-x','pin-before-y','pin-after-y');
+  const after=e=>{const r=el.getBoundingClientRect();return axis==='x'?e.clientX>r.left+r.width/2:e.clientY>r.top+r.height/2;};
+  el.setAttribute('draggable','true');
+  el.addEventListener('dragstart',e=>{pinDragId=id;e.dataTransfer.setData('text/plain','');e.dataTransfer.effectAllowed='move';el.classList.add('pin-dragging');});
+  el.addEventListener('dragend',()=>{pinDragId=null;el.classList.remove('pin-dragging');});
+  el.addEventListener('dragover',e=>{if(!pinDragId||pinDragId===id)return;e.preventDefault();clear();el.classList.add('pin-'+(after(e)?'after':'before')+'-'+axis);});
+  el.addEventListener('dragleave',clear);
+  el.addEventListener('drop',e=>{
+    clear();const d=pinDragId||e.dataTransfer.getData('projId');if(!d)return;
+    e.preventDefault();e.stopPropagation();pinDragId=null;movePin(d,id,after(e));
+  });
+}
+function renderPinnedSidebar(list,projects){
+  const pins=pinnedProjects(projects);if(!pins.length)return;
+  const sec=document.createElement('div');sec.className='sb-group sb-pinned';sec.id='sb-pinned';
+  sec.innerHTML='<div class="sb-group-header"><div class="sb-group-left"><span class="sb-group-icon">📌</span><span class="sb-group-name">Καρφιτσωμένα</span></div></div>';
+  const box=document.createElement('div');box.className='sb-group-projects';
+  pins.forEach(p=>{const el=makeProjItem(p,true);attachPinDrag(el,p.id,'y');box.appendChild(el);});
+  sec.appendChild(box);
+  // project από ομάδα που αφήνεται εδώ: καρφιτσώνεται (και μένει στην ομάδα του)
+  sec.addEventListener('dragover',e=>{e.preventDefault();if(!pinDragId)sec.classList.add('drag-over');});
+  sec.addEventListener('dragleave',()=>sec.classList.remove('drag-over'));
+  sec.addEventListener('drop',e=>{e.preventDefault();sec.classList.remove('drag-over');const d=e.dataTransfer.getData('projId');if(d&&!isPinned(d))togglePin(d);});
+  list.appendChild(sec);
+}
+
 // ── SIDEBAR ──
-function makeProjItem(p){
+function makeProjItem(p,pinnedList){
   const pct=calcProgress(getAllTasks(p));
   const el=document.createElement('a');
   el.className='sb-proj-item'+(currentView==='project'&&currentProjectId===p.id?' active':'');
   el.setAttribute('data-pid',p.id);el.href='#';
   el.setAttribute('draggable','true');
   const urgentDot=p.priority==='p1'?'<span class="sb-proj-p1" title="P1 Επείγον"></span>':p.priority==='p2'?'<span class="sb-proj-p2" title="P2 Κανονική"></span>':'';
-  el.innerHTML=`<span class="sb-proj-dot" style="background:${p.color}"></span><span class="sb-proj-name">${p.name}</span>${urgentDot}<span class="sb-proj-count">${pct}%</span>`;
+  el.innerHTML=`<span class="sb-proj-dot" style="background:${p.color}"></span><span class="sb-proj-name">${p.name}</span>${pinBtnHtml(p.id,'sb-pin')}${urgentDot}<span class="sb-proj-count">${pct}%</span>`;
   el.onclick=e=>{e.preventDefault();navigate('project',p.id);};
   // drag events
-  el.addEventListener('dragstart',e=>{e.dataTransfer.setData('projId',p.id);e.dataTransfer.effectAllowed='move';});
+  if(!pinnedList)el.addEventListener('dragstart',e=>{e.dataTransfer.setData('projId',p.id);e.dataTransfer.effectAllowed='move';});
   return el;
 }
 
@@ -1557,6 +1643,7 @@ function renderSidebar(){
   const list=document.getElementById('sb-project-list');if(!list||!appData)return;
   list.innerHTML='';
   const projects=appData.projects||[];
+  renderPinnedSidebar(list,projects);
   // Render groups
   groupsData.forEach(g=>{
     const groupProjects=projects.filter(p=>p.groupId===g.id);
@@ -1934,6 +2021,7 @@ function buildListRowHtml(p){
       <span class="list-row-tasks">${tasks.length} tasks</span>
       ${totalComments>0?`<span class="proj-card-comment-badge">💬 ${totalComments}</span>`:''}
       ${totalFiles>0?`<span class="proj-card-file-badge">📎 ${totalFiles}</span>`:''}
+      ${pinBtnHtml(p.id)}
     </div>`;
 }
 
@@ -1968,7 +2056,7 @@ function buildCardHtml(p){
             <div class="proj-card-desc">${p.description||''}${groupName?` <span style="color:var(--accent);font-size:11px">· ${groupName}</span>`:''}</div>
           </div>
         </div>
-        ${pBadge}
+        ${pinBtnHtml(p.id)}${pBadge}
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px">
         ${statusSelect}
@@ -2064,7 +2152,9 @@ function renderDashboard(){
     <button class="view-toggle-btn${dashView==='bygroup'?' active':''}" onclick="setDashboardView('bygroup')">🗂 Ανά ομάδα</button>`);
   const gridCls=dashView==='list'?'proj-list':dashView==='bygroup'?'proj-bygroup':'proj-grid';
   // Build HTML: stats overview + filter bar
-  let html=(scope?'':renderApprovalsPanel())+renderNewTasksPanel()+renderStatsOverview(allProjects);
+  // Καρφιτσωμένα πρώτα: στο Dashboard σε δική τους ενότητα, μέσα σε ομάδα απλώς στην αρχή της λίστας
+  const pins=pinnedProjects(projects);
+  let html=(scope?'':renderApprovalsPanel())+(!scope&&pins.length?`<div class="bygroup-section pinned-section" id="pinned-section"><div class="bygroup-head"><span class="bygroup-title">📌 Καρφιτσωμένα</span><span class="bygroup-count">${pins.length} project${pins.length===1?'':'s'}</span>${pins.length>1?'<span class="pinned-hint">Σύρε για αλλαγή σειράς</span>':''}</div><div class="${dashView==='list'?'proj-list':'proj-grid'}" id="pinned-grid"></div></div>`:'')+renderNewTasksPanel()+renderStatsOverview(allProjects);
   if(!projects.length){
     html+=`<div style="text-align:center;padding:40px 20px;color:var(--text2)"><div style="font-size:36px;margin-bottom:12px">🔍</div><div style="font-size:15px;font-weight:600;margin-bottom:6px">${anyDashFilter?(filterNewDays&&!filterPriority&&!filterStatus?'Κανένα νέο project τις '+newDaysLabel(filterNewDays):'Δεν βρέθηκαν projects με αυτά τα φίλτρα'):'Δεν υπάρχουν projects'}</div>${anyDashFilter?'<button class="btn btn-ghost" style="margin-top:12px" onclick="clearFilters()">Καθαρισμός φίλτρων</button>':''}</div>`;
     grid.innerHTML=html;
@@ -2074,6 +2164,10 @@ function renderDashboard(){
   if(anyDashFilter) html+=`<div style="font-size:12.5px;color:var(--text2);margin-bottom:12px">Εμφανίζονται <strong>${projects.length}</strong> από ${allProjects.length} projects${filterNewDays?' · νέα τις '+newDaysLabel(filterNewDays):''}</div>`;
   grid.innerHTML=html;
   grid.className=gridCls;
+  if(!scope&&pins.length){
+    const pg=document.getElementById('pinned-grid'),v=dashView==='list'?'list':'grid';
+    pins.forEach((p,i)=>{const c=makeProjCard(p,i,v);attachPinDrag(c,p.id,v==='list'?'y':'x');pg.appendChild(c);});
+  }
   if(dashView==='bygroup'){
     // Μία ενότητα ανά ομάδα, με τη σειρά της πλαϊνής μπάρας· «Χωρίς ομάδα» στο τέλος
     const gids=groupsData.map(g=>g.id).concat([NO_GROUP]);
@@ -2096,7 +2190,8 @@ function renderDashboard(){
     });
     return;
   }
-  projects.forEach((p,i)=>grid.appendChild(makeProjCard(p,i,dashView)));
+  const rest=projects.filter(p=>!pins.includes(p));
+  (scope?pins.concat(rest):rest).forEach((p,i)=>grid.appendChild(makeProjCard(p,i,dashView)));
 }
 
 function setDashboardView(v){
@@ -2153,6 +2248,20 @@ function renderGanttSection(p){
   return `<div class="gantt-card">${head}<div class="gantt-body">${g}${legend}${note}</div></div>`;
 }
 
+// ── ΠΕΡΙΓΡΑΦΗ ΕΡΓΑΣΙΑΣ ΣΤΗ ΛΙΣΤΑ: 3 γραμμές, κλικ → μεγάλο παράθυρο για διάβασμα ──
+function taskNotesHtml(projId,phId,t){
+  const n=String(t.notes||'').trim();if(!n)return '';
+  const short=n.replace(/\n\s*\n+/g,'\n'); // στην προεπισκόπηση χωρίς κενές γραμμές, για να χωράει περισσότερο κείμενο
+  return `<div class="task-notes" role="button" tabindex="0" title="Κλικ για διάβασμα" onclick="readTaskNotes('${projId}','${phId}','${t.id}')" onkeydown="if(event.key==='Enter')this.click()"><div class="task-notes-text">${escapeHtml(short)}</div><span class="task-notes-more">Δες όλο το κείμενο</span></div>`;
+}
+function readTaskNotes(projId,phId,taskId){
+  const sel=window.getSelection&&String(window.getSelection());
+  if(sel&&sel.trim())return; // ο χρήστης επιλέγει κείμενο για αντιγραφή
+  openTaskChat(projId,phId,taskId,true);
+}
+function markCutNotes(){document.querySelectorAll('#proj-wrap .task-notes').forEach(b=>{const t=b.firstElementChild;if(t.clientHeight)b.classList.toggle('cut',t.scrollHeight>t.clientHeight+2);});}
+window.addEventListener('resize',markCutNotes);
+
 // ── PROJECT VIEW ──
 function renderProject(projId){
   if(!appData)return;
@@ -2165,18 +2274,19 @@ function renderProject(projId){
   if(pfProjId===p.id&&document.getElementById('modal-projfiles-overlay').style.display==='flex')renderProjectFiles();
   const tasks=getAllTasks(p);const s=getStats(tasks);const pct=calcProgress(tasks);const col=progressColor(pct);
   const startFmt=p.startDate?new Date(p.startDate).toLocaleDateString('el-GR',{day:'numeric',month:'long',year:'numeric'}):'—';
-  let html=`<div class="proj-header-card${doneCls(isProjDone(p))}"><div class="proj-header-top"><div><div class="proj-title-row"><div style="display:flex;align-items:center;gap:12px"><span class="proj-color-dot" style="background:${p.color}"></span><span class="proj-title">${p.name}</span>${newBadgeHtml(p)}</div><button class="proj-priority-badge ${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).cls}" onclick="toggleProjectPriority('${p.id}',event)" title="Κλικ → P1/P2/P3">${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).label}</button></div>${p.description?`<div style="color:var(--text2);font-size:13.5px;margin-top:6px;margin-left:26px">${p.description}</div>`:''}${p.driveFolderPath?`<div class="proj-drivepath" onclick="copyDrivePath('${p.id}')" title="Κλικ για αντιγραφή"><span>📂</span><span class="proj-drivepath-text">${escapeHtmlAttr(p.driveFolderPath)}</span><span class="proj-drivepath-copy">⧉ Αντιγραφή</span></div>`:''}<div class="proj-meta-row" style="margin-left:26px">${p.startDate?`<div class="proj-meta-item">📅 Έναρξη: <span>${startFmt}</span></div>`:''} ${p.totalWeeks?`<div class="proj-meta-item">⏱ Εβδομάδες: <span>${p.totalWeeks}</span></div>`:''}<div class="proj-meta-item">📁 Φάσεις: <span>${(p.phases||[]).length}</span></div><div class="proj-meta-item">📋 Εργασίες: <span>${tasks.length}</span></div></div></div><div style="display:flex;align-items:center;gap:10px"><select class="proj-status-select ${PROJ_STATUS_CLASS[p.projectStatus||'active']||'pss-active'}" onchange="changeProjectStatus('${p.id}',this.value);this.className='proj-status-select '+(PROJ_STATUS_CLASS[this.value]||'pss-active')"><option value="active" ${(p.projectStatus||'active')==='active'?'selected':''}>✅ Ενεργό</option><option value="review" ${(p.projectStatus||'active')==='review'?'selected':''}>🔍 Προς Αξιολόγηση</option><option value="frozen" ${(p.projectStatus||'active')==='frozen'?'selected':''}>❄️ Παγωμένο</option><option value="completed" ${(p.projectStatus||'active')==='completed'?'selected':''}>🏁 Ολοκληρώθηκε</option></select><button class="btn btn-danger" onclick="confirmDeleteProject('${p.id}')">🗑 Διαγραφή</button></div></div><div class="proj-overall-progress"><div class="prog-label-row"><span>Συνολική Πρόοδος</span><strong style="color:${col}">${pct}%</strong></div><div class="progress-bar-lg"><div class="progress-fill" style="width:${pct}%;background:${col}"></div></div><div class="proj-status-summary"><span class="pss-item"><span style="color:#10b981;font-size:16px">●</span> Ολοκληρωμένα: <strong>${s.done}</strong></span><span class="pss-item"><span style="color:#3b82f6;font-size:16px">●</span> Σε εξέλιξη: <strong>${s.prog}</strong></span><span class="pss-item"><span style="color:#ef4444;font-size:16px">●</span> Καθυστέρηση: <strong>${s.late}</strong></span><span class="pss-item"><span style="color:#9ca3af;font-size:16px">●</span> Εκκρεμείς: <strong>${s.none}</strong></span></div></div></div>`;
+  let html=`<div class="proj-header-card${doneCls(isProjDone(p))}"><div class="proj-header-top"><div><div class="proj-title-row"><div style="display:flex;align-items:center;gap:12px"><span class="proj-color-dot" style="background:${p.color}"></span><span class="proj-title">${p.name}</span>${newBadgeHtml(p)}${pinBtnHtml(p.id)}</div><button class="proj-priority-badge ${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).cls}" onclick="toggleProjectPriority('${p.id}',event)" title="Κλικ → P1/P2/P3">${(PRIORITY_INFO[p.priority]||PRIORITY_INFO.p2).label}</button></div>${p.description?`<div style="color:var(--text2);font-size:13.5px;margin-top:6px;margin-left:26px">${p.description}</div>`:''}${p.driveFolderPath?`<div class="proj-drivepath" onclick="copyDrivePath('${p.id}')" title="Κλικ για αντιγραφή"><span>📂</span><span class="proj-drivepath-text">${escapeHtmlAttr(p.driveFolderPath)}</span><span class="proj-drivepath-copy">⧉ Αντιγραφή</span></div>`:''}<div class="proj-meta-row" style="margin-left:26px">${p.startDate?`<div class="proj-meta-item">📅 Έναρξη: <span>${startFmt}</span></div>`:''} ${p.totalWeeks?`<div class="proj-meta-item">⏱ Εβδομάδες: <span>${p.totalWeeks}</span></div>`:''}<div class="proj-meta-item">📁 Φάσεις: <span>${(p.phases||[]).length}</span></div><div class="proj-meta-item">📋 Εργασίες: <span>${tasks.length}</span></div></div></div><div style="display:flex;align-items:center;gap:10px"><select class="proj-status-select ${PROJ_STATUS_CLASS[p.projectStatus||'active']||'pss-active'}" onchange="changeProjectStatus('${p.id}',this.value);this.className='proj-status-select '+(PROJ_STATUS_CLASS[this.value]||'pss-active')"><option value="active" ${(p.projectStatus||'active')==='active'?'selected':''}>✅ Ενεργό</option><option value="review" ${(p.projectStatus||'active')==='review'?'selected':''}>🔍 Προς Αξιολόγηση</option><option value="frozen" ${(p.projectStatus||'active')==='frozen'?'selected':''}>❄️ Παγωμένο</option><option value="completed" ${(p.projectStatus||'active')==='completed'?'selected':''}>🏁 Ολοκληρώθηκε</option></select><button class="btn btn-danger" onclick="confirmDeleteProject('${p.id}')">🗑 Διαγραφή</button></div></div><div class="proj-overall-progress"><div class="prog-label-row"><span>Συνολική Πρόοδος</span><strong style="color:${col}">${pct}%</strong></div><div class="progress-bar-lg"><div class="progress-fill" style="width:${pct}%;background:${col}"></div></div><div class="proj-status-summary"><span class="pss-item"><span style="color:#10b981;font-size:16px">●</span> Ολοκληρωμένα: <strong>${s.done}</strong></span><span class="pss-item"><span style="color:#3b82f6;font-size:16px">●</span> Σε εξέλιξη: <strong>${s.prog}</strong></span><span class="pss-item"><span style="color:#ef4444;font-size:16px">●</span> Καθυστέρηση: <strong>${s.late}</strong></span><span class="pss-item"><span style="color:#9ca3af;font-size:16px">●</span> Εκκρεμείς: <strong>${s.none}</strong></span></div></div></div>`;
   html+=renderGanttSection(p);
   (p.phases||[]).forEach((ph,pi)=>{
     const ppct=calcProgress(ph.tasks||[]);const pcol=progressColor(ppct);const isOpen=ph._open!==false;
     html+=`<div class="phase-block" id="ph-block-${ph.id}" style="animation-delay:${pi*.06}s"><div class="phase-header" onclick="togglePhase('${p.id}','${ph.id}')"><div class="phase-header-left"><div class="phase-color-bar" style="background:${ph.color}"></div><span class="phase-name">${ph.name}</span><span class="phase-task-count">${(ph.tasks||[]).length} tasks</span>${approvalBadgeHtml(ph,`openApproval('phase','${p.id}','${ph.id}')`)}</div><div class="phase-header-right"><div style="display:flex;gap:6px;align-items:center"><div style="width:80px;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="width:${ppct}%;height:100%;background:${pcol};border-radius:99px"></div></div><span class="phase-prog-mini" style="color:${pcol}">${ppct}%</span></div><button class="task-action-btn" title="Έγκριση φάσης" onclick="event.stopPropagation();openApproval('phase','${p.id}','${ph.id}')">✋</button><button class="task-action-btn" onclick="event.stopPropagation();editPhase('${p.id}','${ph.id}')">✎</button><button class="task-action-btn del" onclick="event.stopPropagation();confirmDeletePhase('${p.id}','${ph.id}')">🗑</button><span class="phase-chevron ${isOpen?'open':''}">▾</span></div></div><div class="phase-body" id="ph-body-${ph.id}" style="${isOpen?'':'display:none'}"><table class="task-table"><thead><tr><th style="width:36%">Εργασία</th><th>Υπεύθυνος</th><th>Προτεραιότητα</th><th>Status</th><th>Εβδομάδες</th><th style="width:60px"></th></tr></thead><tbody>`;
     if(!(ph.tasks||[]).length){html+=`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px;font-style:italic">Καμία εργασία ακόμα</td></tr>`;}
     else{(ph.tasks||[]).forEach((t,ti)=>{const tlen=(ph.tasks||[]).length;const tsTask=t.createdAt?'<div class="ts-label">🕐 '+new Date(t.createdAt).toLocaleDateString('el-GR',{day:'numeric',month:'short'})+'</div>':'';
-    html+=`<tr class="${doneCls(t.status==='completed').trim()}" data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span>${approvalBadgeHtml(t,`openApproval('task','${p.id}','${ph.id}','${t.id}')`)}</div>${t.notes?`<div class="task-notes">${t.notes}</div>`:''} ${tsTask}</td><td>${assigneeSelectsHtml(t.assignee,slot=>`changeAssignee('${p.id}','${ph.id}','${t.id}',${slot},this.value)`)}</td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" title="Έγκριση εργασίας" onclick="openApproval('task','${p.id}','${ph.id}','${t.id}')">✋</button><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
+    html+=`<tr class="${doneCls(t.status==='completed').trim()}" data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span>${approvalBadgeHtml(t,`openApproval('task','${p.id}','${ph.id}','${t.id}')`)}</div>${taskNotesHtml(p.id,ph.id,t)} ${tsTask}</td><td>${assigneeSelectsHtml(t.assignee,slot=>`changeAssignee('${p.id}','${ph.id}','${t.id}',${slot},this.value)`)}</td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" title="Έγκριση εργασίας" onclick="openApproval('task','${p.id}','${ph.id}','${t.id}')">✋</button><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
     html+=`</tbody></table><button class="phase-add-task" onclick="openTaskModal('${p.id}','${ph.id}')">＋ Προσθήκη Εργασίας</button></div></div>`;
   });
   html+=`<button class="add-phase-btn" onclick="openPhaseModal('${p.id}')">＋ Νέα Φάση</button>`;
   document.getElementById('proj-wrap').innerHTML=html;
+  markCutNotes();
 }
 
 function moveTask(projId,phId,taskId,dir){
@@ -2204,6 +2314,7 @@ function togglePhase(projId,phId){
   body.style.display=isOpen?'none':'block';
   if(chev)chev.classList.toggle('open',!isOpen);
   phase._open=!isOpen;
+  markCutNotes();
 }
 
 // ── STATUS CHANGE ──
@@ -3534,7 +3645,7 @@ function renderGroupTasks(){
 // Ρυθμίσεις: tracker-settings/slackWebhooks/<email με , αντί για .> = Incoming Webhook URL του παραλήπτη.
 // Το webhook ΔΕΝ μπαίνει στον κώδικα (δημόσιο αποθετήριο) — διαβάζεται από το Firebase, μόνο από συνδεδεμένους χρήστες.
 const SETTINGS_PATH='tracker-settings';
-let settingsRef=null,settingsData={};
+let settingsRef=null,settingsData={},settingsLoaded=false;
 const APPROVAL_INFO={pending:{label:'Προς έγκριση',icon:'✋',cls:'ap-pending'},approved:{label:'Εγκρίθηκε',icon:'✅',cls:'ap-approved'},changes:{label:'Θέλει αλλαγές',icon:'🔁',cls:'ap-changes'}};
 let apprCtx=null; // {kind:'task'|'phase',projId,phId,taskId}
 function emailKey(email){return String(email||'').toLowerCase().replace(/\./g,',');}
@@ -3725,7 +3836,7 @@ function renderChatTaskTop(task){
       h+=`<div class="chat-appr-bar ${i.cls}">${i.icon} <b>${i.label}</b> από ${escapeHtml(getDisplayName(a.decidedBy))} <small>· ${fmt(a.decidedAt)}</small>${a.decisionNote?`<div class="appr-note">${escapeHtml(a.decisionNote)}</div>`:''}<div style="margin-top:6px"><a class="chat-appr-link" onclick="openApprovalFromChat()">Νέο αίτημα / λεπτομέρειες</a></div></div>`;
     }
   }
-  if(task&&task.notes&&String(task.notes).trim())h+=`<div class="chat-task-notes${chatNotesOpen?' open':''}" id="chat-task-notes"><b>📝 Σημειώσεις</b><div class="chat-notes-text">${escapeHtml(String(task.notes).trim())}</div><button class="chat-notes-more" id="chat-notes-more" onclick="toggleChatNotes()"></button></div>`;
+  if(task&&task.notes&&String(task.notes).trim())h+=`<div class="chat-task-notes${chatNotesOpen?' open':''}" id="chat-task-notes"><b>📝 Σημειώσεις</b><div class="chat-notes-text">${linkify(String(task.notes).trim())}</div><button class="chat-notes-more" id="chat-notes-more" onclick="toggleChatNotes()"></button></div>`;
   box.innerHTML=h;
   document.getElementById('chat-side').classList.toggle('empty',!h&&!asList(task&&task.files).length);
   updateNotesMore();
@@ -4051,20 +4162,25 @@ function getDisplayName(email){
 let chatCtx=null; // {projId, phId, taskId}
 let pendingImageData=null;
 
-function openTaskChat(projId,phId,taskId){
+// read=true: άνοιγμα για διάβασμα της περιγραφής (μεγάλο παράθυρο, χωρίς να αλλάζει η προτίμηση 'pf-chat-big')
+function openTaskChat(projId,phId,taskId,read){
   const proj=(appData.projects||[]).find(p=>p.id===projId);
   const phase=proj?(proj.phases||[]).find(ph=>ph.id===phId):null;
   const task=phase?(phase.tasks||[]).find(t=>t.id===taskId):null;
   if(!task)return;
   chatCtx={projId,phId,taskId};
-  chatNotesOpen=false;chatFilesOpen=false;
+  chatNotesOpen=!!read;chatFilesOpen=false;
+  let big=false;try{big=localStorage.getItem('pf-chat-big')==='1';}catch(e){}
+  applyChatBig(big||!!read);
+  document.getElementById('chat-drawer').classList.toggle('reading',!!read);
   document.getElementById('chat-drawer-title').textContent=task.name;document.getElementById('chat-drawer-title').title=task.name;
   document.getElementById('chat-drawer-sub').textContent=(proj?proj.name+' · ':'')+(phase?phase.name:'');
   renderTaskChat();
   fitChatInput();scrollChatToLatest();
+  document.getElementById('chat-side').scrollTop=0;
   document.getElementById('chat-overlay').classList.add('open');
   document.getElementById('chat-drawer').classList.add('open');
-  setTimeout(()=>{const inp=document.getElementById('chat-input');if(inp)inp.focus();},250);
+  if(!read)setTimeout(()=>{const inp=document.getElementById('chat-input');if(inp)inp.focus();},250);
 }
 
 function closeTaskChat(){
@@ -4562,7 +4678,11 @@ function startAppAfterAuth(){
     groupsRef=db.ref(GROUPS_PATH);
     historyRef=db.ref(HISTORY_PATH);
     settingsRef=db.ref(SETTINGS_PATH);
-    settingsRef.on('value',snap=>{settingsData=snap.val()||{};},e=>console.warn('Settings:',e&&e.code));
+    settingsRef.on('value',snap=>{
+      const before=pinnedIds().join();
+      settingsData=snap.val()||{};settingsLoaded=true;
+      if(appData&&pinnedIds().join()!==before)renderCurrentView(); // π.χ. καρφίτσωμα από άλλον υπολογιστή
+    },e=>console.warn('Settings:',e&&e.code));
 
     db.ref('.info/connected').on('value',snap=>{
       const c=snap.val()===true;
