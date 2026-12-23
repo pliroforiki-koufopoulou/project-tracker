@@ -957,7 +957,8 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .mp-tk-row{display:flex;align-items:flex-start;gap:9px;padding:7px 8px;margin:0 -8px;border-radius:8px;font-size:13.5px;line-height:1.4;color:var(--text);text-decoration:none}
 .mp-tk-row:hover{background:var(--accent-l)}
 .mp-tk-row span{flex:1;min-width:0;overflow-wrap:anywhere}
-.mp-tk-row em{font-style:normal;font-size:11.5px;color:var(--text2);white-space:nowrap;flex-shrink:0}
+.mp-tk-row em{font-style:normal;white-space:nowrap;flex-shrink:0;display:inline-flex;gap:4px}
+.mp-tk-row em .assignee-tag{flex:none;font-size:11.5px;padding:2px 9px}
 .mp-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:5px;background:#cbd5e1}
 .mp-dot-in_progress{background:#3b82f6}.mp-dot-delayed{background:#ef4444}
 .mp-tk-when{font-size:12.5px;color:var(--text2);margin:-3px 0 7px}.mp-tk-when b{color:var(--text)}
@@ -4385,7 +4386,7 @@ function mpTasksHtml(){
     const strip=[...Array(12).keys()].map(i=>{const m=ymNow+i,x=sl.find(v=>v.a<=m&&m<=v.b);return `<div class="${i===mpOff?'now':''}" title="${mpName(m)}${x?' · '+(x.role==='main'?'κύριο':'παράλληλα'):''}"><i class="${x?(x.role==='main'?'m':'s'):''}"></i>${MP_SHORT[m%12]}</div>`;}).join('');
     const when=`<div class="mp-tk-when"><b>${mpSlotText(s)}</b> · ${mpOff&&s.a===ymSel?'αρχίζει τότε · ':''}${left<=0?(mpOff&&s.a===s.b?'μόνο αυτόν τον μήνα':'τελευταίος μήνας'):left===1?'μένει 1 μήνας ακόμα':'μένουν '+left+' μήνες ακόμα'}${later?' · ξανά '+mpSlotText(later):''}</div><div class="mp-tl">${strip}</div>`;
     return `<div class="mp-tk"><div class="mp-tk-h">${mpLink(p)}<span>${s.role==='main'?'Κύριο':'Παράλληλα'} · ${open.length} ανοιχτ${open.length===1?'ή':'ές'}</span></div>${when}`
-      +(show.length?show.map(({t,ph})=>`<a class="mp-tk-row" href="#" onclick="goToTask('${p.id}','${ph.id}','${t.id}');return false" title="${escapeHtmlAttr(lab[t.status]||'')}"><i class="mp-dot mp-dot-${t.status==='delayed'||t.status==='in_progress'?t.status:'none'}"></i><span>${escapeHtml(t.name||'')}</span>${t.assignee?`<em>${escapeHtml(t.assignee)}</em>`:''}</a>`).join(''):`<div class="mp-tk-none">Καμία ανοιχτή εργασία${mpMine?' για σένα':''}.</div>`)
+      +(show.length?show.map(({t,ph})=>`<a class="mp-tk-row" href="#" onclick="goToTask('${p.id}','${ph.id}','${t.id}');return false" title="${escapeHtmlAttr(lab[t.status]||'')}"><i class="mp-dot mp-dot-${t.status==='delayed'||t.status==='in_progress'?t.status:'none'}"></i><span>${escapeHtml(t.name||'')}</span>${t.assignee?`<em>${assigneeTagsHtml(t.assignee)}</em>`:''}</a>`).join(''):`<div class="mp-tk-none">Καμία ανοιχτή εργασία${mpMine?' για σένα':''}.</div>`)
       +(open.length>lim?`<a class="mp-tk-more" href="#" onclick="navigate('project','${p.id}');return false">και ${open.length-lim} ακόμα →</a>`:'')+'</div>';
   }).join('');
   const nav=`<div class="mp-nav"><button class="mp-btn" title="Προηγούμενος μήνας" aria-label="Προηγούμενος μήνας" ${mpOff===0?'disabled':''} onclick="mpSetOff(${mpOff-1})">◀</button><span>${MP_MONTHS[ymSel%12]} ${Math.floor(ymSel/12)}</span><button class="mp-btn" title="Επόμενος μήνας" aria-label="Επόμενος μήνας" ${mpOff===11?'disabled':''} onclick="mpSetOff(${mpOff+1})">▶</button>${mpOff?`<button class="view-toggle-btn" onclick="mpSetOff(0)">Σήμερα</button>`:''}</div>`;
