@@ -949,6 +949,12 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .mp-bar{overflow:hidden;text-overflow:ellipsis;padding-left:4px;padding-right:4px}
 .mp-now-l a{color:var(--accent);text-decoration:none;font-weight:700}.mp-now-l a:hover{text-decoration:underline}
 .mp-row[draggable]{cursor:default}.mp-row .mp-rank{cursor:grab}
+/* «Τι κάνω τώρα»: πολύ αχνό μπεζ για να ξεχωρίζει από τα υπόλοιπα λευκά πλαίσια */
+.mp-tasks{background:#fdf9f0;border-color:#ece3cf}
+.mp-tasks .mp-head,.mp-tasks .mp-tk{border-color:#ece3cf}
+.mp-tasks .mp-tl i{background:#ece6d8}.mp-tasks .mp-tl i.m{background:var(--accent)}.mp-tasks .mp-tl i.s{background:#a5b4fc}
+.mp-tasks .mp-tk-row:hover{background:#f5edda}
+.mp-tasks .view-toggle-btn:not(.active),.mp-tasks .mp-btn{background:#fff}
 .mp-tks{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .mp-tk{padding:14px 20px;border-left:1px solid var(--border);min-width:0}.mp-tk:first-child{border-left:none}
 .mp-tk-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
