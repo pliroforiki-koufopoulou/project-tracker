@@ -936,7 +936,15 @@ a.appr-open span{font-size:12px;color:var(--text2)}
 .mp-plab{cursor:pointer;font-weight:600;color:var(--text);line-height:1.3;font-size:12.5px}.mp-plab:hover{color:var(--accent)}
 .mp-plab em{font-style:normal;flex:none;width:22px;height:22px;border-radius:6px;background:var(--accent-l);color:var(--accent);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
 .mp-bar{border:none;border-radius:6px;background:var(--accent);color:#fff;font-family:'Figtree',sans-serif;font-size:12px;font-weight:700;padding:9px 8px;cursor:pointer;min-height:36px}
-.mp-bar.side{background:#c7d2fe;color:#312e81}.mp-bar:hover{filter:brightness(1.07)}
+.mp-bar.side{background:#c7d2fe;color:#312e81}
+.mp-bar{font-size:11.5px;padding-left:2px;padding-right:2px}
+.mp-bar small{display:block;font-size:10.5px;font-weight:600;opacity:.9;margin-top:1px;white-space:nowrap}
+.mp-grid{position:relative}
+.mp-nowcol{position:absolute;top:8px;bottom:8px;left:-3px;right:-3px;border-radius:9px;background:rgba(79,70,229,.07);border:2px solid rgba(79,70,229,.45);pointer-events:none;z-index:2}
+.mp-nomonths{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+.mp-nomonths button{display:inline-flex;align-items:center;gap:6px;border:1.5px dashed var(--border);background:var(--surface);border-radius:8px;padding:5px 10px;font-family:'Figtree',sans-serif;font-size:12px;font-weight:600;color:var(--text);cursor:pointer}
+.mp-nomonths button:hover{border-color:var(--accent);color:var(--accent)}
+.mp-nomonths em{font-style:normal;width:20px;height:20px;border-radius:6px;background:var(--accent-l);color:var(--accent);font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center}.mp-bar:hover{filter:brightness(1.07)}
 .mp-hole{border:1.5px dashed var(--border);border-radius:6px;color:var(--text2);font-size:12px;display:flex;align-items:center;justify-content:center;min-height:36px;text-align:center}
 .mp-det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .mp-det>div{padding:16px 20px}.mp-det>div+div{border-left:1px solid var(--border)}
@@ -4284,7 +4292,7 @@ function renderMap(){
   document.getElementById('mp-tabs').innerHTML=`<button class="view-toggle-btn${mpTab==='order'?' active':''}" onclick="mpSetTab('order')">Σειρά</button><button class="view-toggle-btn${mpTab==='year'?' active':''}" onclick="mpSetTab('year')">Πορεία χρονιάς</button>`;
   const ranked=mpRanked();
   if(!ranked.length&&!mpRows().length){body.innerHTML='<div class="mp-panel"><div class="mp-empty">Ο χάρτης είναι άδειος.<br>Πάτα «📂 Φόρτωση πλάνου» πάνω δεξιά και διάλεξε το αρχείο του πλάνου.</div></div>';return;}
-  body.innerHTML=mpNowHtml()+mpTasksHtml()+(mpTab==='order'?mpOrderHtml(ranked):mpYearHtml());
+  body.innerHTML=mpNowHtml()+(mpTab==='order'?mpTasksHtml()+mpOrderHtml(ranked):mpYearHtml()); // το «Τι κάνω τώρα» μόνο στη «Σειρά» (και στο Dashboard)
   mpBindDrag();
 }
 function mpNowHtml(dash){
@@ -4317,31 +4325,36 @@ function mpYearHtml(){
   const all=(appData.projects||[]).flatMap(p=>mpSlots(p)),ys=[cy,cy+1,mpYear,...all.map(s=>Math.floor(s.a/12)),...all.map(s=>Math.floor(s.b/12))].filter(y=>y>=cy-2&&y<=cy+5);
   const years=[...new Set(ys)].sort();
   let g='<div class="mp-lab"></div>'+MP_MONTHS.map((m,i)=>`<button class="mp-m${i===nowM?' now':''}${i===mpMonth?' sel':''}" onclick="mpSetMonth(${i})" title="Τι κάνουμε τον μήνα">${m}</button>`).join('');
+  if(nowM>=0)g+=`<div class="mp-nowcol" style="grid-column:${nowM+2}" title="Ο τωρινός μήνας"></div>`;
   const nums=x=>Object.values(x||{}).map(Number),dem=nums(pl.demand),idx=nums(pl.index);
-  if(dem.length===12)g+='<div class="mp-lab">Ζήτηση</div>'+dem.map(v=>`<div class="mp-dem"><i style="height:${Math.max(4,Math.min(1,Number(v)||0)*50)}px"></i></div>`).join('');
-  if(idx.length===12)g+='<div class="mp-lab">Έσοδα 2021-25 (1,00 = μέσος μήνας)</div>'+idx.map(v=>`<div class="mp-c mp-t-care" style="min-height:30px;font-weight:${v>=1.1?800:500}">${Number(v).toLocaleString('el-GR',{minimumFractionDigits:2})}</div>`).join('');
-  mpRows().forEach(r=>{
-    g+=`<div class="mp-lab">${escapeHtml(r.name||'')}</div>`;
-    asList(r.cells).forEach(c=>{const f=Math.max(1,Math.min(12,parseInt(c.f)||1)),t=Math.max(f,Math.min(12,parseInt(c.t)||f));g+=`<div class="mp-c mp-t-${MP_TONES.includes(c.tone)?c.tone:'care'}${c.key?' k':''}" style="grid-column:${f+1}/${t+2}">${escapeHtml(c.text||'')}</div>`;});
-  });
   g+=`<div class="mp-sep">Τι χτίζουμε το ${mpYear}</div>`;
-  const inYear=(appData.projects||[]).map(p=>({p,s:mpSlots(p).filter(s=>s.b>=y0&&s.a<=y1)})).filter(x=>x.s.length).sort((a,b)=>a.s[0].a-b.s[0].a||(a.s[0].role==='main'?0:1)-(b.s[0].role==='main'?0:1));
+  const inYear=(appData.projects||[]).map(p=>({p,s:mpSlots(p).filter(s=>s.b>=y0&&s.a<=y1)})).filter(x=>x.s.length).sort((a,b)=>a.s[0].a-b.s[0].a||(a.s[0].role==='main'?0:1)-(b.s[0].role==='main'?0:1)||((a.p.plan.rank||999)-(b.p.plan.rank||999)));
   inYear.forEach(({p,s})=>{
     // κάθε γραμμή γεμίζει ακριβώς 12 στήλες, ώστε δύο περίοδοι του ίδιου project να μένουν δίπλα δίπλα
     g+=`<div class="mp-lab mp-plab" onclick="navigate('project','${p.id}')" title="Άνοιγμα project">${p.plan.rank?`<em>${p.plan.rank}</em>`:''}<span>${escapeHtml(p.name||'')}</span></div>`;
-    let cur=0;
-    s.forEach(x=>{const a=Math.max(x.a,y0)-y0,b=Math.min(x.b,y1)-y0;if(a<cur)return;if(a>cur)g+=`<div style="grid-column:span ${a-cur}"></div>`;
-      g+=`<button class="mp-bar ${x.role}" style="grid-column:span ${b-a+1}" onclick="openPlanModal('${p.id}')" title="${escapeHtmlAttr((p.name||'')+' · '+mpSlotText(x))}">${x.role==='main'?'Κύριο':'Παράλληλα'}</button>`;cur=b+1;});
+    let cur=0;const hrs=Number(p.plan.hHigh)>0?mpRange(Number(p.plan.hLow)||0,Number(p.plan.hHigh))+' ώ.':'';
+    s.forEach((x,k)=>{const a=Math.max(x.a,y0)-y0,b=Math.min(x.b,y1)-y0;if(a<cur)return;if(a>cur)g+=`<div style="grid-column:span ${a-cur}"></div>`;
+      g+=`<button class="mp-bar ${x.role}" style="grid-column:span ${b-a+1}" onclick="openPlanModal('${p.id}')" title="${escapeHtmlAttr((p.name||'')+' · '+mpSlotText(x)+(hrs?' · '+hrs.replace('ώ.','ώρες συνολικά'):''))}">${x.role==='main'?'Κύριο':'Παράλληλα'}${hrs&&k===0?`<small>${hrs}</small>`:''}</button>`;cur=b+1;});
     if(cur<12)g+=`<div style="grid-column:span ${12-cur}"></div>`;
   });
+  const noMonths=mpRanked().filter(p=>!mpSlots(p).length);
+  if(noMonths.length)g+=`<div class="mp-lab">Χωρίς μήνες (${noMonths.length})</div><div class="mp-nomonths">${noMonths.map(p=>`<button onclick="openPlanModal('${p.id}')" title="Βάλε μήνες"><em>${p.plan.rank}</em>${escapeHtml(p.name||'')} ✎</button>`).join('')}</div>`;
   // μήνες χωρίς κύριο project: φαίνονται ως κενό, για να μη μένει ο Πέτρος χωρίς στόχο
   const holes=[...Array(12).keys()].map(m=>y0+m>=mpYm(cy,d.getMonth())&&!mpAt(y0+m).some(x=>x.s.role==='main'));
   if(holes.some(Boolean))g+='<div class="mp-lab">Χωρίς κύριο project</div>'+holes.map(h=>h?'<div class="mp-hole">κενό</div>':'<div></div>').join('');
   // ώρες δουλειάς ανά μήνα, απέναντι στις διαθέσιμες
   const cap=mpCap(),loads=[...Array(12).keys()].map(m=>mpLoad(y0+m));
   if(loads.some(l=>l.hi>0))g+=`<div class="mp-lab">Ώρες δουλειάς${cap?' (όριο '+cap+')':''}</div>`+loads.map(l=>l.hi>0?`<div class="mp-c mp-h-${!cap?'none':l.lo>cap?'over':l.hi>cap?'tight':'ok'}" title="${!cap?'Δεν έχει οριστεί όριο ωρών':l.lo>cap?'Δεν χωράει στις διαθέσιμες ώρες':l.hi>cap?'Οριακά: χωράει μόνο αν πάνε όλα καλά':'Χωράει'}">${mpRange(l.lo,l.hi)}</div>`:'<div></div>').join('');
+  // κάτω από τις μπάρες: το πρόγραμμα της εταιρείας (ζήτηση, έσοδα, ποιος κάνει τι)
+  g+='<div class="mp-sep">Πρόγραμμα της εταιρείας</div>';
+  if(dem.length===12)g+='<div class="mp-lab">Ζήτηση</div>'+dem.map(v=>`<div class="mp-dem"><i style="height:${Math.max(4,Math.min(1,Number(v)||0)*50)}px"></i></div>`).join('');
+  if(idx.length===12)g+='<div class="mp-lab">Έσοδα 2021-25 (1,00 = μέσος μήνας)</div>'+idx.map(v=>`<div class="mp-c mp-t-care" style="min-height:30px;font-weight:${v>=1.1?800:500}">${Number(v).toLocaleString('el-GR',{minimumFractionDigits:2})}</div>`).join('');
+  mpRows().forEach(r=>{
+    g+=`<div class="mp-lab">${escapeHtml(r.name||'')}</div>`;
+    asList(r.cells).forEach(c=>{const f=Math.max(1,Math.min(12,parseInt(c.f)||1)),t=Math.max(f,Math.min(12,parseInt(c.t)||f));g+=`<div class="mp-c mp-t-${MP_TONES.includes(c.tone)?c.tone:'care'}${c.key?' k':''}" style="grid-column:${f+1}/${t+2}">${escapeHtml(c.text||'')}</div>`;});
+  });
   const mrows=mpRows().map(r=>({n:r.name,c:mpCellAt(r,mpMonth)})).filter(x=>x.c&&x.c.text&&x.c.text!=='-'),mp=mpAt(y0+mpMonth);
-  return `<div class="mp-panel"><div class="mp-head"><div><b>Πρόγραμμα ${mpYear}</b><small>Πάτα έναν μήνα για να δεις τι κάνουμε τότε. Πάτα μια μπάρα για να αλλάξεις μήνες. Οι ώρες κάθε project μοιράζονται ίσα στους μήνες του.</small></div><div class="mp-tabs"><label class="mp-cap">Διαθέσιμες ώρες τον μήνα <input type="number" min="0" step="5" value="${cap||''}" placeholder="-" onchange="mpSetCap(this.value)"></label>${years.map(y=>`<button class="view-toggle-btn${y===mpYear?' active':''}" onclick="mpSetYear(${y})">${y}</button>`).join('')}</div></div><div class="mp-scroll"><div class="mp-grid">${g}</div></div>${pl.note?`<div class="mp-foot">${escapeHtml(pl.note)}</div>`:''}</div>
+  return `<div class="mp-panel"><div class="mp-head"><div><b>Πρόγραμμα ${mpYear}</b><small>Πάνω τα projects ανά μήνα, κάτω το πρόγραμμα της εταιρείας. Πάτα έναν μήνα για να δεις τι κάνουμε τότε, ή μια μπάρα για να αλλάξεις μήνες. Οι ώρες κάθε project μοιράζονται ίσα στους μήνες του.</small></div><div class="mp-tabs"><label class="mp-cap">Διαθέσιμες ώρες τον μήνα <input type="number" min="0" step="5" value="${cap||''}" placeholder="-" onchange="mpSetCap(this.value)"></label>${years.map(y=>`<button class="view-toggle-btn${y===mpYear?' active':''}" onclick="mpSetYear(${y})">${y}</button>`).join('')}</div></div><div class="mp-scroll"><div class="mp-grid">${g}</div></div>${pl.note?`<div class="mp-foot">${escapeHtml(pl.note)}</div>`:''}</div>
     <div class="mp-panel"><div class="mp-head"><b>${MP_MONTHS[mpMonth]} ${mpYear}</b></div><div class="mp-det"><div><h4>Η εταιρεία</h4>${mrows.length?mrows.map(x=>`<p><b>${escapeHtml(x.n)}:</b> ${escapeHtml(x.c.text)}</p>`).join(''):'<p>Δεν έχει οριστεί.</p>'}</div>
     <div><h4>Projects που δουλεύονται</h4>${mp.length?mp.map(x=>`<p>${mpLink(x.p)}<br>${x.s.role==='main'?'Κύριο':'Παράλληλα με το κύριο'} · ${mpSlotText(x.s)}</p>`).join(''):'<p>Κανένα project δεν έχει μπει σε αυτόν τον μήνα.</p>'}</div></div></div>`;
 }
