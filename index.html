@@ -95,6 +95,8 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .topbar-breadcrumb{display:flex;align-items:center;gap:8px;font-size:13.5px}
 .topbar-breadcrumb a{color:var(--accent);text-decoration:none;font-weight:500}
 .topbar-breadcrumb a:hover{text-decoration:underline}
+.topbar-breadcrumb a.bc-back{display:inline-flex;align-items:center;padding:6px 12px;margin-right:8px;border:1.5px solid #c7d2fe;border-radius:9px;background:var(--accent-l);font-weight:700;white-space:nowrap}
+.topbar-breadcrumb a.bc-back:hover{text-decoration:none;background:var(--accent);border-color:var(--accent);color:#fff}
 .topbar-breadcrumb .sep{color:var(--text3)}
 .topbar-breadcrumb .current{color:var(--text);font-weight:600}
 .topbar-actions{display:flex;gap:8px;align-items:center}
@@ -1143,6 +1145,7 @@ a.appr-open span{font-size:12px;color:var(--text2)}
   <div id="view-project" class="view">
     <div class="topbar">
       <div class="topbar-breadcrumb">
+        <a href="#" id="proj-back" class="bc-back" style="display:none" onclick="navBack();return false"></a>
         <a href="#" onclick="navigate('dashboard');return false">Dashboard</a>
         <span class="sep">›</span>
         <a href="#" id="proj-bc-group" onclick="openGroupPage(this.dataset.gid);return false"></a>
@@ -1655,6 +1658,14 @@ function navigate(view,projId){
     if(!groupInfo(projId)){view='dashboard';projId=null;}
     else{currentGroupId=projId;projId=null;}
   }
+  if(view==='project'&&!(appData&&(appData.projects||[]).some(p=>p.id===projId))){view='dashboard';projId=null;} // π.χ. «Πίσω» σε project που διαγράφηκε
+  // Από πού ήρθαμε: για το «← Πίσω» μέσα στο project και για το κουμπί «Πίσω» του browser
+  const mainEl=document.getElementById('main'),prev=navBooted?{...navKey(),scroll:mainEl.scrollTop}:null;
+  const nid=view==='project'?projId:view==='group'?currentGroupId:null,moved=!prev||prev.view!==view||prev.id!==nid;
+  if(prev&&moved&&!navFromPop){
+    navSaveScroll();
+    if(view==='project'&&prev.view!=='project')navOrigin=prev;
+  }
   currentView=view;currentProjectId=projId||null;
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.querySelectorAll('.sb-nav-item,.sb-proj-item').forEach(n=>n.classList.remove('active'));
@@ -1677,7 +1688,44 @@ function navigate(view,projId){
     renderProject(projId);
   }
   renderSidebar();
+  navRecord();
+  if(moved&&!navFromPop)mainEl.scrollTop=0;
 }
+// ── ΙΣΤΟΡΙΚΟ ΠΛΟΗΓΗΣΗΣ ──
+// Κάθε σελίδα (Dashboard, ομάδα, project, Χάρτης) γράφεται στο ιστορικό του browser, ώστε να δουλεύει το κουμπί «Πίσω».
+// Το URL δεν αλλάζει. Οι σύνδεσμοι #p=... (Slack, εγκρίσεις) συνεχίζουν να περνούν από το consumeDeepLink.
+let navBooted=false,navFromPop=false,navOrigin=null;
+function navKey(){return{pf:1,view:currentView,id:currentView==='project'?currentProjectId:currentView==='group'?currentGroupId:null};}
+function navSaveScroll(){try{const st=history.state;if(st&&st.pf)history.replaceState({...st,scroll:document.getElementById('main').scrollTop},'');}catch(e){}}
+function navRecord(){
+  if(!navFromPop){
+    const st=navKey();
+    try{
+      const cur=history.state;
+      if(!navBooted||!cur||!cur.pf)history.replaceState(st,'');
+      else if(cur.view!==st.view||cur.id!==st.id)history.pushState(st,'');
+    }catch(e){}
+  }
+  navBooted=true;
+}
+function navRestoreScroll(y){requestAnimationFrame(()=>{document.getElementById('main').scrollTop=y||0;});}
+window.addEventListener('popstate',e=>{
+  const st=e.state;if(!st||!st.pf||!appData||!navBooted)return;
+  // ανοιχτό παράθυρο εργασίας χωρίς μισογραμμένο κείμενο: κλείνει, για να μη μείνει πάνω σε άλλη σελίδα
+  const d=document.getElementById('chat-drawer'),inp=document.getElementById('chat-input');
+  if(d&&d.classList.contains('open')&&!(inp&&inp.value.trim())&&!document.querySelector('.chat-msg.editing'))closeTaskChat();
+  navFromPop=true;
+  try{navigate(st.view,st.id);}finally{navFromPop=false;}
+  navRestoreScroll(st.scroll);
+});
+// «← Πίσω» μέσα στο project: γυρίζει στη σελίδα από όπου άνοιξες το project, στο ίδιο σημείο
+function navBackLabel(){
+  const o=navOrigin;if(!o)return '';
+  if(o.view==='map')return 'Πίσω στον Χάρτη';
+  if(o.view==='group'){const g=groupInfo(o.id);return g?'Πίσω στην ομάδα':'Πίσω στο Dashboard';}
+  return 'Πίσω στο Dashboard';
+}
+function navBack(){const o=navOrigin;if(!o)return;navigate(o.view,o.id);navRestoreScroll(o.scroll);}
 function renderCurrentView(){
   consumeDeepLink();
   if(currentView==='dashboard'||currentView==='group')renderDashboard();
@@ -2391,6 +2439,7 @@ function renderProject(projId){
   const p=(appData.projects||[]).find(x=>x.id===projId);
   if(!p){navigate('dashboard');return;}
   document.getElementById('proj-breadcrumb').textContent=p.name;
+  const _bk=document.getElementById('proj-back'),_bl=navBackLabel();_bk.textContent=_bl?'← '+_bl:'';_bk.style.display=_bl?'':'none';
   const _bcg=document.getElementById('proj-bc-group');const _gi=groupInfo(projectGroupId(p));
   _bcg.textContent=_gi.name;_bcg.dataset.gid=_gi.id;
   updateProjFilesBtn(p);
@@ -3803,7 +3852,7 @@ function consumeDeepLink(){
   const ctx=pendingDeepLink;
   if(!(appData.projects||[]).find(p=>p.id===ctx.projId))return; // τα δεδομένα μπορεί να μην έχουν φορτώσει ακόμα
   pendingDeepLink=null;
-  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  try{history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}
   setTimeout(()=>navigateToNotifCtx(ctx),60);
 }
 window.addEventListener('hashchange',()=>{const c=parseDeepLink();if(c){pendingDeepLink=c;consumeDeepLink();}});
