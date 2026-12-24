@@ -4250,7 +4250,7 @@ document.addEventListener('mousedown',e=>{
 // ── ΧΑΡΤΗΣ: σειρά προτεραιότητας + πορεία χρονιάς ──
 // Τα δεδομένα ΔΕΝ γράφονται στον κώδικα (δημόσιο αποθετήριο). Μένουν μέσα στο tracker-data, άρα μπαίνουν και στα backups:
 //   project.plan = { rank, hLow, hHigh (ώρες δουλειάς), low, high, conf:'high'|'mid'|'low', why, out, slots:[{from:'2027-02',to:'2027-06',role:'main'|'side'}] }
-//   appData.plan = { capacity (διαθέσιμες ώρες τον μήνα), demand:[12], index:[12], rows:[{name, cells:[{f,t,text,tone,key}]}], note }
+//   appData.plan = { capacity (διαθέσιμες ώρες τον μήνα), orderSub, moneyNote (κείμενα για το τι μετράνε τα ποσά), demand:[12], index:[12], rows:[{name, cells:[{f,t,text,tone,key}]}], note }
 // Οι γραμμές του προγράμματος επαναλαμβάνονται κάθε χρόνο. Τα projects μπαίνουν στη χρονιά που γράφουν τα slots τους.
 const MP_MONTHS=['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
 const MP_SHORT=['Ιαν','Φεβ','Μαρ','Απρ','Μάι','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε','Δεκ'];
@@ -4280,7 +4280,7 @@ function mpRows(){return asList(appData.plan&&appData.plan.rows);}
 function renderMap(){
   const body=document.getElementById('mp-body');if(!body||!appData)return;
   document.getElementById('mp-title').textContent=mpTab==='order'?'Σειρά προτεραιότητας':'Πορεία χρονιάς';
-  document.getElementById('mp-sub').textContent=mpTab==='order'?'Από το project με τα περισσότερα αναμενόμενα έσοδα προς το μικρότερο':'Τι κάνει η εταιρεία κάθε μήνα και ποιο project χτίζεται τότε';
+  document.getElementById('mp-sub').textContent=mpTab==='order'?((appData.plan&&appData.plan.orderSub)||'Από το project με τα περισσότερα αναμενόμενα έσοδα προς το μικρότερο'):'Τι κάνει η εταιρεία κάθε μήνα και ποιο project χτίζεται τότε';
   document.getElementById('mp-tabs').innerHTML=`<button class="view-toggle-btn${mpTab==='order'?' active':''}" onclick="mpSetTab('order')">Σειρά</button><button class="view-toggle-btn${mpTab==='year'?' active':''}" onclick="mpSetTab('year')">Πορεία χρονιάς</button>`;
   const ranked=mpRanked();
   if(!ranked.length&&!mpRows().length){body.innerHTML='<div class="mp-panel"><div class="mp-empty">Ο χάρτης είναι άδειος.<br>Πάτα «📂 Φόρτωση πλάνου» πάνω δεξιά και διάλεξε το αρχείο του πλάνου.</div></div>';return;}
@@ -4303,13 +4303,13 @@ function mpOrderHtml(ranked){
     return `<div class="mp-row" data-id="${p.id}" draggable="true"><div class="mp-rank${i>2?' lo':''}" title="Σύρε για αλλαγή θέσης">${i+1}</div>
       <div><a class="mp-name" href="#" onclick="navigate('project','${p.id}');return false">${escapeHtml(p.name||'')}</a>${pl.why?`<div class="mp-why">${escapeHtml(pl.why)}</div>`:''}
         <div class="mp-meta"><span>${PROJ_STATUS_LABEL[st]||st}</span><span>Πρόοδος ${pct}%</span>${hrs?`<span>⏱ ${hrs}</span>`:''}</div></div>
-      <div class="mp-cell-eur">${has?`<div class="mp-eur">${mpEur(lo)} - ${mpEur(hi)} €</div><div class="mp-track"><div class="mp-fill" style="left:${lo/max*100}%;width:${(hi-lo)/max*100}%"></div></div>`:'<div class="mp-eur">Χωρίς δικό του ποσό</div>'}<div class="mp-conf">${MP_CONF[pl.conf]||''}</div></div>
+      <div class="mp-cell-eur">${has?`<div class="mp-eur">${lo&&lo!==hi?mpEur(lo)+' - ':''}${mpEur(hi)} €</div><div class="mp-track"><div class="mp-fill" style="left:${lo&&lo!==hi?lo/max*100:0}%;width:${(lo&&lo!==hi?hi-lo:hi)/max*100}%"></div></div>`:'<div class="mp-eur">Χωρίς δικό του ποσό</div>'}<div class="mp-conf">${MP_CONF[pl.conf]||''}</div></div>
       <div class="mp-when mp-cell-when">${slots.length?slots.map(s=>mpSlotText(s)+' <span>'+(s.role==='main'?'κύριο':'παράλληλα')+'</span>').join('<br>'):'<span>Χωρίς μήνα</span>'}</div>
       <div class="mp-btns"><button class="mp-btn" title="Πιο πάνω" aria-label="Πιο πάνω" ${i===0?'disabled':''} onclick="mpMove('${p.id}',-1)">▲</button><button class="mp-btn" title="Πιο κάτω" aria-label="Πιο κάτω" ${i===ranked.length-1?'disabled':''} onclick="mpMove('${p.id}',1)">▼</button><button class="mp-btn" title="Αλλαγή στοιχείων" aria-label="Αλλαγή στοιχείων" onclick="openPlanModal('${p.id}')">✎</button></div></div>`;
   }).join('');
   const out=(appData.projects||[]).filter(p=>!(p.plan&&p.plan.rank>0));
   const outHtml=out.map(p=>`<div class="mp-out"><div><a class="mp-name" href="#" onclick="navigate('project','${p.id}');return false">${escapeHtml(p.name||'')}</a><div class="mp-why">${escapeHtml((p.plan&&p.plan.out)||'Δεν έχει μπει σε σειρά')}</div></div><button class="mp-btn" title="Αλλαγή στοιχείων" aria-label="Αλλαγή στοιχείων" onclick="openPlanModal('${p.id}')">✎</button></div>`).join('');
-  return `<div class="mp-panel"><div class="mp-head"><div><b>Τι κάνουμε πρώτο, δεύτερο, τρίτο</b><small>Τα ποσά είναι εκτιμήσεις εσόδων σε 12 μήνες, όχι κέρδος. Δεν αθροίζονται, γιατί πιάνουν εν μέρει τους ίδιους πελάτες. Η σειρά αλλάζει με σύρσιμο ή με τα βελάκια.</small></div></div>${rows||'<div class="mp-empty">Κανένα project δεν έχει μπει σε σειρά.</div>'}</div>
+  return `<div class="mp-panel"><div class="mp-head"><div><b>Τι κάνουμε πρώτο, δεύτερο, τρίτο</b><small>${escapeHtml((appData.plan&&appData.plan.moneyNote)||'Τα ποσά είναι εκτιμήσεις εσόδων σε 12 μήνες, όχι κέρδος. Δεν αθροίζονται, γιατί πιάνουν εν μέρει τους ίδιους πελάτες.')} Η σειρά αλλάζει με σύρσιμο ή με τα βελάκια.</small></div></div>${rows||'<div class="mp-empty">Κανένα project δεν έχει μπει σε σειρά.</div>'}</div>
     ${out.length?`<details class="mp-panel mp-outbox"><summary class="mp-head"><b>Εκτός σειράς (${out.length})</b><span class="mp-outhint"></span></summary>${outHtml}</details>`:''}`;
 }
 function mpYearHtml(){
@@ -5265,8 +5265,8 @@ firebase.auth().onAuthStateChanged(function(user){
   <div class="modal" style="display:block">
     <div class="modal-title" id="mpf-title">Στοιχεία χάρτη</div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label" for="mpf-low">Έσοδα από (€ / 12 μήνες)</label><input class="form-input" type="number" min="0" step="500" id="mpf-low"></div>
-      <div class="form-group"><label class="form-label" for="mpf-high">Έσοδα έως (€ / 12 μήνες)</label><input class="form-input" type="number" min="0" step="500" id="mpf-high"></div>
+      <div class="form-group"><label class="form-label" for="mpf-low">Ποσό από (€ / 12 μήνες)</label><input class="form-input" type="number" min="0" step="500" id="mpf-low"></div>
+      <div class="form-group"><label class="form-label" for="mpf-high">Ποσό έως (€ / 12 μήνες)</label><input class="form-input" type="number" min="0" step="500" id="mpf-high"></div>
     </div>
     <div class="form-row">
       <div class="form-group"><label class="form-label" for="mpf-hlow">Ώρες δουλειάς από</label><input class="form-input" type="number" min="0" step="1" id="mpf-hlow"></div>
