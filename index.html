@@ -311,6 +311,11 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .task-table tr.is-done,.group-tasks-list .new-task-row.is-done{background:#f8f5ff}
 .task-table tr.is-done td,.group-tasks-list .new-task-row.is-done{border-bottom-color:#e6dffa}
 .task-table tr.is-done:hover td,.group-tasks-list .new-task-row.is-done:hover{background:#f2edff}
+.tnum{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;color:#64748b;background:#eef0f6;border:1px solid #dfe3ee;border-radius:6px;padding:0 6px;margin-right:7px;white-space:nowrap;flex-shrink:0;font-variant-numeric:tabular-nums;vertical-align:1px}
+.tnum-c{cursor:pointer}.tnum-c:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.mp-tk-row .tnum{margin-right:0;margin-top:1px}
+a.tnum-link{font-weight:700;color:var(--accent);background:var(--accent-l);border-radius:5px;padding:0 4px;text-decoration:none}
+a.tnum-link:hover{text-decoration:underline}a.tnum-link.gone{color:var(--text3);background:#f1f2f6;text-decoration:line-through}
 .task-name-cell{font-weight:500;color:var(--text);max-width:320px}
 .task-notes{font-size:13px;line-height:1.5;color:#374151;font-weight:400;margin-top:5px;cursor:pointer;border-radius:6px;overflow-wrap:anywhere}
 .task-notes-text{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -1492,7 +1497,7 @@ function renderNotifPanels(){
       return `<div class="notif-item ${n.read?'':'unread'}" onclick="handleNotifClick('${n.id}',event)">
         <div class="notif-icon ${iconClass}">${n.icon}</div>
         <div class="notif-body">
-          <div class="notif-msg"><strong>${n.title}</strong> — ${n.body}</div>
+          <div class="notif-msg">${n.ctx&&n.ctx.taskId?tnumHtml(n.ctx.taskId):''}<strong>${n.title}</strong> — ${n.body}</div>
           <div class="notif-time">${time}</div>
         </div>
         ${n.read?'':'<div class="unread-dot"></div>'}
@@ -1993,7 +1998,7 @@ function nwStatusHtml(t){return `<span class="group-task-status s-${t.status||'n
 function nwRow(p,ph,t,o){
   o=o||{};
   return `<a class="nw-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">
-    <div class="nw-row-main">${o.where?`<div class="nw-row-where">${escapeHtml(p.name||'')} · ${escapeHtml(nwGroup(p).name)}</div>`:''}<div class="nw-row-name">${escapeHtml(t.name||'')}</div></div>
+    <div class="nw-row-main">${o.where?`<div class="nw-row-where">${escapeHtml(p.name||'')} · ${escapeHtml(nwGroup(p).name)}</div>`:''}<div class="nw-row-name">${tnumHtml(t.id)}${escapeHtml(t.name||'')}</div></div>
     <span class="nw-row-as">${assigneeTagsHtml(t.assignee)}</span>${o.status?nwStatusHtml(t):''}<span class="nw-row-date">${nwDay(t.createdAt)}</span></a>`;
 }
 function nwEmpty(msg){return `<div class="new-tasks-empty">${msg}</div>`;}
@@ -2041,7 +2046,7 @@ function nwViewTimeline(D){
     const d=new Date(e.ts),day=d.toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long'});
     if(day!==last){h+=`<div class="nw-day">${day}</div>`;last=day;}
     const time=d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit',hour12:false});
-    if(e.t)h+=`<a class="nw-tl" href="#" onclick="event.preventDefault();goToTask('${e.p.id}','${e.ph.id}','${e.t.id}')"><span class="nw-tl-time">${time}</span><span class="nw-tag task">Νέα εργασία</span><div class="nw-row-main"><div class="nw-row-name">${escapeHtml(e.t.name||'')}</div><div class="nw-row-where">στο ${escapeHtml(e.p.name||'')}</div></div><span class="nw-row-as">${assigneeTagsHtml(e.t.assignee)}</span></a>`;
+    if(e.t)h+=`<a class="nw-tl" href="#" onclick="event.preventDefault();goToTask('${e.p.id}','${e.ph.id}','${e.t.id}')"><span class="nw-tl-time">${time}</span><span class="nw-tag task">Νέα εργασία</span><div class="nw-row-main"><div class="nw-row-name">${tnumHtml(e.t.id)}${escapeHtml(e.t.name||'')}</div><div class="nw-row-where">στο ${escapeHtml(e.p.name||'')}</div></div><span class="nw-row-as">${assigneeTagsHtml(e.t.assignee)}</span></a>`;
     else{const n=nwTaskCount(e.p);h+=`<a class="nw-tl" href="#" onclick="event.preventDefault();navigate('project','${e.p.id}')"><span class="nw-tl-time">${time}</span><span class="nw-tag proj">Νέο project</span><div class="nw-row-main"><div class="nw-row-name">${escapeHtml(e.p.name||'')}</div><div class="nw-row-where">${escapeHtml(nwGroup(e.p).name)} · ${n?nwPl(nwPhaseCount(e.p),'φάση','φάσεις')+' · '+nwPl(n,'εργασία','εργασίες'):'χωρίς εργασίες ακόμα'}</div></div><span class="nw-link">Άνοιγμα →</span></a>`;}
   });
   return h;
@@ -2059,7 +2064,7 @@ function nwViewByGroup(D){
     if(ot.length)sum.push(nwPl(ot.length,'νέα εργασία','νέες εργασίες'));
     boxes+=`<div class="nw-gbox"><div class="nw-gbox-head"><span class="bygroup-dot" style="background:${gi.color}"></span><b>${escapeHtml(gi.name)}</b><span>${sum.join(' · ')}</span></div>`
       +np.map(p=>{const n=nwTaskCount(p);return `<div class="nw-gitem"><div><span class="new-badge" style="margin:0 6px 0 0">ΝΕΟ</span><b>${escapeHtml(p.name||'')}</b></div><div class="nw-row-where">${n?nwPl(nwPhaseCount(p),'φάση','φάσεις')+' · '+nwPl(n,'εργασία','εργασίες'):'Χωρίς εργασίες ακόμα'} · ${nwDay(p.createdAt)}</div><a href="#" class="nw-link" onclick="event.preventDefault();nwShowProject('${p.id}')">Δες τις εργασίες →</a></div>`;}).join('')
-      +ot.map(x=>`<a class="nw-gitem nw-gtask" href="#" onclick="event.preventDefault();goToTask('${x.p.id}','${x.ph.id}','${x.t.id}')"><div class="nw-row-where">${escapeHtml(x.p.name||'')}</div><div><b>${escapeHtml(x.t.name||'')}</b></div><div class="nw-row-where">${escapeHtml(x.t.assignee||'—')} · ${STATUS_LABEL[x.t.status]||STATUS_LABEL.not_started} · ${nwDay(x.t.createdAt)}</div></a>`).join('')+'</div>';
+      +ot.map(x=>`<a class="nw-gitem nw-gtask" href="#" onclick="event.preventDefault();goToTask('${x.p.id}','${x.ph.id}','${x.t.id}')"><div class="nw-row-where">${escapeHtml(x.p.name||'')}</div><div>${tnumHtml(x.t.id)}<b>${escapeHtml(x.t.name||'')}</b></div><div class="nw-row-where">${escapeHtml(x.t.assignee||'—')} · ${STATUS_LABEL[x.t.status]||STATUS_LABEL.not_started} · ${nwDay(x.t.createdAt)}</div></a>`).join('')+'</div>';
   });
   if(!boxes)return nwEmpty('Καμία ομάδα δεν έχει νέα σε αυτό το διάστημα.');
   return '<div class="nw-note">Ένα κουτί για κάθε ομάδα με νέα: πρώτα τα νέα projects, μετά οι νέες εργασίες σε παλιά projects.</div><div class="nw-gboxes">'+boxes+'</div>'+(quiet.length?`<div class="nw-quiet"><b>Χωρίς νέα σε αυτό το διάστημα:</b> ${quiet.map(escapeHtml).join(' · ')}</div>`:'');
@@ -2079,7 +2084,7 @@ function nwViewTwoCol(D){
   let any=false;
   (p.phases||[]).forEach(ph=>{
     const ts=(ph.tasks||[]).filter(t=>!keep||keep.has(t.id));if(!ts.length)return;any=true;
-    right+=`<div class="nw-phase-head plain">${escapeHtml(ph.name||'')} <span>· ${ts.length}</span></div>`+ts.map(t=>`<a class="nw-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')"><div class="nw-row-main"><div class="nw-row-name">${escapeHtml(t.name||'')}</div></div><span class="nw-row-as">${assigneeTagsHtml(t.assignee)}</span>${nwStatusHtml(t)}</a>`).join('');
+    right+=`<div class="nw-phase-head plain">${escapeHtml(ph.name||'')} <span>· ${ts.length}</span></div>`+ts.map(t=>`<a class="nw-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')"><div class="nw-row-main"><div class="nw-row-name">${tnumHtml(t.id)}${escapeHtml(t.name||'')}</div></div><span class="nw-row-as">${assigneeTagsHtml(t.assignee)}</span>${nwStatusHtml(t)}</a>`).join('');
   });
   if(!any)right+=nwEmpty('Το project δεν έχει εργασίες ακόμα.');
   return `<div class="nw-two"><div class="nw-left">${left}</div><div class="nw-right">${right}</div></div>`;
@@ -2095,7 +2100,7 @@ function nwViewByAssignee(D){
     else if(parts.length===1&&key(parts[0]))solo[key(parts[0])].push(x);
     else{const k=parts[0]||'Χωρίς υπεύθυνο';(personal[k]=personal[k]||[]).push(x);}
   });
-  const titem=x=>`<a class="nw-aitem" href="#" onclick="event.preventDefault();goToTask('${x.p.id}','${x.ph.id}','${x.t.id}')"><b>${escapeHtml(x.t.name||'')}</b><div class="nw-row-where">${escapeHtml(x.p.name||'')}</div></a>`;
+  const titem=x=>`<a class="nw-aitem" href="#" onclick="event.preventDefault();goToTask('${x.p.id}','${x.ph.id}','${x.t.id}')">${tnumHtml(x.t.id)}<b>${escapeHtml(x.t.name||'')}</b><div class="nw-row-where">${escapeHtml(x.p.name||'')}</div></a>`;
   const col=(k,name,cls)=>{const l=solo[k],mk='as:'+k,show=nwMore[mk]?l:l.slice(0,NW_LIMIT);
     return `<div class="nw-acol"><div class="nw-acol-head"><b>${name}</b><span class="nw-count ${cls}">${l.length}</span></div><div class="nw-row-where">${sharedWith[k]?'+ '+sharedWith[k]+' κοινές με άλλους':'Μόνο δικές του'}</div>${show.map(titem).join('')||'<div class="nw-quiet">Καμία νέα εργασία.</div>'}${l.length>NW_LIMIT?`<a href="#" class="nw-more" data-k="${mk}" onclick="event.preventDefault();nwToggleMore(this.dataset.k)">${nwMore[mk]?'Λιγότερες':'+ '+(l.length-NW_LIMIT)+' ακόμα →'}</a>`:''}</div>`;};
   const multi=(title,sub,map,pre)=>{const ks=Object.keys(map).sort((a,b)=>map[b].length-map[a].length||a.localeCompare(b,'el'));const tot=ks.reduce((a,k)=>a+map[k].length,0);
@@ -2111,7 +2116,7 @@ function nwViewList(D){
     const d=new Date(t.createdAt).toLocaleString('el-GR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     return `<a class="new-task-row" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">
       <span style="width:9px;height:9px;border-radius:50%;background:${p.color};flex-shrink:0"></span>
-      <div class="new-task-main"><div class="new-task-name">${escapeHtml(t.name||'')}</div><div class="new-task-where">📁 ${escapeHtml(p.name||'')} · ${escapeHtml(ph.name||'')}${t.assignee?' · 👤 '+escapeHtml(t.assignee):''}</div></div>
+      <div class="new-task-main"><div class="new-task-name">${tnumHtml(t.id)}${escapeHtml(t.name||'')}</div><div class="new-task-where">📁 ${escapeHtml(p.name||'')} · ${escapeHtml(ph.name||'')}${t.assignee?' · 👤 '+escapeHtml(t.assignee):''}</div></div>
       <span class="new-task-date">${d}</span>
     </a>`;}).join('')+'</div>';
 }
@@ -2418,7 +2423,7 @@ function renderGanttSection(p){
       const r=ganttRange(t);
       let cells='';for(let i=1;i<=weeks;i++)cells+=`<div class="gantt-cell${i===nowWk?' now':''}" style="grid-row:1;grid-column:${i}"></div>`;
       const bar=r?`<div class="gantt-bar s-${t.status||'not_started'}" style="grid-column:${r.a}/${r.b+1}" title="${escapeHtmlAttr((t.name||'')+' · Εβδ. '+r.a+(r.b>r.a?'–'+r.b:'')+' · '+(STATUS_LABEL[t.status]||STATUS_LABEL.not_started)+(t.assignee?' · '+t.assignee:''))}">${escapeHtml(t.assignee||'')}</div>`:`<div class="gantt-nodate">χωρίς εβδομάδες</div>`;
-      g+=`<div class="gantt-label" title="${escapeHtmlAttr(t.name||'')}"><span class="n">${escapeHtml(t.name||'')}</span></div><div class="gantt-track" style="grid-template-columns:repeat(${weeks},minmax(52px,1fr))" onclick="goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">${cells}${bar}</div>`;
+      g+=`<div class="gantt-label" title="${escapeHtmlAttr(t.name||'')}"><span class="n">${tnumHtml(t.id)}${escapeHtml(t.name||'')}</span></div><div class="gantt-track" style="grid-template-columns:repeat(${weeks},minmax(52px,1fr))" onclick="goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">${cells}${bar}</div>`;
     });
   });
   g+='</div>';
@@ -2461,7 +2466,7 @@ function renderProject(projId){
     html+=`<div class="phase-block" id="ph-block-${ph.id}" style="animation-delay:${pi*.06}s"><div class="phase-header" onclick="togglePhase('${p.id}','${ph.id}')"><div class="phase-header-left"><div class="phase-color-bar" style="background:${ph.color}"></div><span class="phase-name">${ph.name}</span><span class="phase-task-count">${(ph.tasks||[]).length} tasks</span>${approvalBadgeHtml(ph,`openApproval('phase','${p.id}','${ph.id}')`)}</div><div class="phase-header-right"><div style="display:flex;gap:6px;align-items:center"><div style="width:80px;height:4px;background:var(--border);border-radius:99px;overflow:hidden"><div style="width:${ppct}%;height:100%;background:${pcol};border-radius:99px"></div></div><span class="phase-prog-mini" style="color:${pcol}">${ppct}%</span></div><button class="task-action-btn" title="Έγκριση φάσης" onclick="event.stopPropagation();openApproval('phase','${p.id}','${ph.id}')">✋</button><button class="task-action-btn" onclick="event.stopPropagation();editPhase('${p.id}','${ph.id}')">✎</button><button class="task-action-btn del" onclick="event.stopPropagation();confirmDeletePhase('${p.id}','${ph.id}')">🗑</button><span class="phase-chevron ${isOpen?'open':''}">▾</span></div></div><div class="phase-body" id="ph-body-${ph.id}" style="${isOpen?'':'display:none'}"><table class="task-table"><thead><tr><th style="width:36%">Εργασία</th><th>Υπεύθυνος</th><th>Προτεραιότητα</th><th>Status</th><th>Εβδομάδες</th><th style="width:60px"></th></tr></thead><tbody>`;
     if(!(ph.tasks||[]).length){html+=`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:20px;font-style:italic">Καμία εργασία ακόμα</td></tr>`;}
     else{(ph.tasks||[]).forEach((t,ti)=>{const tlen=(ph.tasks||[]).length;const tsTask=t.createdAt?'<div class="ts-label">🕐 '+new Date(t.createdAt).toLocaleDateString('el-GR',{day:'numeric',month:'short'})+'</div>':'';
-    html+=`<tr class="${doneCls(t.status==='completed').trim()}" data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span>${approvalBadgeHtml(t,`openApproval('task','${p.id}','${ph.id}','${t.id}')`)}</div>${taskNotesHtml(p.id,ph.id,t)} ${tsTask}</td><td>${assigneeSelectsHtml(t.assignee,slot=>`changeAssignee('${p.id}','${ph.id}','${t.id}',${slot},this.value)`)}</td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" title="Έγκριση εργασίας" onclick="openApproval('task','${p.id}','${ph.id}','${t.id}')">✋</button><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
+    html+=`<tr class="${doneCls(t.status==='completed').trim()}" data-task-id="${t.id}"><td class="task-name-cell"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>${tnumHtml(t.id,true)}${t.name}${newBadgeHtml(t)}</span><span class="task-comment-badge${countTaskComments(t)?' has-comments':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Σχόλια">💬${countTaskComments(t)?' '+countTaskComments(t):''}</span><span class="task-file-badge${countTaskFiles(t)?' has-files':''}" onclick="event.stopPropagation();openTaskChat('${p.id}','${ph.id}','${t.id}')" title="Συνημμένα αρχεία">📎${countTaskFiles(t)?' '+countTaskFiles(t):''}</span><span class="task-hist-badge" onclick="event.stopPropagation();openHistory('${p.id}','${t.id}')" title="Ιστορικό εργασίας">🕘</span>${approvalBadgeHtml(t,`openApproval('task','${p.id}','${ph.id}','${t.id}')`)}</div>${taskNotesHtml(p.id,ph.id,t)} ${tsTask}</td><td>${assigneeSelectsHtml(t.assignee,slot=>`changeAssignee('${p.id}','${ph.id}','${t.id}',${slot},this.value)`)}</td><td><span class="priority-badge ${PRIORITY_CLASS[t.priority]||'pr-normal'}">${PRIORITY_LABEL[t.priority]||t.priority}</span></td><td><select class="status-select s-${t.status}" onchange="changeStatus('${p.id}','${ph.id}','${t.id}',this.value,'${t.name.replace(/'/g,"\\'")}','${ph.name.replace(/'/g,"\\'")}')"><option value="not_started" ${t.status==='not_started'?'selected':''}>Δεν έχει ξεκινήσει</option><option value="in_progress" ${t.status==='in_progress'?'selected':''}>Σε εξέλιξη</option><option value="completed" ${t.status==='completed'?'selected':''}>Ολοκληρώθηκε</option><option value="delayed" ${t.status==='delayed'?'selected':''}>Καθυστέρηση</option></select></td><td><span class="week-chip">Εβδ. ${t.weekStart||'—'}${t.weekEnd&&t.weekEnd!==t.weekStart?'–'+t.weekEnd:''}</span></td><td><div class="task-actions"><div class="move-btns"><button class="task-action-btn move" title="Πάνω" ${ti===0?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',-1)">▲</button><button class="task-action-btn move" title="Κάτω" ${ti===tlen-1?"disabled":""} onclick="moveTask('${p.id}','${ph.id}','${t.id}',1)">▼</button></div><button class="task-action-btn" title="Έγκριση εργασίας" onclick="openApproval('task','${p.id}','${ph.id}','${t.id}')">✋</button><button class="task-action-btn" onclick="editTask('${p.id}','${ph.id}','${t.id}')">✎</button><button class="task-action-btn del" onclick="confirmDeleteTask('${p.id}','${ph.id}','${t.id}')">×</button></div></td></tr>`;});}
     html+=`</tbody></table><button class="phase-add-task" onclick="openTaskModal('${p.id}','${ph.id}')">＋ Προσθήκη Εργασίας</button></div></div>`;
   });
   html+=`<button class="add-phase-btn" onclick="openPhaseModal('${p.id}')">＋ Νέα Φάση</button>`;
@@ -2863,7 +2868,7 @@ function groupsForBackup(){
   return out;
 }
 function buildBackupPayload(){
-  return{exportedAt:new Date().toISOString(),version:'1.1',data:appData,groups:groupsForBackup()};
+  return{exportedAt:new Date().toISOString(),version:'1.1',data:appData,groups:groupsForBackup(),taskNums:(settingsData&&settingsData.taskNums)||null};
 }
 function countBackupGroups(groups){
   return(groups&&typeof groups==='object'&&!Array.isArray(groups))?Object.keys(groups).length:null;
@@ -2921,6 +2926,7 @@ function importJSON(){
         const groupsMsg=nGroups===null?' Το αρχείο δεν περιέχει ομάδες, οπότε οι τρέχουσες ομάδες θα μείνουν ως έχουν.':' και ' + nGroups + ' ομάδες';
         if(confirm('Θα αντικατασταθούν ΟΛΑ τα δεδομένα με ' + data.projects.length + ' projects' + (nGroups===null?'':groupsMsg) + ' (backup: ' + exportedAt + ').' + (nGroups===null?groupsMsg:'') + ' Συνέχεια;')){
           appData=data;
+          restoreTaskNums(parsed.taskNums);
           saveData();
           if(nGroups!==null)restoreGroupsFromBackup(parsed.groups);
           renderCurrentView();
@@ -2958,7 +2964,7 @@ function exportExcel(){
     XLSX.utils.book_append_sheet(wb,ws1,'Projects');
 
     // ── Sheet 2: All Tasks ──
-    const taskHeaders=['Project','Φάση','Εργασία','Υπεύθυνος','Προτεραιότητα','Status','Εβδ. Έναρξης','Εβδ. Λήξης','Σημειώσεις','Δημιουργήθηκε'];
+    const taskHeaders=['Αρ.','Project','Φάση','Εργασία','Υπεύθυνος','Προτεραιότητα','Status','Εβδ. Έναρξης','Εβδ. Λήξης','Σημειώσεις','Δημιουργήθηκε'];
     const taskRows=[];
     (appData.projects||[]).forEach(p=>{
       (p.phases||[]).forEach(ph=>{
@@ -2966,12 +2972,12 @@ function exportExcel(){
           const prioMap={critical:'🔴 Κρίσιμο',important:'🟡 Σημαντικό',normal:'🟢 Κανονικό'};
           const statMap={not_started:'Δεν έχει ξεκινήσει',in_progress:'Σε εξέλιξη',completed:'✅ Ολοκληρώθηκε',delayed:'⚠️ Καθυστέρηση'};
           const created=t.createdAt?new Date(t.createdAt).toLocaleDateString('el-GR'):'—';
-          taskRows.push([p.name,ph.name,t.name,t.assignee||'—',prioMap[t.priority]||t.priority||'—',statMap[t.status]||'—',t.weekStart||'—',t.weekEnd||'—',t.notes||'',created]);
+          taskRows.push([taskNum(t.id)||'',p.name,ph.name,t.name,t.assignee||'—',prioMap[t.priority]||t.priority||'—',statMap[t.status]||'—',t.weekStart||'—',t.weekEnd||'—',t.notes||'',created]);
         });
       });
     });
     const ws2=XLSX.utils.aoa_to_sheet([taskHeaders,...taskRows]);
-    ws2['!cols']=[{wch:30},{wch:25},{wch:45},{wch:22},{wch:18},{wch:24},{wch:14},{wch:14},{wch:40},{wch:16}];
+    ws2['!cols']=[{wch:7},{wch:30},{wch:25},{wch:45},{wch:22},{wch:18},{wch:24},{wch:14},{wch:14},{wch:40},{wch:16}];
     XLSX.utils.book_append_sheet(wb,ws2,'Εργασίες');
 
     const filename='projectflow-'+new Date().toISOString().slice(0,10)+'.xlsx';
@@ -3048,6 +3054,7 @@ function restoreFromBackup(index){
   appData=b.data;
   saveData();
   restoreGroupsFromBackup(b.groups);
+  restoreTaskNums(b.taskNums);
   closeAllModals();
   renderCurrentView();
   renderSidebar();
@@ -3693,7 +3700,7 @@ function openHistory(projId,taskId){
   if(!p)return;
   histScope={projId,taskId:taskId||null};
   const tc=taskId?findTaskCtx(taskId):null;
-  document.getElementById('hist-title').textContent='🕘 Ιστορικό — '+(tc?tc.t.name:p.name);
+  document.getElementById('hist-title').textContent='🕘 Ιστορικό — '+(tc?tnumText(tc.t.id)+tc.t.name:p.name);
   document.getElementById('hist-sub').textContent=tc?(p.name+' · '+tc.ph.name):'Όλες οι κινήσεις του project και των εργασιών του';
   const body=document.getElementById('hist-body');
   body.innerHTML='<div class="hist-empty">⏳ Φόρτωση ιστορικού…</div>';
@@ -3809,7 +3816,7 @@ function renderGroupTasks(){
   const asOpts=['<option value="">Όλοι οι υπεύθυνοι</option>',`<option value="${NO_GROUP}"${groupTaskAssignee===NO_GROUP?' selected':''}>— Χωρίς υπεύθυνο —</option>`].concat(assignees.map(a=>`<option value="${escapeHtmlAttr(a)}"${groupTaskAssignee===a?' selected':''}>${escapeHtml(a)}</option>`)).join('');
   const list=rows.length?rows.map(({t,p,ph})=>`<a class="new-task-row${doneCls(t.status==='completed')}" href="#" onclick="event.preventDefault();goToTask('${p.id}','${ph.id}','${t.id}')" title="Μετάβαση στην εργασία">
       <span style="width:9px;height:9px;border-radius:50%;background:${p.color};flex-shrink:0"></span>
-      <div class="new-task-main"><div class="new-task-name">${escapeHtml(t.name||'')}${newBadgeHtml(t)}</div><div class="new-task-where">📁 ${escapeHtml(p.name||'')} · ${escapeHtml(ph.name||'')}</div></div>
+      <div class="new-task-main"><div class="new-task-name">${tnumHtml(t.id)}${escapeHtml(t.name||'')}${newBadgeHtml(t)}</div><div class="new-task-where">📁 ${escapeHtml(p.name||'')} · ${escapeHtml(ph.name||'')}</div></div>
       <span style="display:flex;gap:4px;flex-shrink:0">${assigneeTagsHtml(t.assignee)}</span>
       <span class="group-task-status s-${t.status||'not_started'}">${STATUS_LABEL[t.status]||STATUS_LABEL.not_started}</span>
     </a>`).join(''):'<div class="new-tasks-empty">Καμία εργασία με αυτά τα φίλτρα.</div>';
@@ -3841,6 +3848,69 @@ function sendSlack(toEmail,text){
   if(!url)return Promise.resolve(false);
   return fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'payload='+encodeURIComponent(JSON.stringify({text}))})
     .then(()=>true).catch(e=>{console.warn('Slack:',e);return false;});
+}
+// ── ΑΡΙΘΜΟΙ ΕΡΓΑΣΙΩΝ (#147) ──
+// Μητρώο εκτός των εργασιών: tracker-settings/taskNums = { seq, ids:{<taskId>:αριθμός} }.
+// Μοναδικοί σε όλο το ProjectFlow, δεν αλλάζουν και δεν ξαναδίνονται (οι διαγραμμένες μένουν στο μητρώο).
+// Δίνονται με transaction, ώστε δύο χρήστες ταυτόχρονα να μην πάρουν τον ίδιο. Τα tracker-data δεν πειράζονται.
+let taskNumsReady=false,taskNumTimer=null,taskNumBusy=false;
+function taskNumMap(){return(settingsData&&settingsData.taskNums&&settingsData.taskNums.ids)||{};}
+function taskNum(id){return Number(taskNumMap()[id])||0;}
+function taskIdByNum(n){const m=taskNumMap();return Object.keys(m).find(k=>Number(m[k])===n)||null;}
+function tnumHtml(id,copy){ // copy=true: κλικ αντιγράφει την αναφορά· αλλιώς απλή ένδειξη (μέσα σε συνδέσμους)
+  const n=taskNum(id);if(!n)return '';
+  return copy?`<b class="tnum tnum-c" role="button" title="Αντιγραφή αριθμού, ονόματος και συνδέσμου" onclick="event.preventDefault();event.stopPropagation();copyTaskRef('${id}')">#${n}</b>`:`<b class="tnum">#${n}</b>`;
+}
+function tnumText(id){const n=taskNum(id);return n?'#'+n+' ':'';}
+function numberTasks(cur,ids){ // επιστρέφει νέο μητρώο ή undefined αν δεν λείπει τίποτα
+  const map=Object.assign({},cur&&cur.ids),seq0=Object.values(map).reduce((a,v)=>Math.max(a,Number(v)||0),Number(cur&&cur.seq)||0);
+  let seq=seq0;ids.forEach(id=>{if(!map[id])map[id]=++seq;});
+  return seq===seq0?undefined:{seq,ids:map};
+}
+function scheduleTaskNums(){clearTimeout(taskNumTimer);taskNumTimer=setTimeout(ensureTaskNums,300);}
+function ensureTaskNums(){
+  if(!taskNumsReady||!settingsLoaded||!settingsRef||!appData||taskNumBusy)return; // μόνο με επιβεβαιωμένα δεδομένα από τη βάση
+  const ids=[];(appData.projects||[]).forEach(p=>(p.phases||[]).forEach(ph=>(ph.tasks||[]).forEach(t=>{
+    if(typeof t.id==='string'&&t.id&&!/[.#$\/\[\]]/.test(t.id)&&!taskNum(t.id))ids.push(t.id);})));
+  if(!ids.length)return;
+  const ref=settingsRef.child('taskNums');if(!ref.transaction)return;
+  taskNumBusy=true;
+  ref.transaction(cur=>numberTasks(cur,ids)).then(()=>{taskNumBusy=false;scheduleTaskNums();}).catch(e=>{taskNumBusy=false;console.warn('Task numbers:',e&&(e.code||e.message));});
+}
+// Από backup: συμπληρώνει μόνο ό,τι λείπει, ποτέ δεν αλλάζει αριθμό που υπάρχει
+function restoreTaskNums(b){
+  if(!b||!b.ids||typeof b.ids!=='object'||!settingsRef||!settingsLoaded)return;
+  const ref=settingsRef.child('taskNums');if(!ref.transaction)return;
+  ref.transaction(cur=>{
+    const map=Object.assign({},cur&&cur.ids),used=new Set(Object.values(map).map(Number));let seq=Math.max(Number(cur&&cur.seq)||0,Number(b.seq)||0),add=0;
+    Object.keys(b.ids).forEach(id=>{const n=Number(b.ids[id]);if(!map[id]&&n>0&&!used.has(n)&&!/[.#$\/\[\]]/.test(id)){map[id]=n;used.add(n);seq=Math.max(seq,n);add++;}});
+    return add?{seq,ids:map}:undefined;
+  }).catch(()=>{});
+}
+function copyTaskRef(id){
+  const x=findTaskCtx(id);if(!x)return;
+  const txt=tnumText(id)+(x.t.name||'')+'\n'+deepLinkFor({projId:x.p.id,phId:x.ph.id,taskId:id});
+  const no=()=>showToast('⚠️ Η αντιγραφή δεν επιτράπηκε από τον browser');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(()=>showToast('📋 Αντιγράφηκε: '+tnumText(id)+(x.t.name||'').slice(0,50))).catch(no);else no();
+}
+function openTaskNum(n){
+  const id=taskIdByNum(n),x=id&&findTaskCtx(id);
+  if(!x){showToast('⚠️ Η εργασία #'+n+(id?' έχει διαγραφεί':' δεν υπάρχει'));return;}
+  const d=document.getElementById('chat-drawer'),inp=document.getElementById('chat-input');
+  if(d.classList.contains('open')){
+    if((inp&&inp.value.trim())||document.querySelector('.chat-msg.editing')){showToast('✍️ Στείλε ή σβήσε πρώτα το σχόλιο που γράφεις');return;}
+    closeTaskChat();
+  }
+  goToTask(x.p.id,x.ph.id,id);
+  setTimeout(()=>openTaskChat(x.p.id,x.ph.id,id),450);
+}
+// #147 μέσα σε κείμενο που έχει ήδη γίνει escape → σύνδεσμος, μόνο αν υπάρχει τέτοιος αριθμός
+function linkTaskNums(html){
+  return html.replace(/(^|[^\w&#\/])#(\d{1,6})(?![\w])/g,(m,pre,n)=>{
+    const id=taskIdByNum(Number(n));if(!id)return m;
+    const x=findTaskCtx(id);
+    return `${pre}<a href="#" class="tnum-link${x?'':' gone'}" title="${escapeHtmlAttr(x?(x.t.name||'')+' · '+(x.p.name||''):'Η εργασία έχει διαγραφεί')}" onclick="event.preventDefault();event.stopPropagation();openTaskNum(${Number(n)})">#${Number(n)}</a>`;
+  });
 }
 function deepLinkFor(ctx){
   let h='#p='+encodeURIComponent(ctx.projId);
@@ -3934,7 +4004,7 @@ function apprLabels(x){
 }
 function apprSlackText(head,x,note){
   const L=apprLabels(x);
-  return head+'\n*'+L.what+':* '+slackEsc(x.e.name)+'\n*Project:* '+slackEsc(L.where)+(note?'\n> '+slackEsc(note).replace(/\n/g,'\n> '):'')+'\n<'+deepLinkFor(L.ctx)+'|Άνοιγμα στο ProjectFlow>';
+  return head+'\n*'+L.what+':* '+(x.t?tnumText(x.t.id):'')+slackEsc(x.e.name)+'\n*Project:* '+slackEsc(L.where)+(note?'\n> '+slackEsc(note).replace(/\n/g,'\n> '):'')+'\n<'+deepLinkFor(L.ctx)+'|Άνοιγμα στο ProjectFlow>';
 }
 function apprHist(x,action,detail){
   logHistory(Object.assign({target:apprCtx.kind,action,detail:detail||''},histCtx(x.p,x.ph,x.t||null)));
@@ -4185,6 +4255,8 @@ function runSearch(q){
       if(terms.every(x=>has(tn,x)||has(tt,x))){const r=rank(tn);res.tasks.push({p,ph,t,r,inName:r>1});}
     }));
   });
+  const nm=String(q||'').trim().match(/^#?(\d{1,6})$/),nid=nm&&taskIdByNum(Number(nm[1])),nx=nid&&findTaskCtx(nid);
+  if(nx){res.tasks=res.tasks.filter(x=>x.t.id!==nid);res.tasks.push({p:nx.p,ph:nx.ph,t:nx.t,r:9,inName:true});} // ακριβής αριθμός: πρώτο αποτέλεσμα
   res.projects.sort((a,b)=>b.r-a.r);res.tasks.sort((a,b)=>b.r-a.r);
   res.moreP=Math.max(0,res.projects.length-SEARCH_MAX_PROJECTS);res.moreT=Math.max(0,res.tasks.length-SEARCH_MAX_TASKS);
   res.projects=res.projects.slice(0,SEARCH_MAX_PROJECTS);res.tasks=res.tasks.slice(0,SEARCH_MAX_TASKS);
@@ -4209,7 +4281,7 @@ function renderSearch(){
   if(r.tasks.length){
     h+=`<div class="sr-head">Εργασίες · ${r.tasks.length+r.moreT}</div>`;
     r.tasks.forEach(x=>{const i=searchHits.push({p:x.p,ph:x.ph,t:x.t})-1;const g=groupInfo(projectGroupId(x.p));const sn=x.inName?'':searchSnippet(x.t.notes,r.terms);
-      h+=`<a href="#" class="sr-item" data-i="${i}" onclick="event.preventDefault();openSearchHit(${i})" onmouseenter="setSearchSel(${i})"><span class="sr-dot sr-dot-task" style="border-color:${x.p.color||'#6366f1'}"></span><div class="sr-main"><div class="sr-name">${searchMark(x.t.name,r.terms)}</div>${sn?`<div class="sr-snip">📝 ${sn}</div>`:''}<div class="sr-meta">📁 ${escapeHtml(x.p.name||'')} › ${escapeHtml(x.ph.name||'')} · 🗂 ${escapeHtml(g.name)}</div></div>${searchStatusHtml(x.p)}</a>`;});
+      h+=`<a href="#" class="sr-item" data-i="${i}" onclick="event.preventDefault();openSearchHit(${i})" onmouseenter="setSearchSel(${i})"><span class="sr-dot sr-dot-task" style="border-color:${x.p.color||'#6366f1'}"></span><div class="sr-main"><div class="sr-name">${tnumHtml(x.t.id)}${searchMark(x.t.name,r.terms)}</div>${sn?`<div class="sr-snip">📝 ${sn}</div>`:''}<div class="sr-meta">📁 ${escapeHtml(x.p.name||'')} › ${escapeHtml(x.ph.name||'')} · 🗂 ${escapeHtml(g.name)}</div></div>${searchStatusHtml(x.p)}</a>`;});
     if(r.moreT)h+=`<div class="sr-more">+ ${r.moreT} ακόμα εργασίες, γράψε περισσότερα για να τις περιορίσεις</div>`;
   }
   if(searchHits.length)h+='<div class="sr-foot">↑ ↓ επιλογή · Enter άνοιγμα · Esc κλείσιμο</div>';
@@ -4454,7 +4526,7 @@ function mpTasksHtml(){
     const strip=[...Array(12).keys()].map(i=>{const m=ymNow+i,x=sl.find(v=>v.a<=m&&m<=v.b);return `<div class="${i===mpOff?'now':''}" title="${mpName(m)}${x?' · '+(x.role==='main'?'κύριο':'παράλληλα'):''}"><i class="${x?(x.role==='main'?'m':'s'):''}"></i>${MP_SHORT[m%12]}</div>`;}).join('');
     const when=`<div class="mp-tk-when"><b>${mpSlotText(s)}</b> · ${mpOff&&s.a===ymSel?'αρχίζει τότε · ':''}${left<=0?(mpOff&&s.a===s.b?'μόνο αυτόν τον μήνα':'τελευταίος μήνας'):left===1?'μένει 1 μήνας ακόμα':'μένουν '+left+' μήνες ακόμα'}${later?' · ξανά '+mpSlotText(later):''}</div><div class="mp-tl">${strip}</div>`;
     return `<div class="mp-tk"><div class="mp-tk-h">${mpLink(p)}<span>${s.role==='main'?'Κύριο':'Παράλληλα'} · ${open.length} ανοιχτ${open.length===1?'ή':'ές'}</span></div>${when}`
-      +(show.length?show.map(({t,ph})=>`<a class="mp-tk-row" href="#" onclick="goToTask('${p.id}','${ph.id}','${t.id}');return false" title="${escapeHtmlAttr(lab[t.status]||'')}"><i class="mp-dot mp-dot-${t.status==='delayed'||t.status==='in_progress'?t.status:'none'}"></i><span>${escapeHtml(t.name||'')}</span>${t.assignee?`<em>${assigneeTagsHtml(t.assignee)}</em>`:''}</a>`).join(''):`<div class="mp-tk-none">Καμία ανοιχτή εργασία${mpMine?' για σένα':''}.</div>`)
+      +(show.length?show.map(({t,ph})=>`<a class="mp-tk-row" href="#" onclick="goToTask('${p.id}','${ph.id}','${t.id}');return false" title="${escapeHtmlAttr(lab[t.status]||'')}"><i class="mp-dot mp-dot-${t.status==='delayed'||t.status==='in_progress'?t.status:'none'}"></i>${tnumHtml(t.id)}<span>${escapeHtml(t.name||'')}</span>${t.assignee?`<em>${assigneeTagsHtml(t.assignee)}</em>`:''}</a>`).join(''):`<div class="mp-tk-none">Καμία ανοιχτή εργασία${mpMine?' για σένα':''}.</div>`)
       +(open.length>lim?`<a class="mp-tk-more" href="#" onclick="navigate('project','${p.id}');return false">και ${open.length-lim} ακόμα →</a>`:'')+'</div>';
   }).join('');
   const nav=`<div class="mp-nav"><button class="mp-btn" title="Προηγούμενος μήνας" aria-label="Προηγούμενος μήνας" ${mpOff===0?'disabled':''} onclick="mpSetOff(${mpOff-1})">◀</button><span>${MP_MONTHS[ymSel%12]} ${Math.floor(ymSel/12)}</span><button class="mp-btn" title="Επόμενος μήνας" aria-label="Επόμενος μήνας" ${mpOff===11?'disabled':''} onclick="mpSetOff(${mpOff+1})">▶</button>${mpOff?`<button class="view-toggle-btn" onclick="mpSetOff(0)">Σήμερα</button>`:''}</div>`;
@@ -4610,7 +4682,7 @@ function openTaskChat(projId,phId,taskId,read){
   applyChatBig(big||!!read);
   document.getElementById('chat-drawer').classList.toggle('reading',!!read);
   document.getElementById('chat-drawer-title').textContent=task.name;document.getElementById('chat-drawer-title').title=task.name;
-  document.getElementById('chat-drawer-sub').textContent=(proj?proj.name+' · ':'')+(phase?phase.name:'');
+  document.getElementById('chat-drawer-sub').innerHTML=tnumHtml(taskId,true)+escapeHtml((proj?proj.name+' · ':'')+(phase?phase.name:''));
   renderTaskChat();
   fitChatInput();scrollChatToLatest();
   document.getElementById('chat-side').scrollTop=0;
@@ -4835,14 +4907,14 @@ function escapeHtml(str){
 
 function linkify(text){
   const escaped=escapeHtml(text);
-  const urlRe=/(https?:\/\/[^\s<]+)/g;
-  return escaped.replace(urlRe,url=>{
-    // trim trailing punctuation that's likely not part of the URL
-    let trail='';
-    const m=url.match(/[.,;:!?)\]]+$/);
+  // τα κομμάτια με περιττό δείκτη είναι URLs· στα υπόλοιπα γίνονται σύνδεσμοι τα #147
+  return escaped.split(/(https?:\/\/[^\s<]+)/g).map((part,i)=>{
+    if(i%2===0)return linkTaskNums(part);
+    let url=part,trail='';
+    const m=url.match(/[.,;:!?)\]]+$/); // στίξη στο τέλος που δεν ανήκει στο URL
     if(m){trail=m[0];url=url.slice(0,-trail.length);}
     return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${trail}`;
-  });
+  }).join('');
 }
 
 function sendTaskComment(){
@@ -5115,9 +5187,12 @@ function startAppAfterAuth(){
     historyRef=db.ref(HISTORY_PATH);
     settingsRef=db.ref(SETTINGS_PATH);
     settingsRef.on('value',snap=>{
-      const before=pinnedIds().join();
+      const before=pinnedIds().join(),nBefore=Object.keys(taskNumMap()).length;
       settingsData=snap.val()||{};settingsLoaded=true;
-      if(appData&&pinnedIds().join()!==before)renderCurrentView(); // π.χ. καρφίτσωμα από άλλον υπολογιστή
+      const numsChanged=Object.keys(taskNumMap()).length!==nBefore;
+      if(appData&&(pinnedIds().join()!==before||numsChanged))renderCurrentView(); // π.χ. καρφίτσωμα από άλλον υπολογιστή
+      if(numsChanged)renderNotifPanels();
+      scheduleTaskNums();
     },e=>console.warn('Settings:',e&&e.code));
 
     db.ref('.info/connected').on('value',snap=>{
@@ -5181,12 +5256,14 @@ function startAppAfterAuth(){
         }
       }
 
+      taskNumsReady=true;scheduleTaskNums();
       // Real-time listener για αλλαγές από άλλους χρήστες
       dbRef.on('value',snap2=>{
         if(saveLocked)return;
         const d=snap2.val();if(!d)return;
         appData=d;saveLocal(appData);
         renderCurrentView();renderSidebar();setSynced(true);
+        scheduleTaskNums();
       });
 
     }).catch(err=>{
