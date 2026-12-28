@@ -49,7 +49,7 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .sb-nav{padding:16px 12px 8px}
 .sb-nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);color:var(--sidebar-text);font-size:13.5px;font-weight:500;cursor:pointer;transition:all .15s;text-decoration:none;border:none;background:none;width:100%;text-align:left}
 .sb-nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
-.sb-nav-item.active{background:rgba(99,102,241,.25);color:#fff}
+.sb-nav-item.active,.sb-nav-item.active:hover{background:linear-gradient(90deg,#6366f1,#a855f7);color:#fff;font-weight:700}
 .sb-nav-icon{font-size:16px;width:20px;text-align:center}
 .sb-section{padding:8px 12px}
 .sb-search{position:relative;margin:2px 12px 4px;flex-shrink:0}
@@ -84,11 +84,12 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .sb-add-btn:hover{background:rgba(99,102,241,.4);color:#fff}
 .sb-proj-item{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:var(--radius-sm);cursor:pointer;transition:all .15s;text-decoration:none}
 .sb-proj-item:hover{background:rgba(255,255,255,.06)}
-.sb-proj-item.active{background:rgba(99,102,241,.2)}
+.sb-proj-item.active,.sb-proj-item.active:hover{background:linear-gradient(90deg,#6366f1,#a855f7);color:#fff;font-weight:700}
 .sb-proj-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .sb-proj-name{font-size:13px;color:var(--sidebar-text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-proj-item.active .sb-proj-name{color:#fff}
+.sb-proj-item.active .sb-proj-name{color:#fff;font-weight:700}
 .sb-proj-count{font-size:11px;color:var(--text3);background:rgba(255,255,255,.08);padding:1px 6px;border-radius:10px}
+.sb-proj-item.active .sb-proj-count{color:#fff;background:rgba(255,255,255,.25)}
 #main{flex:1;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
 .view{display:none;flex:1}.view.active{display:block}
 .topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:10}
@@ -168,11 +169,13 @@ body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--text);hei
 .dash-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .dash-title{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--text);margin-bottom:4px}
 .dash-sub{color:var(--text2);font-size:14px;margin-bottom:28px}
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
-.stat-card{border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow);border:1px solid transparent}
-.stat-label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
-.stat-val{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--text);line-height:1}
-.stat-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.stats-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+/* Χαμηλές κάρτες σε μία γραμμή: αριθμός, ετικέτα, και δεξιά η λεπτομέρεια */
+.stat-card{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:10px;border:1px solid transparent;white-space:nowrap;min-width:0}
+.stat-label{font-size:12.5px;font-weight:700}
+@media(max-width:1300px){.stats-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1}
+.stat-sub{font-size:12px;margin-left:auto;opacity:.85;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
 .proj-list{display:flex;flex-direction:column;gap:8px}
 .new-badge{display:inline-block;background:#16a34a;color:#fff;font-family:'Figtree',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:2px 6px;border-radius:5px;vertical-align:middle;margin-left:6px;line-height:1.4;white-space:nowrap}
@@ -2300,26 +2303,11 @@ function renderDashboard(){
   const allTasks=allProjects.flatMap(p=>getAllTasks(p));
   const gs=getStats(allTasks);
   document.getElementById('stats-row').innerHTML=`
-    <div class="stat-card" style="animation-delay:.05s;background:#ede9fe;border-color:#c4b5fd">
-      <div class="stat-label" style="color:#7c3aed">Σύνολο Projects</div>
-      <div class="stat-val" style="color:#5b21b6">${allProjects.length}</div>
-      <div class="stat-sub" style="color:#8b5cf6">${allProjects.reduce((a,p)=>a+(p.phases||[]).length,0)} φάσεις</div>
-    </div>
-    <div class="stat-card" style="animation-delay:.1s;background:#dcfce7;border-color:#86efac">
-      <div class="stat-label" style="color:#16a34a">Ολοκληρωμένα</div>
-      <div class="stat-val" style="color:#15803d">${gs.done}</div>
-      <div class="stat-sub" style="color:#22c55e">από ${gs.total} εργασίες</div>
-    </div>
-    <div class="stat-card" style="animation-delay:.15s;background:#dbeafe;border-color:#93c5fd">
-      <div class="stat-label" style="color:#2563eb">Σε Εξέλιξη</div>
-      <div class="stat-val" style="color:#1d4ed8">${gs.prog}</div>
-      <div class="stat-sub" style="color:#3b82f6">${gs.late} με καθυστέρηση</div>
-    </div>
-    <div class="stat-card" style="animation-delay:.2s;background:#fef9c3;border-color:#fde047">
-      <div class="stat-label" style="color:#ca8a04">Συνολική Πρόοδος</div>
-      <div class="stat-val" style="color:#92400e">${calcProgress(allTasks)}%</div>
-      <div class="stat-sub" style="color:#d97706">${gs.none} εκκρεμείς</div>
-    </div>`;
+    <div class="stat-card" style="animation-delay:.05s;background:#ede9fe;border-color:#c4b5fd;color:#6d28d9"><div class="stat-val">${allProjects.length}</div><div class="stat-label">Projects</div><div class="stat-sub">${allProjects.reduce((a,p)=>a+(p.phases||[]).length,0)} φάσεις</div></div>
+    <div class="stat-card" style="animation-delay:.1s;background:#dcfce7;border-color:#86efac;color:#15803d"><div class="stat-val">${gs.done}</div><div class="stat-label">Ολοκληρωμένα</div><div class="stat-sub">από ${gs.total}</div></div>
+    <div class="stat-card" style="animation-delay:.15s;background:#dbeafe;border-color:#93c5fd;color:#1d4ed8"><div class="stat-val">${gs.prog}</div><div class="stat-label">Σε εξέλιξη</div><div class="stat-sub">${gs.late} με καθυστέρηση</div></div>
+    <div class="stat-card" style="animation-delay:.2s;background:#fef9c3;border-color:#fde047;color:#92400e"><div class="stat-val">${calcProgress(allTasks)}%</div><div class="stat-label">Πρόοδος</div><div class="stat-sub">${gs.none} εκκρεμείς</div></div>
+  `;
   // Apply filters to project cards only (stats always use allProjects)
   let projects=allProjects.slice();
   if(filterPriority) projects=projects.filter(p=>(p.priority||'p2')===filterPriority);
